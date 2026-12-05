@@ -21,20 +21,8 @@
 library(data.table)
 library(ggplot2)
 
-get_module_paths <- function() {
-  base_path <- "/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper"
-  list(
-    input          = file.path(base_path, "data", "input"),
-    output         = file.path(base_path, "data", "output"),
-    config         = file.path(base_path, "data", "config"),
-    parsing_config = file.path(base_path, "data", "config", "06_parsing_config"),
-    state          = file.path(base_path, "data", "state"),
-    logs           = file.path(base_path, "data", "logs"),
-    chunk_outputs  = file.path(base_path, "data", "output", "chunk_outputs"),
-    chunk_inputs   = file.path(base_path, "data", "input",  "chunk_inputs"),
-    parse_error    = file.path(base_path, "data", "input", "parse_error")
-  )
-}
+# Load path configuration (single source of truth: R/00_config.R)
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
 
 # --- Main Function to Generate Progress Report from input.rds ---
 func_11_generate_progress_report <- function() {

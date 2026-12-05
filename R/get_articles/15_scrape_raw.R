@@ -12,61 +12,27 @@
 # 4. If 200 OK AND No Bot Detected -> Save RAW HTML to 'parse_error'.
 # 5. Provide a summary of success rates per domain at the end.
 # ==============================================================================
-setwd("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/r")
 # --- 1. SETUP & IMPORTS ---
 library(data.table)
+
+# Load path configuration (single source of truth: R/00_config.R)
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
+paths <- get_module_paths()
+
+# [EXE-4] The executable body below runs only when this file is executed
+# directly or when the guard option is set. `source()`-ing it from the loader
+# loads config only. To actually run the raw scraper, use scripts/scrape_raw.R.
+if (identical(sys.nframe(), 0L) || isTRUE(getOption("news_scraper.run_15_scrape_raw"))) {
+
 library(httr2)
 library(rvest)
 library(stringr)
 
-# Define path helper function (Crucial for standalone execution)
-# We define it here so 01_init.R can use it.
-get_module_paths <- function() {
-  base_path <- "/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper"
-  list(
-    input          = file.path(base_path, "data", "input"),
-    output         = file.path(base_path, "data", "output"),
-    config         = file.path(base_path, "data", "config"),
-    parsing_config = file.path(base_path, "data", "config", "06_parsing_config"),
-    state          = file.path(base_path, "data", "state"),
-    logs           = file.path(base_path, "data", "logs"),
-    chunk_outputs  = file.path(base_path, "data", "output", "chunk_outputs"),
-    chunk_inputs   = file.path(base_path, "data", "input",  "chunk_inputs"),
-    parse_error    = file.path(base_path, "data", "input", "parse_error")
-  )
-}
-
-# Initialize paths immediately so subsequent sources can use them if needed
-paths <- get_module_paths()
-
 # Load essential infrastructure modules only
-# Note: 01_init.R deletes 'paths' at the end of its execution.
-# Note: 09_storage_manager.R might overwrite 'get_module_paths' with a partial version.
-source("01_init.R")
-source("02_chunk_manager.R")
-source("09_storage_manager.R")
-source("10_log_manager.R")
-
-# --- CRITICAL FIX ---
-# We must REDEFINE the function here because Modules (like 09) overwrite it 
-# with incomplete versions that lack 'parsing_config'.
-get_module_paths <- function() {
-  base_path <- "/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper"
-  list(
-    input          = file.path(base_path, "data", "input"),
-    output         = file.path(base_path, "data", "output"),
-    config         = file.path(base_path, "data", "config"),
-    parsing_config = file.path(base_path, "data", "config", "06_parsing_config"),
-    state          = file.path(base_path, "data", "state"),
-    logs           = file.path(base_path, "data", "logs"),
-    chunk_outputs  = file.path(base_path, "data", "output", "chunk_outputs"),
-    chunk_inputs   = file.path(base_path, "data", "input",  "chunk_inputs"),
-    parse_error    = file.path(base_path, "data", "input", "parse_error")
-  )
-}
-
-# RE-INITIALIZE paths with the full definition
-paths <- get_module_paths()
+source_module("01_init.R")
+source_module("02_chunk_manager.R")
+source_module("09_storage_manager.R")
+source_module("10_log_manager.R")
 
 # --- 2. CONFIGURATION ---
 
@@ -292,3 +258,5 @@ func_09_process_parse_errors()
 func_09_update_input()
 
 message("Run finished successfully!")
+# [EXE-4] closing guard for the body above
+}

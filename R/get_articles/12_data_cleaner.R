@@ -25,15 +25,8 @@ library(stringr)
 
 # --- 1. CONFIGURATION & SETUP ---
 
-get_module_paths <- function() {
-  base_path <- "/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper"
-  list(
-    input          = file.path(base_path, "data", "input"),
-    output         = file.path(base_path, "data", "output"),
-    logs           = file.path(base_path, "data", "logs"),
-    parse_error    = file.path(base_path, "data", "input", "parse_error")
-  )
-}
+# Load path configuration (single source of truth: R/00_config.R)
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
 
 paths <- get_module_paths()
 
@@ -2580,4 +2573,5 @@ perform_global_cleanup <- function() {
 
 
 
-perform_global_cleanup()
+# [EXE-4] perform_global_cleanup()
+# Was run on source(). Call it from scripts/cleanup.R or interactively instead.

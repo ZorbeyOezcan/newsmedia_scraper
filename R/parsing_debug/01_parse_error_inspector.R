@@ -1,21 +1,5 @@
-
-setwd("/Users/zorbeyozcan/newsmedia_scraper/R/get_articles")
-
-# Helper function to define all necessary paths for the project
-get_module_paths <- function() {
-  base_path <- "/Users/zorbeyozcan/newsmedia_scraper"
-  list(
-    input          = file.path(base_path, "data", "input"),
-    output         = file.path(base_path, "data", "output"),
-    config         = file.path(base_path, "data", "get_articles_data", "config"),
-    parsing_config = file.path(base_path, "data", "config", "06_parsing_config"),
-    state          = file.path(base_path, "data", "state"),
-    logs           = file.path(base_path, "data", "logs"),
-    chunk_outputs  = file.path(base_path, "data", "output", "chunk_outputs"),
-    chunk_inputs   = file.path(base_path, "data", "input",  "chunk_inputs"),
-    parse_error    = file.path(base_path, "data", "input", "parse_error")
-  )
-}
+# Load path configuration (single source of truth: R/00_config.R)
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
 
 # ==============================================================================
 # MODULE: PARSE ERROR INSPECTOR
@@ -41,11 +25,10 @@ library(stringr)
 library(jsonlite)
 library(lubridate)
 
-# Source necessary functions from other modules
-# Make sure the paths are correct based on your working directory
-source("09_storage_manager.R")
-source("11_overview_manager.R")
-source("06_html_parser.R") # For the original parse function structure
+# Source necessary functions from other modules (resolved via config)
+source_module("09_storage_manager.R")
+source_module("11_overview_manager.R")
+source_module("06_html_parser.R") # For the original parse function structure
 
 # --- 1. INITIAL SETUP AND OVERVIEW ---
 

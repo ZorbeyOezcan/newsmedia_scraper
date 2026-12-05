@@ -19,18 +19,8 @@
 # Load required packages
 library(data.table)
 
-# --- CONFIGURATION ---
-get_module_paths <- function() {
-  base_path <- "/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper"
-  list(
-    input          = file.path(base_path, "data", "input"),
-    output         = file.path(base_path, "data", "output"),
-    logs           = file.path(base_path, "data", "logs"),
-    chunk_outputs  = file.path(base_path, "data", "output", "chunk_outputs"),
-    chunk_inputs   = file.path(base_path, "data", "input",  "chunk_inputs"),
-    parse_error    = file.path(base_path, "data", "input", "parse_error")
-  )
-}
+# Load path configuration (single source of truth: R/00_config.R)
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
 
 # 1: Function to initialize chunk-specific data structures with validation
 func_09_init_data_structures <- function(chunk_name) {
@@ -233,11 +223,11 @@ func_09_fill_output <- function(chunk_name) {
   
   mappings <- list(
     output = list(source = paste0(chunk_name, "_output"), target = file.path(paths$output, "final_data.rds")),
-    error = list(source = paste0(chunk_name, "_error"), target = file.path(paths$output, "error.rds")),
-    parse_error = list(source = paste0(chunk_name, "_parse_error"), target = file.path(paths$input, "parse_error.rds")),
+    error = list(source = paste0(chunk_name, "_error"), target = file.path(paths$discarded, "error.rds")),
+    parse_error = list(source = paste0(chunk_name, "_parse_error"), target = file.path(paths$parse_error, "parse_error.rds")),
     request_log = list(source = paste0(chunk_name, "_request_log"), target = file.path(paths$logs, "request_log.rds")),
     response_log = list(source = paste0(chunk_name, "_response_log"), target = file.path(paths$logs, "response_log.rds")),
-    retry = list(source = paste0(chunk_name, "_retry"), target = file.path(paths$input, "retry.rds"))
+    retry = list(source = paste0(chunk_name, "_retry"), target = file.path(paths$logs, "retry.rds"))
   )
   
   for (type in names(mappings)) {
@@ -274,12 +264,12 @@ func_09_update_input <- function() {
   }
   
   processed_urls <- .load_urls(file.path(paths$output, "final_data.rds"))
-  error_urls     <- .load_urls(file.path(paths$output, "error.rds"))
-  retry_urls     <- .load_urls(file.path(paths$input, "retry.rds"))
-  
+  error_urls     <- .load_urls(file.path(paths$discarded, "error.rds"))
+  retry_urls     <- .load_urls(file.path(paths$logs, "retry.rds"))
+
   # Gather Parse Error URLs (Main + Domain Specific)
-  parse_error_urls <- .load_urls(file.path(paths$input, "parse_error.rds"))
-  domain_pe_dir <- file.path(paths$input, "parse_error")
+  parse_error_urls <- .load_urls(file.path(paths$parse_error, "parse_error.rds"))
+  domain_pe_dir <- paths$parse_error
   if (dir.exists(domain_pe_dir)) {
     pe_files <- list.files(domain_pe_dir, pattern = "\\.rds$", full.names = TRUE)
     for (f in pe_files) {
@@ -375,14 +365,14 @@ func_09_clean_dupes <- function() {
   final_dt <- .load_dt(file.path(paths$output, "final_data.rds"))
   final_urls <- if (!is.null(final_dt)) final_dt$url else character(0)
   message(sprintf("Loaded Final Data: %d unique URLs", length(final_urls)))
-  
+
   # B. Parse Error Data (Medium Priority)
   # Needs to aggregate main file + domain specific files
-  pe_main_path <- file.path(paths$input, "parse_error.rds")
+  pe_main_path <- file.path(paths$parse_error, "parse_error.rds")
   pe_dt_main <- .load_dt(pe_main_path)
-  
+
   pe_domain_dts <- list()
-  pe_dir <- file.path(paths$input, "parse_error")
+  pe_dir <- paths$parse_error
   if (dir.exists(pe_dir)) {
     pe_files <- list.files(pe_dir, pattern = "\\.rds$", full.names = TRUE)
     for (f in pe_files) {
@@ -400,13 +390,13 @@ func_09_clean_dupes <- function() {
   message(sprintf("Loaded Parse Error Data: %d unique URLs (Total)", length(all_pe_urls)))
   
   # C. Error Data (Low Priority)
-  error_path <- file.path(paths$output, "error.rds")
+  error_path <- file.path(paths$discarded, "error.rds")
   error_dt <- .load_dt(error_path)
   error_urls <- if (!is.null(error_dt)) error_dt$url else character(0)
   message(sprintf("Loaded Error Data: %d unique URLs", length(error_urls)))
-  
+
   # D. Retry Data (Lowest Priority)
-  retry_path <- file.path(paths$input, "retry.rds")
+  retry_path <- file.path(paths$logs, "retry.rds")
   retry_dt <- .load_dt(retry_path)
   retry_urls <- if (!is.null(retry_dt)) retry_dt$url else character(0)
   message(sprintf("Loaded Retry Data: %d unique URLs", length(retry_urls)))
@@ -480,6 +470,7 @@ func_09_clean_dupes <- function() {
       saveRDS(final_dt_clean, file.path(paths$output, "final_data.rds"))
     }
   }
+
   
   message(paste(rep("=", 80), collapse = ""))
   message("--- Hierarchical Cleaning Complete ---")
@@ -497,8 +488,8 @@ func_09_process_parse_errors <- function() {
   paths <- get_module_paths()
   
   # Define paths for the main input file and the target directory
-  main_parse_error_file <- file.path(paths$input, "parse_error.rds")
-  domain_error_dir <- file.path(paths$input, "parse_error")
+  main_parse_error_file <- file.path(paths$parse_error, "parse_error.rds")
+  domain_error_dir <- paths$parse_error
   final_data_file <- file.path(paths$output, "final_data.rds")
   
   # Ensure the target directory for domain-specific files exists

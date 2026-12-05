@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>newsmedia_scraper · colour palette</title>
+<!-- Source of truth: VISUAL_STYLING_GUIDE.md (project root). This page only displays it. -->
+<style>
+  body { margin: 0; padding: 40px; background: #012E40; color: #FFFFFF;
+         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  h1 { color: #EE4000; margin: 0 0 4px; font-size: 32px; }
+  .sub { color: #CCCCCC; margin: 0 0 32px; }
+  h2 { font-size: 18px; font-weight: 500; margin: 32px 0 12px; padding-bottom: 6px;
+       border-bottom: 2px solid #EE4000; display: inline-block; }
+  .row { display: flex; flex-wrap: wrap; gap: 12px; }
+  .ramp { display: flex; gap: 0; }
+  .sw { width: 112px; font-size: 12px; }
+  .ramp .sw { width: 86px; }
+  .chip { height: 64px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.2); }
+  .ramp .chip { border-radius: 0; border-left: none; border-right: none; }
+  .name { margin-top: 6px; color: #FFFFFF; }
+  .hex { color: #CCCCCC; font-variant-numeric: tabular-nums; font-family: ui-monospace, Menlo, monospace; }
+  .light { background: #FFFFFF; color: #012E40; padding: 20px; border-radius: 6px; margin-top: 12px; }
+  .light .name { color: #012E40; } .light .hex { color: #4D6D79; }
+  .light .chip { border-color: #D9E0E2; }
+</style>
+</head>
+<body>
+<h1>Colour palette</h1>
+<p class="sub">Display only. Full rules: <code>VISUAL_STYLING_GUIDE.md</code>.</p>
+
+<h2>Brand core</h2>
+<div class="row" id="brand"></div>
+
+<h2>Status (always with icon + label)</h2>
+<div class="row" id="status"></div>
+
+<h2>Categorical (fixed order 1–6)</h2>
+<div class="row" id="cat"></div>
+
+<h2>Sequential (zero = white)</h2>
+<div class="ramp" id="seq"></div>
+
+<h2>Diverging (teal below · white midpoint · orange above)</h2>
+<div class="ramp" id="div"></div>
+
+<h2>Neutral slate scale</h2>
+<div class="ramp" id="slate"></div>
+
+<h2>Light mode (paper / print)</h2>
+<div class="light"><div class="row" id="light"></div></div>
+
+<script>
+const P = {
+  brand: [["navy","#012E40"],["teal-dark","#004649"],["accent","#EE4000"],["accent-hover","#CC3700"],
+          ["accent-border","#D43D07"],["white","#FFFFFF"],["grey-muted","#CCCCCC"],["grey-border","#404040"]],
+  status: [["success","#2E8FD8"],["info","#A6D4F2"],["warning","#FFC08A"],["warning-strong","#FF7A33"],
+           ["error","#B02E00"],["neutral","#738C96"]],
+  cat: [["1 orange","#EE4000"],["2 blue","#2E8FD8"],["3 light orange","#FFA15C"],["4 deep blue","#2457A6"],
+        ["5 pale blue","#A6D4F2"],["6 burnt orange","#A33300"]],
+  seq: [["zero","#FFFFFF"],["100","#FFDAB9"],["200","#FFB98E"],["300","#FF9764"],["400","#FF7239"],
+        ["500","#FF4500"],["600","#E13D00"],["700","#C33501"],["800","#A72D01"],["900","#8B2500"]],
+  div: [["−5","#005A5D"],["−4","#017F84"],["−3","#02A6AD"],["−2","#72CACE"],["−1","#B3EEF1"],["0","#FFFFFF"],
+        ["+1","#FFDAB9"],["+2","#FF9764"],["+3","#FF4500"],["+4","#C33501"],["+5","#8B2500"]],
+  slate: [["0","#FFFFFF"],["50","#F5F7F7"],["100","#EBEEF0"],["200","#D9E0E2"],["300","#C0CBCF"],["400","#A6B6BC"],
+          ["500","#738C96"],["600","#4D6D79"],["700","#345866"],["800","#1A4353"],["900","#012E40"]],
+  light: [["page","#FFFFFF"],["panel","#F5F7F7"],["border","#D9E0E2"],["text","#012E40"],["text-2nd","#4D6D79"],
+          ["accent","#EE4000"],["accent small text","#CC3700"],["missing","#A6B6BC"]]
+};
+for (const [id, list] of Object.entries(P)) {
+  document.getElementById(id).innerHTML = list.map(([n, h]) =>
+    `<div class="sw"><div class="chip" style="background:${h}"></div><div class="name">${n}</div><div class="hex">${h}</div></div>`
+  ).join("");
+}
+</script>
+</body>
+</html>

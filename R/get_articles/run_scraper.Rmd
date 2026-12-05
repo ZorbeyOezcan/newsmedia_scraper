@@ -12,23 +12,9 @@ output:
 ```{r setup, message=TRUE, warning=FALSE}
 # --- 1. SETUP & CONFIGURATION ---
 
-setwd("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/r")
-
-# Helper function to define all necessary paths for the project
-get_module_paths <- function() {
-  base_path <- "/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper"
-  list(
-    input          = file.path(base_path, "data", "input"),
-    output         = file.path(base_path, "data", "output"),
-    config         = file.path(base_path, "data", "config"),
-    parsing_config = file.path(base_path, "data", "config", "06_parsing_config"),
-    state          = file.path(base_path, "data", "state"),
-    logs           = file.path(base_path, "data", "logs"),
-    chunk_outputs  = file.path(base_path, "data", "output", "chunk_outputs"),
-    chunk_inputs   = file.path(base_path, "data", "input",  "chunk_inputs"),
-    parse_error    = file.path(base_path, "data", "input", "parse_error")
-  )
-}
+# Load path configuration (single source of truth: R/00_config.R)
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
+paths <- get_module_paths()
 
 ```
 
@@ -36,17 +22,17 @@ get_module_paths <- function() {
 # --- 2. LOAD ALL MODULES ---
 
 message("Loading all required modules...")
-source("01_init.R")
-source("02_chunk_manager.R")
-source("03_identity_manager.R")
-source("08_domain_state_manager.R") 
-source("04_request_orchestrator.R") 
-source("05_request_executor.R")
-source("06_html_parser.R")
-source("07_response_analyzer.R")   
-source("09_storage_manager.R")
-source("10_log_manager.R")
-source("11_overview_manager.R")
+source_module("01_init.R")
+source_module("02_chunk_manager.R")
+source_module("03_identity_manager.R")
+source_module("08_domain_state_manager.R")
+source_module("04_request_orchestrator.R")
+source_module("05_request_executor.R")
+source_module("06_html_parser.R")
+source_module("07_response_analyzer.R")
+source_module("09_storage_manager.R")
+source_module("10_log_manager.R")
+source_module("11_overview_manager.R")
 
 message("All modules loaded successfully.")
 

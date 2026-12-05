@@ -19,22 +19,9 @@
 
 # Load required packages
 library(data.table)
-library(paperboy)
 
-# Ensure paths function is available (if not already loaded)
-if (!exists("get_module_paths")) {
-  get_module_paths <- function() {
-    base_path <- "/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper" # Update if needed
-    list(
-      input = file.path(base_path, "data", "input"),
-      output = file.path(base_path, "data", "output"), 
-      chunks = file.path(base_path, "data", "input", "chunks")
-    )
-  }
-}
-
-# Source 09_storage_manager.R for cleanup functions if available
-source("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/r/09_storage_manager.R")
+# Load path configuration (single source of truth: R/00_config.R)
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
 
 # --- CONFIGURATION: DEFINE DOMAINS & SIZE HERE ---
 
@@ -42,6 +29,15 @@ domains_of_interest <- c(
   "badische-zeitung.de"
 )
 max_retry_links <- 300
+
+# [EXE-4] The executable body below runs only when this file is executed
+# directly (e.g. `Rscript 14_try_paperboy.R`). `source()`-ing it from the
+# loader or another script loads configuration only and leaves the pipeline
+# state untouched. To actually run the retry, use `scripts/try_paperboy.R`.
+if (identical(sys.nframe(), 0L) || isTRUE(getOption("news_scraper.run_14_try_paperboy"))) {
+
+library(paperboy)
+source_module("09_storage_manager.R")
 
 
 # ==============================================================================
@@ -349,3 +345,6 @@ if (length(failed_urls) > 0) {
   message("\nGreat success! 100% of links in this chunk were scraped and validated.")
 }
 
+
+# [EXE-4] closing guard for the body above
+}

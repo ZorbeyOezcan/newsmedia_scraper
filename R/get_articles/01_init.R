@@ -19,11 +19,13 @@ library(httr)
 library(stringr)
 
 
+# Load path configuration (single source of truth: R/00_config.R)
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
 paths <- get_module_paths()
 
-# 00 Data structure check function 
+# 00 Data structure check function
 test_data_structure <- function(dt_name) {
-  codebook_path <- "/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/logs/codebook.xlsx"
+  codebook_path <- get_module_paths()$codebook
   
   # Check if codebook exists
   if (!file.exists(codebook_path)) {
@@ -261,14 +263,11 @@ init_input_dataset <- function(paths) {
   return(invisible(TRUE))
 }
 
-# Create input 
-init_input_dataset(paths)
-
-# Test input
-test_data_structure("input_ds")
+# NOTE: top-level `init_input_dataset(paths)` + `test_data_structure("input_ds")`
+# were moved to `run_init()` at the bottom of this file (EXE-4).
 
 # Clean up environment 
-rm(init_input_dataset)
+# [EXE-4] rm(init_input_dataset)
 
 # Load if wanted 
 # input_ds <- readRDS("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/input/input.rds")
@@ -311,13 +310,10 @@ init_final_output_dataset <- function(paths) {
 }
 
 # Create output 
-init_final_output_dataset(paths)
-
-# Test input
-test_data_structure("final_output_ds")
+# Moved to run_init() -- init_final_output_dataset(paths) + test_data_structure("final_output_ds")
 
 # Clean up environment
-rm(init_final_output_dataset)
+# [EXE-4] rm(init_final_output_dataset)
 
 # Load if wanted 
 # final_output_ds <- readRDS("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/output/final_data.rds")
@@ -357,11 +353,10 @@ init_vpn_log <- function() {
   return(vpn_log)
 }
 
-# Create vpn log 
-init_vpn_log()
+# Moved to run_init() -- init_vpn_log()
 
 # Clean up environment
-rm(init_vpn_log)
+# [EXE-4] rm(init_vpn_log)
 
 # Load if wanted 
 # vpn_log <- readRDS("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/logs/vpn_log.rds")
@@ -719,9 +714,9 @@ save_user_agents <- function(n_agents = 100) {
 }
 
 # Create list 
-save_user_agents(100)
+# [EXE-4] save_user_agents(100)
 
-test_data_structure("user_agents")
+# [EXE-4] test_data_structure("user_agents")
 
 # Load if wanted 
 # user_agents <- readRDS("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/input/user_agents.rds")
@@ -790,11 +785,11 @@ test_user_agents <- function() {
 }
 
 # Run the test
-test_user_agents()
+# [EXE-4] test_user_agents()
 
 # Clean up environment - remove all created variables and functions
-rm("generate_user_agent", "create_user_agents_table",
-   "save_user_agents", "test_user_agents")
+# [EXE-4] rm("generate_user_agent", "create_user_agents_table",
+# [EXE-4]    "save_user_agents", "test_user_agents")
 
 
 
@@ -835,13 +830,13 @@ init_parse_error_dataset <- function(paths) {
 }
 
 # Create parse error dataset
-init_parse_error_dataset(paths)
+# [EXE-4] init_parse_error_dataset(paths)
 
 # Test parse error dataset structure
-test_data_structure("parse_error_ds")
+# [EXE-4] test_data_structure("parse_error_ds")
 
 # Clean up environment
-rm(init_parse_error_dataset)
+# [EXE-4] rm(init_parse_error_dataset)
 
 # Load if wanted 
 # parse_error_ds <- readRDS("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/input/parse_error.rds")
@@ -901,13 +896,13 @@ init_retry_dataset <- function(paths) {
 }
 
 # Create retry dataset
-init_retry_dataset(paths)
+# [EXE-4] init_retry_dataset(paths)
 
 # Test retry dataset structure
-test_data_structure("retry_ds")
+# [EXE-4] test_data_structure("retry_ds")
 
 # Clean up environment
-rm(init_retry_dataset)
+# [EXE-4] rm(init_retry_dataset)
 
 # Load if wanted 
 # retry_ds <- readRDS("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/input/retry.rds")
@@ -976,13 +971,13 @@ init_request_log_dataset <- function(paths) {
 }
 
 # Create request log dataset
-init_request_log_dataset(paths)
+# [EXE-4] init_request_log_dataset(paths)
 
 # Test request log dataset structure
-test_data_structure("request_log_ds")
+# [EXE-4] test_data_structure("request_log_ds")
 
 # Clean up environment
-rm(init_request_log_dataset)
+# [EXE-4] rm(init_request_log_dataset)
 
 # Load if wanted 
 # request_log_ds <- readRDS("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/logs/request_log.ds")
@@ -1056,13 +1051,13 @@ init_response_log_dataset <- function(paths) {
 }
 
 # Create response log dataset
-init_response_log_dataset(paths)
+# [EXE-4] init_response_log_dataset(paths)
 
 # Test response log dataset structure
-test_data_structure("response_log_ds")
+# [EXE-4] test_data_structure("response_log_ds")
 
 # Clean up environment
-rm(init_response_log_dataset)
+# [EXE-4] rm(init_response_log_dataset)
 
 # Load if wanted 
 # response_log_ds <- readRDS("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/logs/response_log.ds")
@@ -1258,13 +1253,13 @@ init_header_params <- function(paths) {
 }
 
 # Create header params
-init_header_params(paths)
+# [EXE-4] init_header_params(paths)
 
 # Test header params dataset structure
-test_data_structure("header_params_ds")
+# [EXE-4] test_data_structure("header_params_ds")
 
 # Clean up environment
-rm(init_header_params)
+# [EXE-4] rm(init_header_params)
 
 # Load if wanted 
 # header_params <- readRDS("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/input/header_params.rds")
@@ -1302,11 +1297,40 @@ init_error_dataset <- function(paths) {
   return(invisible(TRUE))
 }
 
-# Create error dataset
-init_error_dataset(paths)
+# [EXE-4] # Create error dataset
+# [EXE-4] init_error_dataset(paths)
+# [EXE-4]
+# [EXE-4] # Test error ds
+# [EXE-4] test_data_structure("error_ds")
+# [EXE-4]
+# [EXE-4] # Clean up environment
+# [EXE-4] rm("init_error_dataset", "paths")
 
-# Test error ds
-test_data_structure("error_ds")
+# ==============================================================================
+# EXE-4: run_init() -- the sole entry point for executing init side effects.
+# Formerly the top-level `init_*()` + `test_data_structure()` calls scattered
+# through this file. `source("01_init.R")` now defines functions only.
+#
+# Usage from an entry script (e.g. scripts/init.R):
+#   source(here::here("R", "01_load_pipeline.R"))
+#   run_init()
+#
+# `run_init()` is idempotent per init_* function: each `init_*()` body skips
+# creation if the target file already exists.
+# ==============================================================================
 
-# Clean up environment
-rm("init_error_dataset", "paths")
+run_init <- function(paths = get_module_paths()) {
+  message("[init] input dataset ...");           init_input_dataset(paths);          test_data_structure("input_ds")
+  message("[init] final output dataset ..."); init_final_output_dataset(paths);   test_data_structure("final_output_ds")
+  message("[init] vpn log ...");                 init_vpn_log()
+  message("[init] user agents (saving 100) ..."); save_user_agents(100);              test_data_structure("user_agents")
+  message("[init] user-agent self test ...");  test_user_agents()
+  message("[init] parse error dataset ...");    init_parse_error_dataset(paths);    test_data_structure("parse_error_ds")
+  message("[init] retry dataset ...");           init_retry_dataset(paths);          test_data_structure("retry_ds")
+  message("[init] request log dataset ...");    init_request_log_dataset(paths);    test_data_structure("request_log_ds")
+  message("[init] response log dataset ...");   init_response_log_dataset(paths);   test_data_structure("response_log_ds")
+  message("[init] header params ...");           init_header_params(paths);          test_data_structure("header_params_ds")
+  message("[init] error dataset ...");           init_error_dataset(paths);          test_data_structure("error_ds")
+  message("[init] all init steps finished.")
+  invisible(TRUE)
+}

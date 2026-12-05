@@ -89,19 +89,9 @@ func_03_initialzie_vpn_connnection <- function() {
   # Load required packages
   library(data.table)
   library(httr)
-  
-  # Retrieve paths configuration
-  get_module_paths <- function() {
-    base_path <- "/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper"
-    list(
-      input = file.path(base_path, "data", "input"),
-      output = file.path(base_path, "data", "output"),
-      config = file.path(base_path, "data", "config"),
-      state = file.path(base_path, "data", "state"),
-      logs = file.path(base_path, "data", "logs")
-    )
-  }
-  
+
+  # Paths come from R/00_config.R (loaded at module source() time)
+  if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
   paths <- get_module_paths()
   vpn_log_file <- file.path(paths$logs, "03_vpn_log.rds")
   
@@ -210,15 +200,15 @@ func_03_create_session <- function(domain, user_agent_id) {
   # Load required data
   paths <- get_module_paths()
   
-  # Load user agents
-  user_agents_path <- file.path(paths$input, "user_agents.rds")
+  # Load user agents (moved from paths$input to paths$config during Dec 2025 restructure)
+  user_agents_path <- file.path(paths$config, "user_agents.rds")
   if (!file.exists(user_agents_path)) {
     stop("User agents file not found at: ", user_agents_path)
   }
   user_agents <- readRDS(user_agents_path)
-  
-  # Load header params
-  header_params_path <- file.path(paths$input, "header_params.rds")
+
+  # Load header params (now in paths$config)
+  header_params_path <- file.path(paths$config, "header_params.rds")
   if (!file.exists(header_params_path)) {
     stop("Header params file not found at: ", header_params_path)
   }

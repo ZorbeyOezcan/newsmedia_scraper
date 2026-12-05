@@ -25,8 +25,9 @@
 library(data.table)
 library(httr2)
 
-# Source the domain state manager 
-source("08_domain_state_manager.R")
+# Load path configuration + source the domain state manager
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
+source_module("08_domain_state_manager.R")
 
 
 # Main response analyzer function
