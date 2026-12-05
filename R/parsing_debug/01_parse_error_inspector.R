@@ -1,13 +1,13 @@
 
-setwd("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/r")
+setwd("/Users/zorbeyozcan/newsmedia_scraper/R/get_articles")
 
 # Helper function to define all necessary paths for the project
 get_module_paths <- function() {
-  base_path <- "/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper"
+  base_path <- "/Users/zorbeyozcan/newsmedia_scraper"
   list(
     input          = file.path(base_path, "data", "input"),
     output         = file.path(base_path, "data", "output"),
-    config         = file.path(base_path, "data", "config"),
+    config         = file.path(base_path, "data", "get_articles_data", "config"),
     parsing_config = file.path(base_path, "data", "config", "06_parsing_config"),
     state          = file.path(base_path, "data", "state"),
     logs           = file.path(base_path, "data", "logs"),
