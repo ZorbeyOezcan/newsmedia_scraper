@@ -1,0 +1,53 @@
+/* newsmedia_scraper design tokens.
+ * Copied verbatim from VISUAL_STYLING_GUIDE.md §13.3, which stays the source of truth.
+ * Change a value there first, then here (and in assets/styling.html).
+ * Every other stylesheet uses these variables only: no hex values outside this file. */
+
+:root {
+  /* brand, exact */
+  --nm-navy: #012E40;  --nm-teal-dark: #004649;
+  --nm-accent: #EE4000;  --nm-accent-hover: #CC3700;  --nm-accent-border: #D43D07;
+  --nm-seq-low: #FFDAB9;  --nm-seq-mid: #FF4500;  --nm-seq-high: #8B2500;
+  --nm-white: #FFFFFF;  --nm-grey-muted: #CCCCCC;  --nm-grey-border: #404040;
+  /* categorical, in slot order */
+  --nm-cat-1: #EE4000;  --nm-cat-2: #2E8FD8;  --nm-cat-3: #FFA15C;
+  --nm-cat-4: #2457A6;  --nm-cat-5: #A6D4F2;  --nm-cat-6: #A33300;
+  /* status */
+  --nm-success: #2E8FD8;  --nm-warning: #FFC08A;  --nm-warning-strong: #FF7A33;
+  --nm-error: #B02E00;  --nm-info: #A6D4F2;  --nm-neutral: #738C96;
+
+  /* roles: dark mode is the default */
+  --bg-page: var(--nm-navy);
+  --bg-panel: rgba(0, 70, 73, 0.5);
+  --bg-sidebar: rgba(0, 70, 73, 0.8);
+  --bg-popover: var(--nm-teal-dark);
+  --bg-input: rgba(0, 0, 0, 0.25);
+  --bg-chip: rgba(255, 255, 255, 0.10);
+  --bg-chip-hover: rgba(255, 255, 255, 0.18);
+  --text-primary: #FFFFFF;
+  --text-secondary: #CCCCCC;
+  --text-placeholder: rgba(255, 255, 255, 0.65);
+  --text-disabled: rgba(255, 255, 255, 0.45);
+  --text-heading-accent: var(--nm-accent);
+  --border: rgba(255, 255, 255, 0.2);
+  --border-strong: rgba(255, 255, 255, 0.25);
+  --chart-grid: rgba(255, 255, 255, 0.2);
+  --chart-context: #4D6D79;
+  --chart-missing: #345866;
+  --focus-ring: 2px solid var(--nm-accent);
+  --shadow-sidebar: 2px 0 10px rgba(0, 0, 0, 0.3);
+
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --radius-button: 5px;  --radius-pill: 6px;  --radius-panel: 8px;
+  --ease: 0.2s ease-in-out;
+}
+
+[data-theme="light"] {
+  --bg-page: #FFFFFF;  --bg-panel: #F5F7F7;  --bg-sidebar: #F5F7F7;  --bg-popover: #FFFFFF;
+  --bg-input: #FFFFFF;  --bg-chip: #EBEEF0;  --bg-chip-hover: #D9E0E2;
+  --text-primary: #012E40;  --text-secondary: #4D6D79;
+  --text-placeholder: #738C96;  --text-disabled: #A6B6BC;
+  --border: #D9E0E2;  --border-strong: #C0CBCF;
+  --chart-grid: #D9E0E2;  --chart-context: #A6B6BC;  --chart-missing: #A6B6BC;
+  --shadow-sidebar: 0 1px 3px rgba(1, 46, 64, 0.15);
+}
