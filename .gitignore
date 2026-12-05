@@ -59,7 +59,7 @@ data/
 /results/
 
 # Rendered output: knitted Rmd reports, figures, PDFs
-R/**/*.html
+old_codebase/R/**/*.html
 *_files/
 *.pdf
 *.png
