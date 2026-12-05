@@ -23,11 +23,11 @@ This code chunk initializes the R Markdown environment by configuring knitting o
 It also programmatically creates two necessary directories: one for storing the output data and another for saving log files. These folders are conditionally created only if they do not already exist. This setup ensures that all subsequent chunks operate within a correctly initialized and reproducible environment.
 
 ```{r Step 1: Setup and load required packages}
-# knitting Options 
+# knitting Options
 knitr::opts_chunk$set(
-  echo    = TRUE,       
-  message = FALSE,  
-  warning = FALSE    
+  echo    = TRUE,
+  message = FALSE,
+  warning = FALSE
 )
 
 # Load necessary libraries for data manipulation, HTTP requests, XML parsing, and logging
@@ -42,17 +42,17 @@ library(data.table)
 library(futile.logger)
 library(lubridate)
 
-# Create output folder if it does not exist
-step_1_output_folder <- "/Users/zorbeyozcan/newsmedia_scraper/working_data/urlset_scraper_output"
-if (!dir.exists(step_1_output_folder)) {
-  dir.create(step_1_output_folder)
-}
+# Load path configuration (single source of truth: R/00_config.R)
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
+paths <- get_module_paths()
 
-# Create logging folder if it does not exist
-step_1_logging_folder <- "/Users/zorbeyozcan/newsmedia_scraper/documentation"
-if (!dir.exists(step_1_logging_folder)) {
-  dir.create(step_1_logging_folder)
-}
+# Output folder for Phase 2 state (per-sitemap RDS files)
+step_1_output_folder <- paths$urlset_data
+if (!dir.exists(step_1_output_folder)) dir.create(step_1_output_folder, recursive = TRUE)
+
+# Logging folder (uses urlset_data too; crawl logs live beside the state tables)
+step_1_logging_folder <- paths$urlset_data
+if (!dir.exists(step_1_logging_folder)) dir.create(step_1_logging_folder, recursive = TRUE)
 
 
 cat("Step 1 completed: Packages loaded and output folder created.\n")
@@ -69,7 +69,7 @@ The resulting object, `step_2_input_dt`, serves as the foundational input table 
 
 ```{r Step 2: Load Input CSV File}
 # Load the input CSV file into a data.table using fread
-step_2_input_dt <- fread("/Users/zorbeyozcan/newsmedia_scraper/data/sitemap_scraper_clean_sitemaps.csv", stringsAsFactors = FALSE)
+step_2_input_dt <- fread(file.path(paths$sitemap_data, "sitemap_scraper_clean_sitemaps.csv"), stringsAsFactors = FALSE)
 
 
 cat("Step 2 completed: Input CSV file loaded.\n")

@@ -1,5 +1,10 @@
-source("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/r/parse_error_analysis/parse_error_inspector.R")
+# [EXE-3] was: source("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/r/parse_error_analysis/parse_error_inspector.R")
+source(here::here("R", "parsing_debug", "01_parse_error_inspector.R"))
 library(paperboy)
+
+# Load path configuration (single source of truth: R/00_config.R)
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
+paths <- get_module_paths()
 
 ####
 
@@ -106,7 +111,7 @@ show_parse_rules("zeit.de")
 # All links that contain "Liveblog" contain no content
 # 
 # this is code for printing all those fautly links into the console, to put them in "Data Cleaner"
-zeit_parse_error <- readRDS("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/input/parse_error/zeit.de_parse_error.rds")
+zeit_parse_error <- readRDS(file.path(paths$parse_error, "zeit.de_parse_error.rds"))
 
 # Filter URLs that contain "liveblog" (anywhere in the string)
 liveblog_urls <- zeit_parse_error[grepl("live", url, ignore.case = TRUE), url]

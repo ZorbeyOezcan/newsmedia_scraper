@@ -1,4 +1,6 @@
-final_data_cleaned <- readRDS("/Users/zorbeyozcan/newsmedia_scraper/data/get_articles_data/output/final_data/final_data.rds")
+# [EXE-3] resolve corpus path via the config module
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
+final_data_cleaned <- readRDS(file.path(get_module_paths()$output, "final_data.rds"))
 
 # Notwendige Pakete laden
 library(data.table)

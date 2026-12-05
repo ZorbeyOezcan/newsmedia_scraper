@@ -211,8 +211,12 @@ test_data_structure <- function(dt_name) {
 
 # 1. initialize input if not existing. 
 init_input_dataset <- function(paths) {
-  # Define path to original input dataset
-  original_input_path <- "/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/input/all_links_filtered_by_date.rds"
+  # Define path to original input dataset (Phase 2 output, now under get_links_data)
+  original_input_path <- file.path(paths$urlset_post, "all_links_filtered_by_date.rds")
+  # Fallback: same file is also copied into get_articles_data/input/ in the current layout
+  if (!file.exists(original_input_path)) {
+    original_input_path <- file.path(paths$input, "all_links_filtered_by_date.rds")
+  }
   # Define path to output input.rds
   output_input_path <- file.path(paths$input, "input.rds")
   
@@ -718,13 +722,13 @@ save_user_agents <- function(n_agents = 100) {
 
 # [EXE-4] test_data_structure("user_agents")
 
-# Load if wanted 
-# user_agents <- readRDS("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/input/user_agents.rds")
+# Load if wanted
+# user_agents <- readRDS(file.path(get_module_paths()$config, "user_agents.rds"))
 
 # Test code to check for duplicates in the generated user agents
 test_user_agents <- function() {
-  # Load the generated user agents file
-  test <- readRDS("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/input/user_agents.rds")
+  # Load the generated user agents file (moved to paths$config during Dec 2025 restructure)
+  test <- readRDS(file.path(get_module_paths()$config, "user_agents.rds"))
   
   # Basic information about the data
   message("\n=== USER AGENT TEST RESULTS ===")
@@ -1095,9 +1099,12 @@ init_header_params <- function(paths) {
     sec_fetch_site = list()
   )
   
-  # Load original input to get unique domains
-  original_input_path <- "/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/input/all_links_filtered_by_date.rds"
-  
+  # Load original input to get unique domains (Phase 2 output)
+  original_input_path <- file.path(paths$urlset_post, "all_links_filtered_by_date.rds")
+  if (!file.exists(original_input_path)) {
+    original_input_path <- file.path(paths$input, "all_links_filtered_by_date.rds")
+  }
+
   if (!file.exists(original_input_path)) {
     stop("Original input file not found at: ", original_input_path)
   }

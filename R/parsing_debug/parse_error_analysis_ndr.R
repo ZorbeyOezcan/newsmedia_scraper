@@ -1,6 +1,10 @@
 source("parse_error_inspector.R")
 library(paperboy)
 
+# Load path configuration (single source of truth: R/00_config.R)
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
+paths <- get_module_paths()
+
 ####
 
 parse_error_overview <- create_parse_error_overview()
@@ -214,7 +218,7 @@ export_html_samples(ndr_sample)
 
 # all those contain video, pictures, podcasts, topics or announcements 
 
-parse_error_ndr <- readRDS("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/data/input/parse_error/ndr.de_parse_error.rds")
+parse_error_ndr <- readRDS(file.path(paths$parse_error, "ndr.de_parse_error.rds"))
 
 # Print them into the cosole to exclude them via data Cleaner
 cat(paste0('"', parse_error_ndr$url, '",'), sep = "\n")

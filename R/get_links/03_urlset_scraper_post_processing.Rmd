@@ -27,9 +27,20 @@ library(viridis)
 library(grid)
 library(cowplot)
 
-step_1_output_folder <- "/Users/zorbeyozcan/newsmedia_scraper/data"
-step_1_working_data_output_folder <- "/Users/zorbeyozcan/newsmedia_scraper/working_data/urlset_scraper_output"
-step_1_logging_folder <- "/Users/zorbeyozcan/newsmedia_scraper/documentation"
+# Load path configuration (single source of truth: R/00_config.R)
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
+paths <- get_module_paths()
+
+# Phase 2 post-processing output (all_links.rds, overview tables, report PDF)
+step_1_output_folder <- paths$urlset_post
+# Phase 2 crawl state (per-sitemap sitemap_id_*.rds)
+step_1_working_data_output_folder <- paths$urlset_data
+# Logging folder (same as post-processing output)
+step_1_logging_folder <- paths$urlset_post
+
+for (d in c(step_1_output_folder, step_1_working_data_output_folder, step_1_logging_folder)) {
+  if (!dir.exists(d)) dir.create(d, recursive = TRUE)
+}
 
 cat("Step 1 completed: Packages loaded, outputfolder defined.\n")
 
@@ -38,7 +49,7 @@ cat("Step 1 completed: Packages loaded, outputfolder defined.\n")
 
 ```{r Step 2: Reading the input}
 # Define folder containing .rds files for retry processing
-step_2_input_folder <- "/Users/zorbeyozcan/newsmedia_scraper/working_data/urlset_scraper_output"
+step_2_input_folder <- paths$urlset_data
 
 # Enumerate all .rds files in the input folder
 step_2_input_files <- list.files(
@@ -61,8 +72,10 @@ for (i in seq_len(nrow(step_2_input_files_df))) {
   assign(nm, obj, envir = .GlobalEnv)
 }
 
-# Loading all essential function from "urlset_scraper" for post-processing
-rmd_file_path <- file.path("/Users/zorbeyozcan/newsmedia_scraper/code/urlset_scraper.Rmd")
+# Loading all essential functions from the Phase 2 Rmd via the project layout.
+# EXE-8: this used to point to a pre-restructure path; now resolves off the
+# project root via here::here().
+rmd_file_path <- here::here("R", "get_links", "02_urlset_scraper.Rmd")
 
 if (!file.exists(rmd_file_path)) {
   stop("urlset_scraper.Rmd not found in current directory. Please ensure both files are in the same folder.")

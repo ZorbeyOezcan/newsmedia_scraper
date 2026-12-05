@@ -14,18 +14,23 @@ The workflow is organized into a sequence of clearly defined steps, beginning wi
 The pipeline employs a combination of HTTP requests, regular expressions, content parsing, and logical filtering operations. Intermediate results are stored and debugged where necessary, and the environment is cleaned at the end to ensure transparency and memory efficiency. The final outputs are exported as structured `.csv` files that distinguish between successfully retrieved sitemaps and those excluded due to irrelevance or error.
 
 ```{r Preparation}
-# knitting Options 
+# knitting Options
 knitr::opts_chunk$set(
-  echo    = TRUE,       
-  results = 'hide',  
-  message = FALSE,  
-  warning = FALSE    
+  echo    = TRUE,
+  results = 'hide',
+  message = FALSE,
+  warning = FALSE
 )
 library(httr)
 library(dplyr)
 library(tidyr)
 library(rmarkdown)
 library(rvest)
+
+# Load path configuration (single source of truth: R/00_config.R)
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
+paths <- get_module_paths()
+dir.create(paths$sitemap_data, recursive = TRUE, showWarnings = FALSE)
 ```
 
 ## Code Chunk: Retrieving Input Data from GitHub Repository
@@ -717,7 +722,7 @@ step_6_cleaned_df <- step_6_cleaned_df %>%
 
 # p1 all sitemaps: 
 p1_all_sitemaps <- bind_rows(step_6_cleaned_df, export_broken_sitemaps)
-write.csv(p1_all_sitemaps, "/Users/zorbeyozcan/newsmedia_scraper/working_data/sitemap_scraper_output/p1_all_sitemaps.csv", row.names = FALSE)
+write.csv(p1_all_sitemaps, file.path(paths$sitemap_data, "p1_all_sitemaps.csv"), row.names = FALSE)
 
 # p1 clean sitemaps: 
 sitemap_scraper_clean_sitemaps <- step_6_cleaned_df %>%
@@ -728,7 +733,7 @@ sitemap_scraper_clean_sitemaps <- step_6_cleaned_df %>%
   ) %>%
   mutate(layer_1_url_id = row_number()) %>%            
   select(domain_id, domain_url, layer_1_url_id, layer_1_url)
-write.csv(sitemap_scraper_clean_sitemaps, "/Users/zorbeyozcan/newsmedia_scraper/data/sitemap_scraper_clean_sitemaps.csv", row.names = FALSE) 
+write.csv(sitemap_scraper_clean_sitemaps, file.path(paths$sitemap_data, "sitemap_scraper_clean_sitemaps.csv"), row.names = FALSE)
 
 
 # p1 excluded sitemaps:
@@ -759,7 +764,7 @@ p1_excluded_sitemaps <- bind_rows(
       )
   )
 
-write.csv(p1_excluded_sitemaps, "/Users/zorbeyozcan/newsmedia_scraper/working_data/sitemap_scraper_output/p1_excluded_sitemaps.csv", row.names = FALSE)
+write.csv(p1_excluded_sitemaps, file.path(paths$sitemap_data, "p1_excluded_sitemaps.csv"), row.names = FALSE)
 
 # Summary 
 print(paste(nrow(p1_all_sitemaps), "total entries exported to: p1_all_sitemaps"))
@@ -871,7 +876,7 @@ step_7_generate_final_report <- function() {
 
   # Save debug data if available
   if (!is.null(step_7_debug_data) && nrow(step_7_debug_data) > 0) {
-    write.csv(step_7_debug_data,"/Users/zorbeyozcan/newsmedia_scraper/working_data/sitemap_scraper_output/p1_debug_sitemap_data.csv", row.names = FALSE)
+    write.csv(step_7_debug_data, file.path(paths$sitemap_data, "p1_debug_sitemap_data.csv"), row.names = FALSE)
   }
 
 
@@ -898,7 +903,7 @@ step_7_report_content <- c(
 )
 
 # Save and render report
-step_7_report_path <- "/Users/zorbeyozcan/newsmedia_scraper/documentation/sitema_scraper_report"
+step_7_report_path <- file.path(paths$sitemap_data, "sitema_scraper_report")
 writeLines(step_7_report_content, step_7_report_path)
 rmarkdown::render(step_7_report_path, output_format = "pdf_document")
 

@@ -1,5 +1,10 @@
 library(paperboy)
-source("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/r/parse_error_analysis/parse_error_inspector.R")
+
+# Load path configuration (single source of truth: R/00_config.R)
+if (!exists("get_module_paths")) source(here::here("R", "00_config.R"))
+paths <- get_module_paths()
+# [EXE-3] was: source("/Users/zorbeyozcan/newsmedia_scraper/code/link_scraper/r/parse_error_analysis/parse_error_inspector.R")
+source(here::here("R", "parsing_debug", "01_parse_error_inspector.R"))
 
 
 
