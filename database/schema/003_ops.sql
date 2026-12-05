@@ -345,18 +345,18 @@ CREATE TABLE ops.requests (
     OR (outcome ~ '^http_error_[1-5][0-9]{2}$' AND outcome NOT IN ('http_error_404', 'http_error_410') AND route = 'retry')),
   CONSTRAINT requests_http_error_matches_status CHECK (
     CASE WHEN outcome ~ '^http_error_[1-5][0-9]{2}$'
-         THEN status_code = substring(outcome FROM 12)::smallint
+         THEN status_code IS NOT DISTINCT FROM substring(outcome FROM 12)::smallint
          ELSE true END),
   CONSTRAINT requests_network_error_no_status CHECK (outcome <> 'network_error' OR status_code IS NULL),
   CONSTRAINT requests_parsed_means_200 CHECK (
     outcome NOT IN ('valid', 'bot_detected', 'empty_html_content', 'html_parse_failed',
                     'paywalled_content_or_missing_fields', 'parsing_failed_no_paywall')
-    OR stage NOT IN ('articles') OR status_code = 200),
+    OR stage <> 'articles' OR status_code IS NOT DISTINCT FROM 200),
   CONSTRAINT requests_article_needs_link CHECK (stage <> 'articles' OR link_id IS NOT NULL),
   -- The block classification of old Phase 2 (L-23), enforced.
   CONSTRAINT requests_block_category_valid CHECK (block_category IS NULL OR
        (block_category = 'hard_block_indication' AND (status_code IS NULL OR status_code IN (401, 403, 407)))
-    OR (block_category = 'soft_block_indication' AND status_code IN (406, 408, 429, 503))
+    OR (block_category = 'soft_block_indication' AND status_code IS NOT NULL AND status_code IN (406, 408, 429, 503))
     OR (block_category = 'other_error' AND status_code IS NOT NULL
         AND status_code NOT IN (200, 401, 403, 407, 406, 408, 429, 503))),
   CONSTRAINT requests_action_valid CHECK (action_taken IS NULL OR action_taken IN ('logged', 'soft_block_handling', 'hard_block')),

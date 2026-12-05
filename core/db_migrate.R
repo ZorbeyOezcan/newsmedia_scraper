@@ -118,7 +118,21 @@ db_ensure_bookkeeping <- function(con) {
       git_dirty  boolean
     );
     COMMENT ON TABLE public.view_versions IS
-      'One row per file in database/views/ as last applied. View files are repeatable: all of them are re-applied when one changes.';",
+      'One row per file in database/views/ as last applied. View files are repeatable: all of them are re-applied when one changes.';
+    COMMENT ON COLUMN public.schema_migrations.version     IS 'Number of the migration file (NNN in NNN_name.sql).';
+    COMMENT ON COLUMN public.schema_migrations.filename    IS 'File name in database/schema/.';
+    COMMENT ON COLUMN public.schema_migrations.sha256      IS 'sha256 of the file when applied; the file must never change afterwards.';
+    COMMENT ON COLUMN public.schema_migrations.applied_at  IS 'When it was applied.';
+    COMMENT ON COLUMN public.schema_migrations.applied_by  IS 'Database login that applied it.';
+    COMMENT ON COLUMN public.schema_migrations.git_commit  IS 'Git commit of the project at that time.';
+    COMMENT ON COLUMN public.schema_migrations.git_dirty   IS 'True if database/ had uncommitted changes at that time.';
+    COMMENT ON COLUMN public.schema_migrations.duration_ms IS 'How long applying it took, in milliseconds.';
+    COMMENT ON COLUMN public.view_versions.filename        IS 'File name in database/views/.';
+    COMMENT ON COLUMN public.view_versions.sha256          IS 'sha256 of the file as last applied.';
+    COMMENT ON COLUMN public.view_versions.applied_at      IS 'When it was last applied.';
+    COMMENT ON COLUMN public.view_versions.applied_by      IS 'Database login that applied it.';
+    COMMENT ON COLUMN public.view_versions.git_commit      IS 'Git commit of the project at that time.';
+    COMMENT ON COLUMN public.view_versions.git_dirty       IS 'True if database/ had uncommitted changes at that time.';",
     immediate = TRUE)
   invisible(TRUE)
 }
@@ -126,8 +140,9 @@ db_ensure_bookkeeping <- function(con) {
 #' Stop unless the three project logins exist (they are referenced in grants)
 db_check_roles <- function(con) {
   needed <- c("newsmedia_owner", "newsmedia_writer", "newsmedia_reader")
-  found  <- DBI::dbGetQuery(con, "SELECT rolname FROM pg_roles WHERE rolname = ANY($1)",
-                            params = list(needed))$rolname
+  found  <- DBI::dbGetQuery(con, paste0(
+    "SELECT rolname FROM pg_roles WHERE rolname IN (",
+    paste(DBI::dbQuoteString(con, needed), collapse = ", "), ")"))$rolname
   missing <- setdiff(needed, found)
   if (length(missing) > 0) {
     stop("Missing database logins: ", paste(missing, collapse = ", "),
@@ -139,12 +154,22 @@ db_check_roles <- function(con) {
 #' Compare the files on disk with what the database has applied
 db_migration_plan <- function(con,
                               schema_dir = here::here("database", "schema"),
-                              view_dir   = here::here("database", "views")) {
-  db_ensure_bookkeeping(con)
-  files   <- db_migration_files(schema_dir)
-  views   <- db_view_files(view_dir)
-  applied <- DBI::dbGetQuery(con, "SELECT version, filename, sha256 FROM public.schema_migrations ORDER BY version")
-  view_db <- DBI::dbGetQuery(con, "SELECT filename, sha256 FROM public.view_versions")
+                              view_dir   = here::here("database", "views"),
+                              create_bookkeeping = TRUE) {
+  if (create_bookkeeping) db_ensure_bookkeeping(con)
+  files <- db_migration_files(schema_dir)
+  views <- db_view_files(view_dir)
+  has_bookkeeping <- DBI::dbGetQuery(con, "
+    SELECT to_regclass('public.schema_migrations') IS NOT NULL
+       AND to_regclass('public.view_versions') IS NOT NULL AS ok")$ok
+  if (has_bookkeeping) {
+    applied <- DBI::dbGetQuery(con, "SELECT version, filename, sha256 FROM public.schema_migrations ORDER BY version")
+    view_db <- DBI::dbGetQuery(con, "SELECT filename, sha256 FROM public.view_versions")
+  } else {
+    # Only in a dry run on a database that was never migrated.
+    applied <- data.frame(version = integer(), filename = character(), sha256 = character())
+    view_db <- data.frame(filename = character(), sha256 = character())
+  }
 
   # An applied migration must still exist, under the same name and content.
   missing_on_disk <- applied[!applied$version %in% files$version, , drop = FALSE]
@@ -184,11 +209,12 @@ db_migrate <- function(con,
   say <- function(...) if (verbose) cat(..., "\n", sep = "")
 
   db_check_roles(con)
+  DBI::dbExecute(con, "SET client_min_messages = warning")  # hide "does not exist, skipping" notices
   DBI::dbExecute(con, "SELECT pg_advisory_lock(hashtext('newsmedia:migrate'))")
   on.exit(DBI::dbExecute(con, "SELECT pg_advisory_unlock(hashtext('newsmedia:migrate'))"),
           add = TRUE)
 
-  plan <- db_migration_plan(con, schema_dir, view_dir)
+  plan <- db_migration_plan(con, schema_dir, view_dir, create_bookkeeping = !dry_run)
   if (nrow(plan$changed) > 0) {
     stop("Applied migration files were changed on disk: ",
          paste(plan$changed$filename_disk, collapse = ", "),
