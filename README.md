@@ -160,3 +160,14 @@ Note: A cleaned version of this repo with a new file structure and better docume
 ## System Characteristics
 
 This **modular, state-aware architecture** allows the pipeline to adapt dynamically to server behavior, increasing success rates and ensuring high-quality structured data suitable for **large-scale content analysis and academic research**.
+---
+
+## License
+
+Copyright (C) 2025–2026 Zorbey Özcan.
+
+This project is free software, licensed under the **GNU General Public License v3.0** (see [`LICENSE`](LICENSE)).
+
+The parsing rules in `config/parsers/` come from the R package [paperboy](https://github.com/JBGruber/paperboy) by Johannes B. Gruber and contributors, which is licensed under GPL-3: `config/parsers/paperboy/` holds unchanged copies of its parser files (source commit in `config/parsers/paperboy/UPSTREAM.yaml`), and `config/parsers/thesis_2025/` holds parsers derived from them.
+
+The scraped article texts are **not** part of this repository and are not published (research use under § 60d UrhG).

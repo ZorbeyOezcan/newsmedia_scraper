@@ -32,7 +32,9 @@ test_that("invalid values fail loudly (A-02, A-35, Q-30)", {
               base$outlet, base$links_run),
     "links_status_valid")
   expect_error(
-    test_exec(con, "INSERT INTO config.outlets (domain) VALUES ('www.Spiegel.de')"),
+    test_exec(con, "INSERT INTO config.outlets (domain, status, status_reason, scrape_links, scrape_articles,
+                                                unavailable_category, unavailable_reason)
+                    VALUES ('www.Spiegel.de', 'excluded', 'test', false, false, 'not_checked', 'test')"),
     "outlets_domain_format")
 })
 

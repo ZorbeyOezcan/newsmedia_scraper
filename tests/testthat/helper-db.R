@@ -73,8 +73,10 @@ test_exec <- function(con, sql, ...) {
 #' VPN identity. Returns their ids.
 fixture_base <- function(con, domain = "spiegel.de") {
   outlet <- test_query(con, "
-    INSERT INTO config.outlets (domain, homepage_url, paperboy_file, in_thesis, source)
-    VALUES ($1, 'https://www.' || $1, 'deliver_spiegel_de.R', true, 'test')
+    INSERT INTO config.outlets (domain, homepage_url, paperboy_file, in_thesis, source,
+                                available_for_scraping, availability_source, parser_choice, paperboy_class)
+    VALUES ($1, 'https://www.' || $1, 'deliver_spiegel_de.R', true, 'test',
+            true, 'test', 'paperboy', replace(replace($1, '.', '_'), '-', '_'))
     RETURNING outlet_id", domain)$outlet_id
   sitemap <- test_query(con, "
     INSERT INTO config.sitemaps (outlet_id, url, source)

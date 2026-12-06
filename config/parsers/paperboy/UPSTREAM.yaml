@@ -1,0 +1,2725 @@
+source:
+  repository: https://github.com/JBGruber/paperboy
+  commit: b48c98b87d2a33aa7c6c3f076cf8248194ffd623
+  commit_date: '2026-11-30T13:50:15+01:00'
+  vendored_at: 2026-12-05T23:24:29+0000
+licence: 'GPL-3 (see COPYING). paperboy: Johannes B. Gruber and contributors. Files
+  under deliver/ and helpers/ are unchanged copies.'
+how_to_update: Rscript tools/paperboy_vendor.R [--dry-run]; never edit the files here.
+  Outlet-specific fixes go to config/parsers/custom/<clean_name>.R.
+parsers:
+- file: deliver_3sat_de.R
+  class: 3sat_de
+  aliases: []
+  domains:
+  - 3sat.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 9c6a4fd584a13934a320b6e1287828bf7bddec07473da79b16f70c0f850202e7
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_abendblatt_de.R
+  class: abendblatt_de
+  aliases: []
+  domains:
+  - abendblatt.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: ed62a0e6afd9baa71b37dd89e01ac94af7ca290951f6774bbf2b6054a665563a
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_abendzeitung_muenchen_de.R
+  class: abendzeitung_muenchen_de
+  aliases: []
+  domains:
+  - abendzeitung-muenchen.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: cd5ea39324d10b8fc1fcfebfe8e20bb4eeafb1a9eb4575575949461388d5852c
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_abs_cbn_com.R
+  class: abs_cbn_com
+  aliases: []
+  domains:
+  - abs-cbn.com
+  readme_status: gold
+  readme_author: LLM agent
+  sha256: d6ce81ae5f410e2cd2ff87863462b6f0a71891180ad34f25ee4355a72a1afda5
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old extraction drops a second read_html() line
+- file: deliver_ac24_cz.R
+  class: ac24_cz
+  aliases: []
+  domains:
+  - ac24.cz
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 57db280f8984da3e56858e2802ce4c235ad451b71f8184120c53564b3503bcee
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_ad_nl.R
+  class: ad_nl
+  aliases: []
+  domains:
+  - ad.nl
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: df225d6bec659ad8b6ea67a4ad5fbd09f1202191c43d79e58250c925f1871fa7
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_aftenposten_no.R
+  class: aftenposten_no
+  aliases: []
+  domains:
+  - aftenposten.no
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 5e8b57b9a9be70be4dbc11268b231f8b26399e5193cb1cb7a338eeb495b91472
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_aktualne_cz.R
+  class: aktualne_cz
+  aliases: []
+  domains:
+  - aktualne.cz
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 4e01b22cd16d5f58ec060221a8de98d2b344710dd08a9b1d76641d71d2dbea47
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - accessed
+  - cover_image_url
+  - cover_image_html
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_anotherangryvoice_blogspot_com.R
+  class: anotherangryvoice_blogspot_com
+  aliases: []
+  domains:
+  - anotherangryvoice.blogspot.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: e68eb45a70dd99176b625d14e854091ccd602263a79b12bc23973c45394d8d6e
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - text_links
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_augsburger_allgemeine.R
+  class: augsburger_allgemeine_de
+  aliases: []
+  domains:
+  - augsburger-allgemeine.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 7c3a77af428467b7b2e2992be0d561886fe973b343d24693ebce2b77dc3bac37
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - accessed
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_badische_zeitung_de.R
+  class: badische_zeitung_de
+  aliases: []
+  domains:
+  - badische-zeitung.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 364e73dc90d0f4a764d532b246f494a76473412453c79664df4e5b2d2bd07081
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_bbc_co_uk.R
+  class: bbc_co_uk
+  aliases:
+  - bbc_com
+  domains:
+  - bbc.co.uk
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 47b946c603a777035c73e52e002268d43aa3c359ec16e464cc0b687e6cff6740
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_berliner_kurier_de.R
+  class: berliner_kurier_de
+  aliases: []
+  domains:
+  - berliner-kurier.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: ae018cc51fcea9175b215fce2d171b3a5ea7cf85e90d3a3ea45c89a90657042c
+  uses_json: yes
+  has_complex_logic: no
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_berliner_zeitung_de.R
+  class: berliner_zeitung_de
+  aliases: []
+  domains:
+  - berliner-zeitung.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 79f25bb7a5d974f77406bf1225fb6122272b6174c27c3fd585e707bfd26072e3
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_bernama_com.R
+  class: bernama_com
+  aliases: []
+  domains:
+  - bernama.com
+  readme_status: gold
+  readme_author: LLM agent
+  sha256: c54743373f851c1a866d173513e3c5a5b2b1b95f27690140ef057d9529372257
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_bild_de.R
+  class: bild_de
+  aliases: []
+  domains:
+  - bild.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 1a6c41651447f8f69894dd17782b11faeb05471638f66d5675c33dc005b403ce
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - content_type
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_blesk_cz.R
+  class: blesk_cz
+  aliases: []
+  domains:
+  - blesk.cz
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: a327cb3d8cf7c66cba6ef6b6d36f93e5326d669660e36c80becf06d4f7f0715d
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - cover_image_url
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_bnn_de.R
+  class: bnn_de
+  aliases: []
+  domains:
+  - bnn.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 3b7f4bbbd0601e94314145b5e910c88093755b385c3fc9891e56c133a93f2b2d
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_boston_com.R
+  class: boston_com
+  aliases: []
+  domains:
+  - boston.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 843a144df958ea9180d231e9b85495e981aa0deeed6cb6698e90b459048c0caa
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_bostonglobe_com.R
+  class: bostonglobe_com
+  aliases: []
+  domains:
+  - bostonglobe.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: c77d51653e8179ad751421967aebffab0147dddd2275efd91f973472bb3624d9
+  uses_json: yes
+  has_complex_logic: no
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_br_de.R
+  class: br_de
+  aliases: []
+  domains:
+  - br.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 95ddb0beeadd27b49598197030b3f302ca6cfdc76aa6f6312dc6f6c9d3bca44f
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs:
+  - accessed
+  - content_type
+  needs:
+  - x$domain
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+  - uses x$ fields the old wrapper did not provide
+- file: deliver_breakingnews_ie.R
+  class: breakingnews_ie
+  aliases: []
+  domains:
+  - breakingnews.ie
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 7b54ef8b503c45f5767141e6bf35b664f47a985d0ecc6e5bbc109bbd68afd119
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - type
+  - cover_image_url
+  needs:
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_breitbart_com.R
+  class: breitbart_com
+  aliases: []
+  domains:
+  - breitbart.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: b379b6104b379a1f5d0ee2eb9a85f54e3409586793eda125038cf5b5c03deb51
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - text_links
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_brisbanetimes_com_au.R
+  class: brisbanetimes_com_au
+  aliases: []
+  domains:
+  - brisbanetimes.com.au
+  readme_status: gold
+  readme_author: LLM agent
+  sha256: cb093bcaa01ecf65cf3a41815739a147e4dbacf99208ce7bac2e1ba7ab66f947
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_businessinsider_de.R
+  class: businessinsider_de
+  aliases: []
+  domains:
+  - businessinsider.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: ef8aa63a1f0faffeb4973d5f48a39a2de898007f0cfd819a0cd16f544ce286f4
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_buzzfeed_com.R
+  class: buzzfeed_com
+  aliases: []
+  domains:
+  - buzzfeed.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 9320847f1f110bdb99f805ef85ea35d8d3dfc5201aedac2737eb2fda269ae2e5
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - text_links
+  - accessed
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_capetownetc_com.R
+  class: capetownetc_com
+  aliases: []
+  domains:
+  - capetownetc.com
+  readme_status: gold
+  readme_author: LLM agent
+  sha256: 650911232845285b62cb34c7c6e22cdae80286662ff04b320cd24bb08e14ac34
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_cbsnews_com.R
+  class: cbsnews_com
+  aliases: []
+  domains:
+  - cbsnews.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: c5a267e47de36357bb41b354c186986f04084e59357a85e994b47d66f786c12b
+  uses_json: yes
+  has_complex_logic: no
+  extra_outputs:
+  - content_type
+  - accessed
+  needs:
+  - x$expanded_url
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+  - uses x$ fields the old wrapper did not provide
+- file: deliver_ceskatelevize_cz.R
+  class: ceskatelevize_cz
+  aliases: []
+  domains:
+  - ceskatelevize.cz
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: df7010a3298842acfef03125a0cfdef2381e5df5c122472f2eeced3e1747ed80
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_cnet_com.R
+  class: cnet_com
+  aliases: []
+  domains:
+  - cnet.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 19dcd98782c2646cc80e87cb32e29166e376cc149f9dcad77a1422911b6a874d
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_cnn_com.R
+  class: cnn_com
+  aliases:
+  - us_cnn_com
+  - edition_cnn_com
+  domains:
+  - cnn.com
+  - us.cnn.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 3a3c522edc58b02027b4f8b49fe8436551baf949f0481c757a38ab8460297762
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - content_type
+  needs:
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_cnnbrasil_com_br.R
+  class: cnnbrasil_com_br
+  aliases: []
+  domains:
+  - cnnbrasil.com.br
+  readme_status: gold
+  readme_author: pmyteh
+  sha256: 77030eebfce10fbff9faca83eaef55a1f398c62e648a74e0f258630a6c23ca43
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_dailymail_co_uk.R
+  class: dailymail_co_uk
+  aliases:
+  - dailymail_com
+  domains:
+  - dailymail.co.uk
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: ba59ebf03486d94df379c36d8d4e9a40ea27cdc2795fafb588fbb920c07c25e7
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_decider_com.R
+  class: decider_com
+  aliases: []
+  domains:
+  - decider.com
+  readme_status: gold
+  readme_author: LLM agent
+  sha256: 79b93ba7fe2e3f638c06c89b12e8ad7055c7f9d80e4b6c18da0c7e7726f9cb62
+  uses_json: yes
+  has_complex_logic: no
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_default.R
+  class: default
+  aliases: []
+  domains: []
+  readme_status: .na
+  readme_author: .na
+  sha256: 5dff28dc56cd0e401334607b9b091ca16e8a50c34c7f615aa241a2521035122b
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - x$domain
+  old_extraction_issues:
+  - old extraction drops a second read_html() line
+  - uses x$ fields the old wrapper did not provide
+- file: deliver_denikn_cz.R
+  class: denikn_cz
+  aliases: []
+  domains:
+  - denikn.cz
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: df255d8d0d4c8a3cc6c7a0530a3e0f4233c1c642f146da7a275e3f3656d50b59
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs:
+  - paywall
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_denverpost_com.R
+  class: denverpost_com
+  aliases: []
+  domains:
+  - denverpost.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 68cfd93c78aea24287aa3f2488aeedf8b9a4b4591a572f22b8bad1e2e635c70b
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_der_postillon_com.R
+  class: der_postillon_com
+  aliases: []
+  domains:
+  - der-postillon.com
+  readme_status: gold
+  readme_author: schochastics
+  sha256: babd42d9ebc2f8fd5b4321a682d05f7be176b0b16222d22be8145b89e5b5e97c
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs:
+  - accessed
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_derstandard_at.R
+  class: derstandard_at
+  aliases: []
+  domains:
+  - derstandard.at
+  readme_status: silver
+  readme_author: schochastics
+  sha256: 78bf00dffce277fef389250ca6ce2aa21ea01fd551ba944723e2de8d74a272ad
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_derwesten_de.R
+  class: derwesten_de
+  aliases: []
+  domains:
+  - derwesten.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 7899426dd002b5b05fc34d53e25d2d76e461c55a2b029e3a4c0ee2f41a99b630
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_deutschlandfunk_de.R
+  class: deutschlandfunk_de
+  aliases: []
+  domains:
+  - deutschlandfunk.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 24245029746f23335c674a1f6bebd1a642949126c1aec156d143e6354bbb0d03
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_deutschlandfunkkultur_de.R
+  class: deutschlandfunkkultur_de
+  aliases: []
+  domains:
+  - deutschlandfunkkultur.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 4ba6d496aee5a70c0de3aa7e21132701e99c86009ab094aa93d3630f7ece632d
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_dnn_de.R
+  class: dnn_de
+  aliases: []
+  domains:
+  - dnn.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 70d0e2713e7a4beaebe42394749b718f0de666425d99708b3847171a52f3b960
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_dw_com.R
+  class: dw_com
+  aliases: []
+  domains:
+  - dw.com
+  readme_status: gold
+  readme_author: LLM agent
+  sha256: a5da17a093c3b07327b786d113fd2a2e2fa49f451fcb5d961de8985be798677d
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_echo24_de.R
+  class: echo24_de
+  aliases: []
+  domains:
+  - echo24.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: b6a2ad8952da48c42cc3a249edfda27f55c9b8b5b515db0695024929611d6e1f
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_epochtimes_de.R
+  class: epochtimes_de
+  aliases: []
+  domains:
+  - epochtimes.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 8f2b506258f7f8e32ff7d75aa53b1b1a1ce9ad777886fdfa27079016c48c1a0b
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_evolvepolitics_com.R
+  class: evolvepolitics_com
+  aliases: []
+  domains:
+  - evolvepolitics.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: dfc7145b96d4b2b0c7beecceb2e76b527cf301e4f1a458324fcdfaaf018d5b43
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - text_links
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_express_de.R
+  class: express_de
+  aliases: []
+  domains:
+  - express.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 1aa5dfecfa1d0e39a3c958428c563625c85acf43e2db54a370315675cc3d692d
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_faz_net.R
+  class: faz_net
+  aliases:
+  - blogs_faz_net
+  domains:
+  - faz.net
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 711a6d97f43f5cd6daa30855c6298f6d35768f09c7d833e95de90687c2eda92a
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - x$expanded_url
+  - x$domain
+  - jsonlite
+  old_extraction_issues:
+  - uses x$ fields the old wrapper did not provide
+- file: deliver_finanzen_net.R
+  class: finanzen_net
+  aliases: []
+  domains:
+  - finanzen.net
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 4352c8a0cfaafcfd759019a32a50fee0cff7540f43b12c18947b8ebd556e10bb
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_fnp_de.R
+  class: fnp_de
+  aliases: []
+  domains:
+  - fnp.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 723c88a24fe8cf23dc8908dbe558aab56953337cfa66363f7c38b380b6a8f384
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_focus_de.R
+  class: focus_de
+  aliases: []
+  domains:
+  - focus.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 674b99efb1fa8e9763e3a8ac5424bf3296d8918cfb61dd0d6a4abd5de4fd0967
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_forbes_com.R
+  class: forbes_com
+  aliases: []
+  domains:
+  - forbes.com
+  readme_status: silver
+  readme_author: JBGruber
+  sha256: 87026b6a9bf2efcc3101685d1b7815304f77b555051ea9cf4a8d6578b5f21628
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_fortune_com.R
+  class: fortune_com
+  aliases: []
+  domains:
+  - fortune.com
+  readme_status: gold
+  readme_author: ''
+  sha256: 9e2a69c7360a485e7142554cefa44a6924a178be110cfa96be7726ff60248519
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_foxbusiness_com.R
+  class: foxbusiness_com
+  aliases:
+  - foxnews_com
+  domains:
+  - foxbusiness.com
+  - foxnews.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: c8802c1474a93005920edde7a91695d2ff0b8f76103a9579f8cb0e62b35b1a85
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_fr_de.R
+  class: fr_de
+  aliases: []
+  domains:
+  - fr.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 288777ff509976394217aa0e9ab28c3ea30c25dfebd672bf56a94a14a53bdc76
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_frankenpost_de.R
+  class: frankenpost_de
+  aliases: []
+  domains:
+  - frankenpost.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 18f605099876fc33e41fd38964bd2319e9d143c682dd7858dfa276a0fbe6bb62
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_freiepresse_de.R
+  class: freiepresse_de
+  aliases: []
+  domains:
+  - freiepresse.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 4efe0e8d8781cbf249356de01fd397847da22401d8fc64d72eb9aad3a3c35d85
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - '%||%'
+  - jsonlite
+  old_extraction_issues:
+  - needs %||% (base R >= 4.4 or rlang)
+- file: deliver_geenstijl_nl.R
+  class: geenstijl_nl
+  aliases: []
+  domains:
+  - geenstijl.nl
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 05ae40a57c4faa2f0e3c4a8119d642c6dabd2738c9bcce1555a7ac56825b3245
+  uses_json: yes
+  has_complex_logic: no
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  - accessed
+  needs:
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_handelsblatt_de.R
+  class: handelsblatt_com
+  aliases: []
+  domains:
+  - handelsblatt.com
+  readme_status: gold
+  readme_author: schochastics
+  sha256: a49af7218a4e43e2a6c27cda923ba2172a758a315ce7a732d1504a02e378e8fc
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - x$expanded_url
+  - jsonlite
+  old_extraction_issues:
+  - old extraction drops a second read_html() line
+  - uses x$ fields the old wrapper did not provide
+- file: deliver_haz_de.R
+  class: haz_de
+  aliases: []
+  domains:
+  - haz.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 7d20e0c0f6cd9ff4d064cb9dee0519fe82de5e6578c46b4a8545114afdb932ec
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_heidelberg24_de.R
+  class: heidelberg24_de
+  aliases: []
+  domains:
+  - heidelberg24.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 4614710e04fcb226d786b9772a968ba5cc668e7edbf0d020fb966383facf5a3a
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_heise_de.R
+  class: heise_de
+  aliases: []
+  domains:
+  - heise.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 59b28d51de5b0c8d4572a06b82cea367e2bab95bab1e496cb3e7886c5b9d7fd9
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_hn_cz.R
+  class: hn_cz
+  aliases: []
+  domains:
+  - hn.cz
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: aa7c867ee20335d3bcc4879d6c8e1b5c7b328f18c9c55317c7a10fb318633485
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs:
+  - paywall
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_hna_de.R
+  class: hna_de
+  aliases: []
+  domains:
+  - hna.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: e1118c6b6d40a1d61e8c0d49440c49894907b54a506f24676874273dc26b4a30
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_huffpost_com.R
+  class: huffpost_com
+  aliases:
+  - huffingtonpost_com
+  - huffingtonpost_co_uk
+  domains:
+  - huffingtonpost.co.uk
+  - huffpost.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 102acf23e83dbe8ed53b1f2ae4cde0222da92ff36930e0eec7fe46a55876a023
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - content_type
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_idnes_cz.R
+  class: idnes_cz
+  aliases: []
+  domains:
+  - idnes.cz
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 793e76d97e51014d2e5dd1022bd236fbeba9d5f861a87261dba6b85c38089905
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_independent_co_uk.R
+  class: independent_co_uk
+  aliases: []
+  domains:
+  - independent.co.uk
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 2c81c663ab05a2974647e6cbbb368cd92982a32100829dd0eba37c0bfcb8da43
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_independent_ie.R
+  class: independent_ie
+  aliases: []
+  domains:
+  - independent.ie
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 0f1d9f1662b024cd84f7bc01c3606fa6ea02ebcef0878cc1f147bfa537a82c14
+  uses_json: yes
+  has_complex_logic: no
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  - accessed
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_infranken_de.R
+  class: infranken_de
+  aliases: []
+  domains:
+  - infranken.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 602d33e99d39a9d91bcf17a1ccf1570706e01f1e52453b6be413bb502406174e
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_irishexaminer_com.R
+  class: irishexaminer_com
+  aliases: []
+  domains:
+  - irishexaminer.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 7fda5044fe874bb254ee62ec59bc0370d7ffa8f8b19ea2480531c31c747266ed
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_irishmirror_ie.R
+  class: irishmirror_ie
+  aliases: []
+  domains:
+  - irishmirror.ie
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 33a76d43e0f73e32e05f6e22e98d6302098fcf3a36af48b0c6686c40f5c88771
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  - accessed
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_irishtimes_com.R
+  class: irishtimes_com
+  aliases: []
+  domains:
+  - irishtimes.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 7fcb1c542548f21d1a36109f85871a674f0f57d2c9f242089779282f2919b099
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - type
+  - cover_image_url
+  - accessed
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_irozhlas_cz.R
+  class: irozhlas_cz
+  aliases: []
+  domains:
+  - irozhlas.cz
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 0a80bc3bbc714562895972f609a49d5580170ab7767c11ec6c0c6aaa051f7b02
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - cover_image_url
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_joe_ie.R
+  class: joe_ie
+  aliases: []
+  domains:
+  - joe.ie
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 7423467cccfa06334d55535768c63d0483e2cf91611b208878805e595e86dd17
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - type
+  - cover_image_url
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_jungefreiheit_de.R
+  class: jungefreiheit_de
+  aliases: []
+  domains:
+  - jungefreiheit.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 6cc4c2868cb65d6f8ff85fc0e32b66a8aabc2a7bf147d876999056cfb73d6460
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_kabeleins_de.R
+  class: kabeleins_de
+  aliases: []
+  domains:
+  - kabeleins.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: a7444962af88bcb4e7f368ca66901345c7ef5fb4ef6fab09758f7b291d392ad5
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_karlsruhe_insider_de.R
+  class: karlsruhe_insider_de
+  aliases: []
+  domains:
+  - karlsruhe-insider.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 7a6117c82829244c5454aeef846a7eaf2b87733384411a66dedc0444dba15d2d
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_kreiszeitung_de.R
+  class: kreiszeitung_de
+  aliases: []
+  domains:
+  - kreiszeitung.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 4ac43d7b77962e525234e8e7f1a430f00d44e461c7669c5e32f65722efa0084e
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_ksta_de.R
+  class: ksta_de
+  aliases: []
+  domains:
+  - ksta.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 3bbc032b2957c8e2274b239207630e5095db51d359bf6001baf86821e07be145
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_kurier_at.R
+  class: kurier_at
+  aliases: []
+  domains:
+  - kurier.at
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 4220a4bc3cc7a31501663262f94dbf85130bb5e87573659321feffe88c236eb2
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_latimes_com.R
+  class: latimes_com
+  aliases: []
+  domains:
+  - latimes.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 72f0a3723076b8776f024f7da8481d1d4f7eb334f92ae7b9cb098127ca11b4d1
+  uses_json: yes
+  has_complex_logic: no
+  extra_outputs:
+  - accessed
+  needs:
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_lidovky_cz.R
+  class: lidovky_cz
+  aliases: []
+  domains:
+  - lidovky.cz
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 41f830a867101ed7650fca751accfb481be7346b09009f7d68149025ea41b04e
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs:
+  - paywall
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_lvz_de.R
+  class: lvz_de
+  aliases: []
+  domains:
+  - lvz.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 01549b03e66ab07bb19d27e4deb6b3e3f0e188801b27db7d0aa3951273a5a989
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_mainpost_de.R
+  class: mainpost_de
+  aliases: []
+  domains: []
+  readme_status: .na
+  readme_author: .na
+  sha256: db60cd5dda9c9a6fd68640e98d585e47884c881bd0daebb1679bcaf8520561c3
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_malaymail_com.R
+  class: malaymail_com
+  aliases: []
+  domains:
+  - malaymail.com
+  readme_status: gold
+  readme_author: LLM agent
+  sha256: e8276ea5480eec6582f074fdeeef1d6a90d886b3ad9b5d7622204b67f6fdc15c
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_malaysiakini_com.R
+  class: malaysiakini_com
+  aliases: []
+  domains:
+  - malaysiakini.com
+  readme_status: gold
+  readme_author: LLM agent
+  sha256: c3d9de6a08a23a113d26a2dc8625018d41fc8340b0242a355237549c7c64e66b
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_manager_magazin_de.R
+  class: manager_magazin_de
+  aliases: []
+  domains:
+  - manager-magazin.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 77a6dd29f179abda39821f0ec2d9a9ccad8ebc65d189647d48dd9956d0508b96
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_marketwatch_com.R
+  class: marketwatch_com
+  aliases: []
+  domains:
+  - marketwatch.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 40f455341f2d183c027ee55be51d72e36c86898c64a1ec8a691f15d0723e9d1d
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_maz_online_de.R
+  class: maz_online_de
+  aliases: []
+  domains:
+  - maz-online.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 4a3108ec9225c915c62c04698283fb966602f15cffeb48836448f37ce9c09472
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_mdr_de.R
+  class: mdr_de
+  aliases: []
+  domains:
+  - mdr.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 6791e8c15edf0af963ee18d882e86ea341df753238a6b7492c2e95d16efeeca2
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_mediacourant_nl.R
+  class: mediacourant_nl
+  aliases: []
+  domains:
+  - mediacourant.nl
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: beebbc9f564bb1921fd1ad97d8553466ad324f94721f36273472efbccd8d0625
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_merkur_de.R
+  class: merkur_de
+  aliases: []
+  domains:
+  - merkur.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 427e2cc3b325585b2b67bb20b71699847e11ab37404ae1a10defe48db4f27304
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_metronieuws_nl.R
+  class: metronieuws_nl
+  aliases: []
+  domains:
+  - metronieuws.nl
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: b982807cc2258c3dd2b1107b1881ed08c34f0d95de6f249e12d9c1a540ca7dbe
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_mopo_de.R
+  class: mopo_de
+  aliases: []
+  domains:
+  - mopo.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: f84bf0b6be446f543dbc560f0e2a5070053d167fe0be8d64c147f9f06ab4126e
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_morgenpost_de.R
+  class: morgenpost_de
+  aliases: []
+  domains:
+  - morgenpost.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 80fca5d6b71a2b03252682e41428a0bedd6ec635176e70c5791505fc2b1c10ae
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_n-tv_de.R
+  class: n_tv_de
+  aliases: []
+  domains:
+  - n-tv.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: c7c6c919ab97c1c795d0861da4572b80ef2b41b2199eb5affe9d4035bddaeaf6
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_ndr_de.R
+  class: ndr_de
+  aliases: []
+  domains:
+  - ndr.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 8e948d1fb1628f20c200e0a6e46960219d2b6efbd527bab40651d5720b1d9cab
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_news_de.R
+  class: news_de
+  aliases: []
+  domains:
+  - news.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: d355804e1b56494e78050e516142ee3326441851cb65e547f05df753909af7db
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_news_und_nachrichten_de.R
+  class: news_und_nachrichten_de
+  aliases: []
+  domains:
+  - news-und-nachrichten.de
+  readme_status: shutdown
+  readme_author: schochastics
+  sha256: 3af3b4d6444f9ae98941bfe0fe75fb07fd37263e44ee426872540e567622dcc4
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_newsflash24_de.R
+  class: newsflash24_de
+  aliases: []
+  domains:
+  - newsflash24.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 7e6873f19145683bcc04587c4895d0c28ba958a007f5acb2a80645cc6e1a6ef4
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_newstatesman_com.R
+  class: newstatesman_com
+  aliases: []
+  domains:
+  - newstatesman.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: cae961439833c2e5e1dd2bdcb5897a930d4754936b06b4bf5285371c1fb36ba3
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_newsweek_com.R
+  class: newsweek_com
+  aliases: []
+  domains:
+  - newsweek.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: e80ffd3b646d57207d8a3a1facd9d362ab3ed1648db662db1c1f495ea2c0a0f1
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - '%||%'
+  - jsonlite
+  old_extraction_issues:
+  - needs %||% (base R >= 4.4 or rlang)
+- file: deliver_nordkurier_de.R
+  class: nordkurier_de
+  aliases: []
+  domains:
+  - nordkurier.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 29ae848d612c9bbd11ad550789e113eea570a0ef55bc5298de0e3827b0fd201d
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_nos_nl.R
+  class: nos_nl
+  aliases: []
+  domains:
+  - nos.nl
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: ba1ff1a6d3292320d446a2e81b66618097d9b604e1d722cebcb914d48bc8eba0
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_novinky_cz.R
+  class: novinky_cz
+  aliases: []
+  domains:
+  - novinky.cz
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 8a52017451d245bc992cb4d07b5c2ecbc2c37bb9270eff3505c0bf16a08de8bd
+  uses_json: yes
+  has_complex_logic: no
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_noz_de.R
+  class: noz_de
+  aliases: []
+  domains:
+  - noz.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 78ba07fcc732eeddcd35b93df54d54d76af4cf0074a79fba2ceb22cfcfdfe9b3
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_nrc_nl.R
+  class: nrc_nl
+  aliases: []
+  domains:
+  - nrc.nl
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 345ec7ac87c04b33d051d891f807e48659ee7ef08224aea1fae68ed6093774d8
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_nu_nl.R
+  class: nu_nl
+  aliases: []
+  domains:
+  - nu.nl
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 27740d4c0d310194cd78866fb25052e1a0218bb7c61b79074ec688ee910cacd6
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_nw_de.R
+  class: nw_de
+  aliases: []
+  domains:
+  - nw.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 8ac2d17d64ff3f1065a8b6188f73c11613e63f026aa3f2847d1008a245c9d18c
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues:
+  - old extraction drops a second read_html() line
+- file: deliver_nypost_com.R
+  class: nypost_com
+  aliases:
+  - pagesix_com
+  domains:
+  - nypost.com
+  - pagesix.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 809e32f599a614358e82fdf2e31b7a836414a9b5f9ba1886038e34d214605098
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_nytimes_com.R
+  class: nytimes_com
+  aliases: []
+  domains:
+  - nytimes.com
+  readme_status: silver
+  readme_author: JBGruber
+  sha256: 3487ba788a817a8d027776c42d87ab772a3cee811ad9e3cf920105ad19f36a70
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_nzz_ch.R
+  class: nzz_ch
+  aliases: []
+  domains:
+  - nzz.ch
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 68072fbc0afaf90b52c65e120ebbeb0e66b621ccd193f12e4415b26b34cf663d
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_op_online_de.R
+  class: op_online_de
+  aliases: []
+  domains:
+  - op-online.de
+  readme_status: gold
+  readme_author: LLM agent
+  sha256: 6faff639a0d4b9cd44c82b279a5d8103fc751dafe5326e2df92fe7c7178b8258
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_orf_at.R
+  class: orf_at
+  aliases: []
+  domains:
+  - orf.at
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 41e2b14a5241d9520133eb5e25f9248d6051dd3ddac7489f4eaac2a8565156b6
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_ostsee_zeitung_de.R
+  class: ostsee_zeitung_de
+  aliases: []
+  domains:
+  - ostsee-zeitung.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: dc74cbf5690612d237f0201dda3b7e678a32cbd1ccfdbdf6b124c31830270944
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_parlamentnilisty_cz.R
+  class: parlamentnilisty_cz
+  aliases: []
+  domains:
+  - parlamentnilisty.cz
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: a13b3c41d0bcde697a27ddfab8d4a3b56e596203551102563ed12bba19a6c14b
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - cover_image_url
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_presseportal_de.R
+  class: presseportal_de
+  aliases: []
+  domains:
+  - presseportal.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 21c7a6e71e016f2dd0f741f9bf03f296e9fc364c7035f7922d515df1a5f2992a
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_prosieben_de.R
+  class: prosieben_de
+  aliases: []
+  domains:
+  - prosieben.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: b4bc1133a2cb323b02b416e6d45bfea4a65d667e1ebcb56500af8276ec89718b
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_queer_de.R
+  class: queer_de
+  aliases: []
+  domains: []
+  readme_status: .na
+  readme_author: .na
+  sha256: b01f2ef4923292cba91dab68e6c0c39bd3e593f867ee81c9fcfd962cc0fb1235
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs:
+  - purrr
+  old_extraction_issues: []
+- file: deliver_rbb24_de.R
+  class: rbb24_de
+  aliases: []
+  domains:
+  - rbb24.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: b430f40667a3b4a6e0944815359a27bd8e5c742f86d2e4a55ccb2be37ba979bf
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_relevanzreporter_de.R
+  class: relevanzreporter_de
+  aliases: []
+  domains:
+  - relevanzreporter.de
+  readme_status: gold
+  readme_author: LLM agent
+  sha256: 556e1e425526463ac463b415fabc6290fcb4d4b49bde11d5aa85b2f31909c998
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_rnd_de.R
+  class: rnd_de
+  aliases: []
+  domains:
+  - rnd.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 0c6c627d206c0b90a1b120885546b675c026a3ac21b9b1690b933251c6b751df
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_rollingstone_de.R
+  class: rollingstone_de
+  aliases: []
+  domains:
+  - rollingstone.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: a4b600ed3688b072e350db34f445d3f4bdc5ea6de8d38267a0867a8f1dd0e1d2
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_rp_online_de.R
+  class: rp_online_de
+  aliases: []
+  domains:
+  - rp-online.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 70f4a393bee7e01f3e553613b92d9e483d41159565fe327ff537749b094aab7a
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_rte_ie.R
+  class: rte_ie
+  aliases: []
+  domains:
+  - rte.ie
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: f2a29d70e19b82dd05e3dd9216c6cca07568c310f9480e80c529e1eec30aeb50
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - type
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_rtl_de.R
+  class: rtl_de
+  aliases: []
+  domains:
+  - rtl.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 2d4bdeb59b33710d7bdeceeaca92f5338e61fdfbf19c0a4ee158f4d3787621bf
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_rtl_nl.R
+  class: rtl_nl
+  aliases:
+  - rtlnieuws_nl
+  domains:
+  - rtl.nl
+  - rtlnieuws.nl
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 5c57c1d69f789b5cdc0720cf59d78015d871d89f55174277ca8b1308555637d2
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_ruhr24_de.R
+  class: ruhr24_de
+  aliases: []
+  domains:
+  - ruhr24.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 504133edf8eb9a19dce1e42237a561d4f1f321ba39b5f665d124fead03163ab6
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_ruhrnachrichten_de.R
+  class: ruhrnachrichten_de
+  aliases: []
+  domains:
+  - ruhrnachrichten.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 1715c04081835b9db6cf88e688a132787dc7b24682be6cceb0ffe58a1eb13790
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_saechsische_de.R
+  class: saechsische_de
+  aliases: []
+  domains:
+  - saechsische.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 2b8f0cb707849457dcf5fa52334b3cb57b7d38bf7c311b9bb0af0cac05b3ab2d
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_schwaebische_de.R
+  class: schwaebische_de
+  aliases: []
+  domains:
+  - schwaebische.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: ca7b84bca8fc0f5a97e80fe073d54bbb3fcca94ff0ece6283c2b2da65a51f9a2
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_seznamzpravy_cz.R
+  class: seznamzpravy_cz
+  aliases: []
+  domains:
+  - seznamzpravy.cz
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 0df07ae453a3700e92192218318cb9f580b3edd9a8e32fa18c3c05e84e34d912
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - cover_image_url
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_sfgate_com.R
+  class: sfgate_com
+  aliases: []
+  domains:
+  - sfgate.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 11e252d95c364bcf5839b1fbb58fcbc6c56669508d956411f593860aef642ee0
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_shz_de.R
+  class: shz_de
+  aliases: []
+  domains:
+  - shz.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: be9f59ab792948579145ce4fc8e38cf626e8f84db37b6c206d581b11338d1f87
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_skwawkbox_org.R
+  class: skwawkbox_org
+  aliases: []
+  domains:
+  - skwawkbox.org
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: c367aff0282ed0b58b8a7151ac69837215d3e91f69b7fdd78848980332f06576
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - text_links
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_sky_com.R
+  class: sky_com
+  aliases: []
+  domains:
+  - sky.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: e29505fdab02b78383aed71a097c46aae4e5335a25d4078b100de066c0946d6b
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - type
+  - cover_image_url
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_spiegel_de.R
+  class: spiegel_de
+  aliases: []
+  domains:
+  - spiegel.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 4bbc5779ec9d0a6018029052ac2ce85ff07d7731b1ddadac7d844e8650c07460
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_srf_ch.R
+  class: srf_ch
+  aliases: []
+  domains:
+  - srf.ch
+  readme_status: gold
+  readme_author: schochastics
+  sha256: bf7548fcef1842bf6850e3c6aa6dff3f32678310b5d02f14e25decbc221a3605
+  uses_json: yes
+  has_complex_logic: no
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_stern_de.R
+  class: stern_de
+  aliases: []
+  domains:
+  - stern.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 2b213d25c9425193e9b105e43d6a3ca49945f73cbdb7b8012704b23271198ed0
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_stuttgarter_zeitung_de.R
+  class: stuttgarter_zeitung_de
+  aliases: []
+  domains:
+  - stuttgarter-zeitung.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: bc0c55d432d56a8a8865217816e6bf751142f49a0f214f36b2b7847e730af3e5
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_sueddeutsche_de.R
+  class: sueddeutsche_de
+  aliases: []
+  domains:
+  - sueddeutsche.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: a33c3d8f385d51fc354d4408e65874f8b06d14e89830d0ef79ba8835a64c7886
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_suedkurier_de.R
+  class: suedkurier_de
+  aliases: []
+  domains:
+  - suedkurier.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: a58aae408b75dbe18719626bb2476176fe08037aed63a25c7368fb056e1186fe
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues:
+  - old extraction drops a second read_html() line
+- file: deliver_swp_de.R
+  class: swp_de
+  aliases: []
+  domains:
+  - swp.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: ae3377d4ca3efeaaf265947e87b86ed0756194eed32518a1e9066757cfeca32c
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_swr_de.R
+  class: swr_de
+  aliases: []
+  domains:
+  - swr.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: b3cb770f9a03e7eb6bcfe961965b0f37566de56d8804720e38b0d351c009e2b5
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_swr3_de.R
+  class: swr3_de
+  aliases: []
+  domains:
+  - swr3.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: d29e94a399c6ac05d0efa76a4e27795101da0d2cabb88584a9f25c1ac56e9a16
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_swrfernsehen_de.R
+  class: swrfernsehen_de
+  aliases: []
+  domains:
+  - swrfernsehen.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 235f0303e2a684ea570e23d41866815247969b3916fc8ae5b3542d63c5df40d1
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_t_online_de.R
+  class: t_online_de
+  aliases: []
+  domains:
+  - t-online.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: b9223cb57a221da4a181ecc8f15a7b9f979b26cb799258add26c3a7b53123fa4
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_t3n_de.R
+  class: t3n_de
+  aliases: []
+  domains:
+  - t3n.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: d1b6721ec4b71f2837952b95f9ec0c41684d935fe8eae7ea8ac52abbcae212c9
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_tag24_de.R
+  class: tag24_de
+  aliases: []
+  domains:
+  - tag24.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 1ae0cb7e5475d33cf9adc4fc585f55dff158c0d8a8fe848fb97aced90540a5b6
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_tagesanzeiger_ch.R
+  class: tagesanzeiger_ch
+  aliases: []
+  domains:
+  - tagesanzeiger.ch
+  readme_status: requested
+  readme_author: sina-chen
+  sha256: 12036f033d3bafa752d40f9e9d936cb1fc7917841867668d00bb79a9b1bd8c76
+  uses_json: yes
+  has_complex_logic: no
+  extra_outputs: []
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_tagesschau_de.R
+  class: tagesschau_de
+  aliases: []
+  domains:
+  - tagesschau.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 0709a4266d4645500b6f5a2809b33beb87dd1a1b55ffb9fa1e9c590cefbba347
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_tagesspiegel_de.R
+  class: tagesspiegel_de
+  aliases: []
+  domains:
+  - tagesspiegel.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 29dba31b209b88d5055c04c8683f3d3c25cbbc6ef7313fe1a1532dcb7ed62fa9
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_taz_de.R
+  class: taz_de
+  aliases: []
+  domains:
+  - taz.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 977698eb6ba4e45f69cdd5eb955c4144b98b882c45763978b17698549a035088
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_techrepublic_com.R
+  class: techrepublic_com
+  aliases: []
+  domains:
+  - techrepublic.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: f242f3a0bded1eff91449bdf8a0c050d559c804f744e976a78a31ad0bef8b4cc
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_telegraaf_nl.R
+  class: telegraaf_nl
+  aliases: []
+  domains:
+  - telegraaf.nl
+  readme_status: silver
+  readme_author: JBGruber
+  sha256: 51fdf25a620c1f2e37bd2bf5a2144108faf0294c1f2130d833d642e7f59d0329
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - type
+  - paywall
+  - cover_image_url
+  - cover_image_html
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_telegraph_co_uk.R
+  class: telegraph_co_uk
+  aliases: []
+  domains:
+  - telegraph.co.uk
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: fb6950293ed2f3ac0a38f923d01740543fc44b2c2074acda587e99030dc97ee7
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - content_type
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_thecanary_co.R
+  class: thecanary_co
+  aliases: []
+  domains:
+  - thecanary.co
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 9177d33cea360c96c96194448946b8cfff5dc258d40902f0c9b58d0f42a23927
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - text_links
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_theguardian_com.R
+  class: theguardian_com
+  aliases: []
+  domains:
+  - theguardian.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 38555a9689dfb8babfc21d16cf8888af21bbd8604e275e4eb289b10bcb7b5f8d
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - type
+  - cover_image_url
+  - cover_image_html
+  - accessed
+  needs:
+  - x$expanded_url
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+  - uses x$ fields the old wrapper did not provide
+- file: deliver_thejournal_ie.R
+  class: thejournal_ie
+  aliases: []
+  domains:
+  - thejournal.ie
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: a8677d3cb01942c231142fd715b66da4561697b05c2b9bef3b2a7ea53debbee8
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_thesun_ie.R
+  class: thesun_ie
+  aliases: []
+  domains:
+  - thesun.ie
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: f1d0ed9b1da135844d82f15ff0fde0526fcc09cc48010542e2f8a461725913de
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - type
+  - cover_image_url
+  needs:
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_thueringer_allgemeine_de.R
+  class: thueringer_allgemeine_de
+  aliases: []
+  domains:
+  - thueringer-allgemeine.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 06a05e307aa749ed6bde99b60387a88ec7f035a47c0aff7a27da68b74d880202
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_time_com.R
+  class: time_com
+  aliases: []
+  domains:
+  - time.com
+  readme_status: gold
+  readme_author: ''
+  sha256: 667315f77051733c43a24e2fe29442456b4be7443f8e4c45c11f2b8eda6ef898
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_tz_de.R
+  class: tz_de
+  aliases: []
+  domains:
+  - tz.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 0ef5ebb0595ab461677b09931bc1ccbaed985e1ca5c0414e6c72f4fb2e15ca08
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_usatoday_com.R
+  class: usatoday_com
+  aliases:
+  - mmajunkie_usatoday_com
+  - golfweek_usatoday_com
+  - democratandchronicle_com
+  - eu_democratandchronicle_com
+  - eu_courier_journal_com
+  - courier_journal_com
+  - eu_usatoday_com
+  - ftw_usatoday_com
+  - eu_tennessean_com
+  - tennessean_com
+  domains:
+  - courier-journal.com
+  - democratandchronicle.com
+  - eu.usatoday.com
+  - ftw.usatoday.com
+  - tennessean.com
+  - usatoday.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: e117a0544ba6f55789c6fc6e26a7387bc766f79c9c8be268aea0e317c902f6a9
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_vice_com.R
+  class: vice_com
+  aliases: []
+  domains:
+  - vice.com
+  readme_status: gold
+  readme_author: schochastics
+  sha256: b1092945cf36023928cc46f8c411e893d7762a9ca7d42554f855f35c7ad979a5
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_volkskrant_nl.R
+  class: volkskrant_nl
+  aliases: []
+  domains:
+  - volkskrant.nl
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 639a801649c648ebdd57a92228d4fc5d547503a450cfec0077f23293f5a8e0bf
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs:
+  - cover_image_url
+  - cover_image_html
+  needs: []
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_volksstimme_de.R
+  class: volksstimme_de
+  aliases: []
+  domains:
+  - volksstimme.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 5bd1e64da9e1b513f50eaf134f39fb0c2fcf1bcc6b637aba849aa2e1b4153347
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_vox_de.R
+  class: vox_de
+  aliases: []
+  domains:
+  - vox.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: a53c90cb4f93b25672081e53390383303e285a6c80d0274a1d71db0bfcb235d0
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_wa_de.R
+  class: wa_de
+  aliases: []
+  domains:
+  - wa.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 9056d2d8652e0292f804e1b41fc5a666edf2ef835b198c9368e1d7e8b1acd459
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_washingtonpost_com.R
+  class: washingtonpost_com
+  aliases: []
+  domains:
+  - washingtonpost.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 811b2a7e86e03c8de9d4c87eaf5b31f7c33894dd34b12a8a23f69aba52319864
+  uses_json: no
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - x$expanded_url
+  - x$domain
+  old_extraction_issues:
+  - uses x$ fields the old wrapper did not provide
+- file: deliver_watson_ch.R
+  class: watson_ch
+  aliases: []
+  domains:
+  - watson.ch
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 1518c25e35b577a2e1a38332db4932edebe19ecffc941ef07aaba53b0becf5d6
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_watson_de.R
+  class: watson_de
+  aliases: []
+  domains:
+  - watson.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: a83d20b543b3511c5325566dcc73f1d70f31416386bd41e7f1f7caf8993350d0
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_waz_de.R
+  class: waz_de
+  aliases: []
+  domains:
+  - waz.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 2e577122bd60d9ffeb952fc49d67c15e2c68615bbffb20623b0ca3adb4334e98
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_wdr_de.R
+  class: wdr_de
+  aliases: []
+  domains:
+  - wdr.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 8beb5494d8447ed603efb1c4454bb677e0600e21dfab9ccb00b6bf57ff316c1f
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_welt_de.R
+  class: welt_de
+  aliases: []
+  domains:
+  - welt.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 1df8fcf1266b5d0d65ab76440c4743a1103fbcb53425b9325e08f4dd61237cdd
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_wiwo_de.R
+  class: wiwo_de
+  aliases: []
+  domains:
+  - wiwo.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: 3006852ea7740900cf26022caee344e57c0ff0ee1730dab7c4367df9047a51f2
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_wsj_com.R
+  class: wsj_com
+  aliases: []
+  domains:
+  - wsj.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: d15d0a0957564c6ba700b8ff961564a5e0ef2de99ee2a9c93c0f127fb7a5e246
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+- file: deliver_wz_de.R
+  class: wz_de
+  aliases: []
+  domains:
+  - wz.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: c6f98b0e7012260fc1e5ff3d18cbfb4f9935590547b04890751b625192d3ab48
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_yahoo_com.R
+  class: yahoo_com
+  aliases: []
+  domains:
+  - yahoo.com
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: 2a11a44762ea8f4b96cb9768b0786a07157e5c2c813d366ba4ca1f0619a559b8
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs:
+  - type
+  - cover_image_url
+  needs:
+  - purrr
+  - jsonlite
+  old_extraction_issues:
+  - old 4-argument s_n_list() wrapper would fail (extra outputs)
+- file: deliver_zdf_de.R
+  class: zdf_de
+  aliases: []
+  domains:
+  - zdf.de
+  readme_status: gold
+  readme_author: schochastics
+  sha256: b1cd6a42c688134b63abf395df3b19806e38e6375d320ddfe53f7143af0659d9
+  uses_json: yes
+  has_complex_logic: yes
+  extra_outputs: []
+  needs:
+  - jsonlite
+  old_extraction_issues: []
+- file: deliver_zeit_de.R
+  class: zeit_de
+  aliases: []
+  domains:
+  - zeit.de
+  readme_status: gold
+  readme_author: JBGruber
+  sha256: c0e90d6abfd05883633aa4fd25dba944a0fcf0d272d0ddc243c68a246257c498
+  uses_json: no
+  has_complex_logic: no
+  extra_outputs: []
+  needs: []
+  old_extraction_issues: []
+readme_without_parser:
+- domain: msnbc.com
+  readme_status: requested
+  author: ''
+- domain: thelily.com
+  readme_status: requested
+  author: ''
+- domain: tribpub.com
+  readme_status: requested
+  author: ''

@@ -1,0 +1,3600 @@
+# config/outlets.yaml: every news outlet the project knows
+# Generated 2026-12-05 by tools/build_outlets_config.R from the Phase 1 files, the thesis data,
+# config/parsers/ and domains_overview.csv. From now on this file is the source of truth: edit it
+# by hand; core/config.R copies it into the database (config.* tables) at every job start.
+# Never remove an entry (the database keeps every outlet); change its status instead.
+# available_for_scraping / unavailable_*: fixed result of the Phase 1 check (2025-06-01).
+# status: active (scraped) | paused (available, not scraped now) | removed | excluded (not available).
+# parser.choice: thesis_2025 | paperboy | custom | none (changing it for a thesis outlet is
+# a methodological change, TODO ART-7).
+
+outlets:
+  - domain: 3sat.de
+    status: excluded
+    status_reason: 'Not available for scraping: sitemap_not_downloadable'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: sitemap_not_downloadable
+    unavailable_reason: A sitemap was found, but its content could not be downloaded
+      (Phase 1).
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: 3sat_de
+      paperboy_file: deliver_3sat_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: abendblatt.de
+    status: paused
+    status_reason: 'Available for scraping but not one of the thesis outlets; set
+      status: active to include it.'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: Sitemaps crawled in Phase 2 (June 2025), but they listed no article
+      dated inside the thesis window (2025-01-01 to 2025-02-23); they probably list
+      only recent articles.
+    parser:
+      choice: paperboy
+      paperboy_class: abendblatt_de
+      paperboy_file: deliver_abendblatt_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: abendzeitung-muenchen.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.abendzeitung-muenchen.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: abendzeitung_muenchen_de
+      paperboy_file: deliver_abendzeitung_muenchen_de.R
+      paperboy_readme_status: gold
+      thesis_rule: abendzeitung-muenchen.R
+    source: paperboy_readme
+    notes: paperboy's README listed it as abendzeitung-muenchen.de.de (typo, fixed
+      in Phase 1).
+  - domain: abs-cbn.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: abs_cbn_com
+      paperboy_file: deliver_abs_cbn_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: ac24.cz
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: ac24_cz
+      paperboy_file: deliver_ac24_cz.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: ad.nl
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: ad_nl
+      paperboy_file: deliver_ad_nl.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: aftenposten.no
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: aftenposten_no
+      paperboy_file: deliver_aftenposten_no.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: aktualne.cz
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: aktualne_cz
+      paperboy_file: deliver_aktualne_cz.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: anotherangryvoice.blogspot.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: anotherangryvoice_blogspot_com
+      paperboy_file: deliver_anotherangryvoice_blogspot_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: augsburger-allgemeine.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.augsburger-allgemeine.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: augsburger_allgemeine_de
+      paperboy_file: deliver_augsburger_allgemeine.R
+      paperboy_readme_status: gold
+      thesis_rule: augsburger-allgemeine.R
+    profile:
+      publication: augsburger-allgemeine.de
+      publisher: Presse-Druck- und Verlags-GmbH
+      brand_group: Augsburger Allgemeine
+      editorial_unit: Augsburger Allgemeine, Augsburg (Pressedruck)
+      city: Augsburg
+      state: Bayern
+      political_spectrum: center-right
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: badische-zeitung.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.badische-zeitung.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: badische_zeitung_de
+      paperboy_file: deliver_badische_zeitung_de.R
+      paperboy_readme_status: gold
+      thesis_rule: badische-zeitung.R
+    profile:
+      publication: badische-zeitung.de
+      publisher: Badischer Verlag GmbH & Co. KG
+      brand_group: Badische Zeitung
+      editorial_unit: Badische Zeitung, Freiburg - Badisches Pressehaus
+      state: Baden-Württemberg
+      political_spectrum: center-left
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: bbc.co.uk
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: bbc_co_uk
+      paperboy_file: deliver_bbc_co_uk.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: berliner-kurier.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.berliner-kurier.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: berliner_kurier_de
+      paperboy_file: deliver_berliner_kurier_de.R
+      paperboy_readme_status: gold
+      thesis_rule: berliner-kurier.R
+    profile:
+      publication: Berliner-Kurier.de
+      publisher: Berliner Verlag GmbH
+      brand_group: Berliner Kurier
+      editorial_unit: Berliner Verlag, Berlin
+      city: Berlin
+      state: Berlin
+      region: Berlin
+      political_spectrum: center
+      quality: tabloid
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: berliner-zeitung.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.berliner-zeitung.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: berliner_zeitung_de
+      paperboy_file: deliver_berliner_zeitung_de.R
+      paperboy_readme_status: gold
+      thesis_rule: berliner-zeitung.R
+    profile:
+      publication: Berliner-Zeitung.de
+      publisher: Berliner Verlag GmbH
+      brand_group: Berliner Zeitung
+      editorial_unit: Berliner Verlag, Berlin
+      city: Berlin
+      state: Berlin
+      region: Berlin
+      political_spectrum: center
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: bernama.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: bernama_com
+      paperboy_file: deliver_bernama_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: bild.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://bild.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: bild_de
+      paperboy_file: deliver_bild_de.R
+      paperboy_readme_status: gold
+      thesis_rule: bild.R
+    profile:
+      publication: Bild.de
+      publisher: Axel Springer SE
+      brand_group: BILD
+      editorial_unit: BILD-Gruppe (Axel Springer)
+      state: National/Überregional
+      political_spectrum: center-right
+      quality: tabloid
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: blesk.cz
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: blesk_cz
+      paperboy_file: deliver_blesk_cz.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: bnn.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://bnn.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: bnn_de
+      paperboy_file: deliver_bnn_de.R
+      paperboy_readme_status: gold
+      thesis_rule: bnn.R
+    profile:
+      publication: bnn.de (BADISCHE NEUESTE NACHRICHTEN)
+      publisher: Badische Neueste Nachrichten Badendruck GmbH
+      brand_group: Badische Neueste Nachrichten
+      editorial_unit: Badische Neueste Nachrichten, Karlsruhe
+      city: Karlsruhe
+      state: Baden-Württemberg
+      region: Baden
+      political_spectrum: center-right
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: boston.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: boston_com
+      paperboy_file: deliver_boston_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: bostonglobe.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: bostonglobe_com
+      paperboy_file: deliver_bostonglobe_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: br.de
+    status: removed
+    status_reason: Removed from the thesis corpus in December 2025 (see thesis_note).
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: 'Removed in December 2025: its pages were not articles (parse_error_analysis_br.R:
+      ''All Trash, can be deleted''); 2 rows in discarded.rds.'
+    homepage_url: https://www.br.de/index.html
+    parser:
+      choice: thesis_2025
+      paperboy_class: br_de
+      paperboy_file: deliver_br_de.R
+      paperboy_readme_status: gold
+      thesis_rule: br.R
+    source: paperboy_readme
+  - domain: breakingnews.ie
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: breakingnews_ie
+      paperboy_file: deliver_breakingnews_ie.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: breitbart.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: breitbart_com
+      paperboy_file: deliver_breitbart_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: brisbanetimes.com.au
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: brisbanetimes_com_au
+      paperboy_file: deliver_brisbanetimes_com_au.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: businessinsider.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.businessinsider.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: businessinsider_de
+      paperboy_file: deliver_businessinsider_de.R
+      paperboy_readme_status: gold
+      thesis_rule: businessinsider.R
+    profile:
+      publication: BUSINESS INSIDER (Deutschland)
+      publisher: Business Insider Deutschland GmbH
+      brand_group: Business Insider Deutschland
+      editorial_unit: Finanzen.net, Karlsruhe (Axel Springer, Finanzen-Verlag)
+      state: National/Überregional
+      political_spectrum: center
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: buzzfeed.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: buzzfeed_com
+      paperboy_file: deliver_buzzfeed_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: capetownetc.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: capetownetc_com
+      paperboy_file: deliver_capetownetc_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: cbsnews.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: cbsnews_com
+      paperboy_file: deliver_cbsnews_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: ceskatelevize.cz
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: ceskatelevize_cz
+      paperboy_file: deliver_ceskatelevize_cz.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: cnet.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: cnet_com
+      paperboy_file: deliver_cnet_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: cnn.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: cnn_com
+      paperboy_file: deliver_cnn_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: cnnbrasil.com.br
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: cnnbrasil_com_br
+      paperboy_file: deliver_cnnbrasil_com_br.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: courier-journal.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: courier_journal_com
+      paperboy_file: deliver_usatoday_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: dailymail.co.uk
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: dailymail_co_uk
+      paperboy_file: deliver_dailymail_co_uk.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: decider.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: decider_com
+      paperboy_file: deliver_decider_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: democratandchronicle.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: democratandchronicle_com
+      paperboy_file: deliver_usatoday_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: denikn.cz
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: denikn_cz
+      paperboy_file: deliver_denikn_cz.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: denverpost.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: denverpost_com
+      paperboy_file: deliver_denverpost_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: der-postillon.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: der_postillon_com
+      paperboy_file: deliver_der_postillon_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: derstandard.at
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: derstandard_at
+      paperboy_file: deliver_derstandard_at.R
+      paperboy_readme_status: silver
+    source: paperboy_readme
+  - domain: derwesten.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.derwesten.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: derwesten_de
+      paperboy_file: deliver_derwesten_de.R
+      paperboy_readme_status: gold
+      thesis_rule: derwesten.R
+    profile:
+      publication: derwesten.de (Nordrhein-Westfalen)
+      publisher: FUNKE Services GmbH
+      brand_group: Westdeutsche Allgemeine WAZ
+      editorial_unit: Funke Zentralredaktion, Berlin
+      state: Nordrhein-Westfalen
+      political_spectrum: center
+      quality: tabloid
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: deutschlandfunk.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'TV or radio channel: carries programmes and podcasts, not
+      articles (excluded as a dynamic website in Phase 1).'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: deutschlandfunk_de
+      paperboy_file: deliver_deutschlandfunk_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: deutschlandfunkkultur.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'TV or radio channel: carries programmes and podcasts, not
+      articles (excluded as a dynamic website in Phase 1).'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: deutschlandfunkkultur_de
+      paperboy_file: deliver_deutschlandfunkkultur_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: dnn.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'JavaScript-driven website: content is not reachable through
+      XML sitemaps (checked manually with JavaScript disabled and Wappalyzer, Phase
+      1). Its sitemap URLs returned HTML instead of XML.'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: dnn_de
+      paperboy_file: deliver_dnn_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: dw.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: dw_com
+      paperboy_file: deliver_dw_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: echo24.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.echo24.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: echo24_de
+      paperboy_file: deliver_echo24_de.R
+      paperboy_readme_status: gold
+      thesis_rule: echo24.R
+    source: paperboy_readme
+  - domain: epochtimes.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.epochtimes.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: epochtimes_de
+      paperboy_file: deliver_epochtimes_de.R
+      paperboy_readme_status: gold
+      thesis_rule: epochtimes.R
+    profile:
+      state: National/Überregional
+      political_spectrum: right
+      quality: alternative
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: eu.usatoday.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: eu_usatoday_com
+      paperboy_file: deliver_usatoday_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: evolvepolitics.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: evolvepolitics_com
+      paperboy_file: deliver_evolvepolitics_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: express.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'JavaScript-driven website: content is not reachable through
+      XML sitemaps (checked manually with JavaScript disabled and Wappalyzer, Phase
+      1). No usable sitemap was found.'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: express_de
+      paperboy_file: deliver_express_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: faz.net
+    status: removed
+    status_reason: Removed from the thesis corpus in December 2025 (see thesis_note).
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: 'Removed from all thesis files in December 2025 (one-off script);
+      recorded reason: every article was behind the paywall. Parser check 2026-12-05:
+      the thesis parser fails with an error (''a character vector argument expected'')
+      on all 10 stored sample pages, free ones included, while today''s paperboy parser
+      finds date and text on all 10; the ''all paywalled'' finding may come from the
+      broken parser.'
+    homepage_url: https://www.faz.net/aktuell/
+    parser:
+      choice: thesis_2025
+      paperboy_class: faz_net
+      paperboy_file: deliver_faz_net.R
+      paperboy_readme_status: gold
+      thesis_rule: faz.R
+    source: paperboy_readme
+  - domain: finanzen.net
+    status: excluded
+    status_reason: 'Not available for scraping: no_sitemap_found'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: no_sitemap_found
+    unavailable_reason: No robots.txt could be reached, and no sitemap is declared
+      in robots.txt or found at any of the 42 typical sitemap paths (Phase 1).
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: finanzen_net
+      paperboy_file: deliver_finanzen_net.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: fnp.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.fnp.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: fnp_de
+      paperboy_file: deliver_fnp_de.R
+      paperboy_readme_status: gold
+      thesis_rule: fnp.R
+    profile:
+      publication: fnp.de (Frankfurter Neue Presse)
+      publisher: Frankfurter Societäts-Medien GmbH
+      brand_group: Frankfurter Neue Presse
+      editorial_unit: Frankfurter Neue Presse, Frankfurt a. M. (F.A.Z.)
+      city: Frankfurt am Main
+      state: Hessen
+      political_spectrum: center-right
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: focus.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'JavaScript-driven website: content is not reachable through
+      XML sitemaps (checked manually with JavaScript disabled and Wappalyzer, Phase
+      1). No usable sitemap was found.'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: focus_de
+      paperboy_file: deliver_focus_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: forbes.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: forbes_com
+      paperboy_file: deliver_forbes_com.R
+      paperboy_readme_status: silver
+    source: paperboy_readme
+  - domain: fortune.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: fortune_com
+      paperboy_file: deliver_fortune_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: foxbusiness.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: foxbusiness_com
+      paperboy_file: deliver_foxbusiness_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: foxnews.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: foxnews_com
+      paperboy_file: deliver_foxbusiness_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: fr.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.fr.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: fr_de
+      paperboy_file: deliver_fr_de.R
+      paperboy_readme_status: gold
+      thesis_rule: fr.R
+    profile:
+      publication: fr.de (Frankfurter Rundschau)
+      publisher: Frankfurter Rundschau GmbH
+      brand_group: Frankfurter Rundschau
+      editorial_unit: Frankfurter Allgemeine Zeitung, Frankfurt (F.A.Z.)
+      city: Frankfurt am Main
+      state: National/Überregional
+      political_spectrum: center-left
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: frankenpost.de
+    status: paused
+    status_reason: 'Available for scraping but not one of the thesis outlets; set
+      status: active to include it.'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: In the thesis data (links and articles) but not one of the 45 outlets
+      of the paper.
+    homepage_url: https://www.frankenpost.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: frankenpost_de
+      paperboy_file: deliver_frankenpost_de.R
+      paperboy_readme_status: gold
+      thesis_rule: frankenpost.R
+    source: paperboy_readme
+  - domain: freiepresse.de
+    status: removed
+    status_reason: Removed from the thesis corpus in December 2025 (see thesis_note).
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: 'Removed from all thesis files in December 2025 (one-off script,
+      parse_error_analysis_freiepresse.R); recorded reason: ''all paywalled''. Parser
+      check 2026-12-05: the thesis parser fails with a JSON error on all 10 stored
+      sample pages, free ones included, while today''s paperboy parser finds date
+      and text on all 10; the ''all paywalled'' finding may come from the broken parser.'
+    homepage_url: https://www.freiepresse.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: freiepresse_de
+      paperboy_file: deliver_freiepresse_de.R
+      paperboy_readme_status: gold
+      thesis_rule: freiepresse.R
+    source: paperboy_readme
+  - domain: ftw.usatoday.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: ftw_usatoday_com
+      paperboy_file: deliver_usatoday_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: geenstijl.nl
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: geenstijl_nl
+      paperboy_file: deliver_geenstijl_nl.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: handelsblatt.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: handelsblatt_com
+      paperboy_file: deliver_handelsblatt_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: haz.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'JavaScript-driven website: content is not reachable through
+      XML sitemaps (checked manually with JavaScript disabled and Wappalyzer, Phase
+      1). Its sitemap URLs returned HTML instead of XML.'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: haz_de
+      paperboy_file: deliver_haz_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: heidelberg24.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.heidelberg24.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: heidelberg24_de
+      paperboy_file: deliver_heidelberg24_de.R
+      paperboy_readme_status: gold
+      thesis_rule: heidelberg24.R
+    source: paperboy_readme
+  - domain: heise.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.heise.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: heise_de
+      paperboy_file: deliver_heise_de.R
+      paperboy_readme_status: gold
+      thesis_rule: heise.R
+    profile:
+      publication: heise.de/plus
+      publisher: Heise Medien GmbH & Co. KG
+      brand_group: heise.online
+      editorial_unit: Heise Medien - Heise Gruppe, Hannover, München
+      state: National/Überregional
+      political_spectrum: center
+      quality: specialized
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: hn.cz
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: hn_cz
+      paperboy_file: deliver_hn_cz.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: hna.de
+    status: paused
+    status_reason: 'Available for scraping but not one of the thesis outlets; set
+      status: active to include it.'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: Sitemaps crawled in Phase 2 (June 2025), but they listed no article
+      dated inside the thesis window (2025-01-01 to 2025-02-23); they probably list
+      only recent articles.
+    parser:
+      choice: paperboy
+      paperboy_class: hna_de
+      paperboy_file: deliver_hna_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: huffingtonpost.co.uk
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: huffingtonpost_co_uk
+      paperboy_file: deliver_huffpost_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: huffpost.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: huffpost_com
+      paperboy_file: deliver_huffpost_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: idnes.cz
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: idnes_cz
+      paperboy_file: deliver_idnes_cz.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: independent.co.uk
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: independent_co_uk
+      paperboy_file: deliver_independent_co_uk.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: independent.ie
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: independent_ie
+      paperboy_file: deliver_independent_ie.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: infranken.de
+    status: paused
+    status_reason: 'Available for scraping but not one of the thesis outlets; set
+      status: active to include it.'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: Sitemaps crawled in Phase 2 (June 2025), but they listed no article
+      dated inside the thesis window (2025-01-01 to 2025-02-23); they probably list
+      only recent articles.
+    parser:
+      choice: paperboy
+      paperboy_class: infranken_de
+      paperboy_file: deliver_infranken_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: irishexaminer.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: irishexaminer_com
+      paperboy_file: deliver_irishexaminer_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: irishmirror.ie
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: irishmirror_ie
+      paperboy_file: deliver_irishmirror_ie.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: irishtimes.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: irishtimes_com
+      paperboy_file: deliver_irishtimes_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: irozhlas.cz
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: irozhlas_cz
+      paperboy_file: deliver_irozhlas_cz.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: joe.ie
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: joe_ie
+      paperboy_file: deliver_joe_ie.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: jungefreiheit.de
+    status: paused
+    status_reason: 'Available for scraping but not one of the thesis outlets; set
+      status: active to include it.'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: Sitemaps crawled in Phase 2 (June 2025), but they listed no article
+      dated inside the thesis window (2025-01-01 to 2025-02-23); they probably list
+      only recent articles.
+    parser:
+      choice: paperboy
+      paperboy_class: jungefreiheit_de
+      paperboy_file: deliver_jungefreiheit_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: kabeleins.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'TV or radio channel: carries programmes and podcasts, not
+      articles (excluded as a dynamic website in Phase 1).'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: kabeleins_de
+      paperboy_file: deliver_kabeleins_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: karlsruhe-insider.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.karlsruhe-insider.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: karlsruhe_insider_de
+      paperboy_file: deliver_karlsruhe_insider_de.R
+      paperboy_readme_status: gold
+      thesis_rule: karlsruhe-insider.R
+    profile:
+      political_spectrum: unclassified
+      quality: tabloid
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: kreiszeitung.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.kreiszeitung.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: kreiszeitung_de
+      paperboy_file: deliver_kreiszeitung_de.R
+      paperboy_readme_status: gold
+      thesis_rule: kreiszeitung.R
+    profile:
+      publication: kreiszeitung.de (Syke)
+      publisher: KREISZEITUNG Verlagsgesellschaft mbH & Co. KG
+      brand_group: Kreiszeitung (Syke)
+      editorial_unit: Kreiszeitung, Syke (Ippen)
+      city: Syke
+      state: Niedersachsen
+      political_spectrum: center-right
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: ksta.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'JavaScript-driven website: content is not reachable through
+      XML sitemaps (checked manually with JavaScript disabled and Wappalyzer, Phase
+      1). No usable sitemap was found.'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: ksta_de
+      paperboy_file: deliver_ksta_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: kurier.at
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: kurier_at
+      paperboy_file: deliver_kurier_at.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: latimes.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: latimes_com
+      paperboy_file: deliver_latimes_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: lidovky.cz
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: lidovky_cz
+      paperboy_file: deliver_lidovky_cz.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: lvz.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'JavaScript-driven website: content is not reachable through
+      XML sitemaps (checked manually with JavaScript disabled and Wappalyzer, Phase
+      1). Its sitemap URLs returned HTML instead of XML.'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: lvz_de
+      paperboy_file: deliver_lvz_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: mainpost.de
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Parser added to paperboy after the Phase 1 check (2025-06-01);
+      sitemaps not checked yet.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: mainpost_de
+      paperboy_file: deliver_mainpost_de.R
+    source: paperboy_parser
+  - domain: malaymail.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: malaymail_com
+      paperboy_file: deliver_malaymail_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: malaysiakini.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: malaysiakini_com
+      paperboy_file: deliver_malaysiakini_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: manager-magazin.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.manager-magazin.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: manager_magazin_de
+      paperboy_file: deliver_manager_magazin_de.R
+      paperboy_readme_status: gold
+      thesis_rule: manager-magazin.R
+    profile:
+      publication: manager-magazin.de
+      publisher: manager magazin new media GmbH & Co. KG
+      brand_group: Manager Magazin
+      editorial_unit: Spiegel-Gruppe, Hamburg
+      state: National/Überregional
+      political_spectrum: center-right
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: marketwatch.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: marketwatch_com
+      paperboy_file: deliver_marketwatch_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: maz-online.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'JavaScript-driven website: content is not reachable through
+      XML sitemaps (checked manually with JavaScript disabled and Wappalyzer, Phase
+      1). Its sitemap URLs returned HTML instead of XML.'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: maz_online_de
+      paperboy_file: deliver_maz_online_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: mdr.de
+    status: removed
+    status_reason: Removed from the thesis corpus in December 2025 (see thesis_note).
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: Removed in December 2025 by the exclusion rules (index pages, 12_data_cleaner.R);
+      11 rows in discarded.rds.
+    homepage_url: https://www.mdr.de/nachrichten/index.html
+    parser:
+      choice: thesis_2025
+      paperboy_class: mdr_de
+      paperboy_file: deliver_mdr_de.R
+      paperboy_readme_status: gold
+      thesis_rule: mdr.R
+    source: paperboy_readme
+  - domain: mediacourant.nl
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: mediacourant_nl
+      paperboy_file: deliver_mediacourant_nl.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: merkur.de
+    status: paused
+    status_reason: 'Available for scraping but not one of the thesis outlets; set
+      status: active to include it.'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: Sitemaps crawled in Phase 2 (June 2025), but they listed no article
+      dated inside the thesis window (2025-01-01 to 2025-02-23); they probably list
+      only recent articles.
+    parser:
+      choice: paperboy
+      paperboy_class: merkur_de
+      paperboy_file: deliver_merkur_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: metronieuws.nl
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: metronieuws_nl
+      paperboy_file: deliver_metronieuws_nl.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: mopo.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.mopo.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: mopo_de
+      paperboy_file: deliver_mopo_de.R
+      paperboy_readme_status: gold
+      thesis_rule: mopo.R
+    profile:
+      publication: mopo.de (Hamburger Morgenpost)
+      publisher: Morgenpost Verlag GmbH
+      brand_group: Hamburger Morgenpost
+      editorial_unit: Morgenpost Verlag, Hamburg
+      city: Hamburg
+      state: Hamburg
+      region: Hamburg
+      political_spectrum: center-left
+      quality: tabloid
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: morgenpost.de
+    status: paused
+    status_reason: 'Available for scraping but not one of the thesis outlets; set
+      status: active to include it.'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: Sitemaps crawled in Phase 2 (June 2025), but they listed no article
+      dated inside the thesis window (2025-01-01 to 2025-02-23); they probably list
+      only recent articles.
+    parser:
+      choice: paperboy
+      paperboy_class: morgenpost_de
+      paperboy_file: deliver_morgenpost_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: msnbc.com
+    status: excluded
+    status_reason: 'Not available for scraping: no_parser'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: no_parser
+    unavailable_reason: paperboy lists it as 'requested' but has no parser for it.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: none
+      paperboy_readme_status: requested
+    source: paperboy_readme
+  - domain: n-tv.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.n-tv.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: n_tv_de
+      paperboy_file: deliver_n-tv_de.R
+      paperboy_readme_status: gold
+      thesis_rule: n-tv.R
+    profile:
+      state: National/Überregional
+      political_spectrum: center
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: ndr.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.ndr.de:443/
+    parser:
+      choice: thesis_2025
+      paperboy_class: ndr_de
+      paperboy_file: deliver_ndr_de.R
+      paperboy_readme_status: gold
+      thesis_rule: ndr.R
+    profile:
+      political_spectrum: center
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: news-und-nachrichten.de
+    status: excluded
+    status_reason: 'Not available for scraping: no_sitemap_found'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: no_sitemap_found
+    unavailable_reason: No robots.txt could be reached, and no sitemap is declared
+      in robots.txt or found at any of the 42 typical sitemap paths (Phase 1).
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: news_und_nachrichten_de
+      paperboy_file: deliver_news_und_nachrichten_de.R
+      paperboy_readme_status: shutdown
+    source: paperboy_readme
+  - domain: news.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.news.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: news_de
+      paperboy_file: deliver_news_de.R
+      paperboy_readme_status: gold
+      thesis_rule: news.R
+    profile:
+      publication: news.de
+      publisher: MM New Media GmbH
+      brand_group: news.de
+      editorial_unit: news.de
+      state: National/Überregional
+      political_spectrum: unclassified
+      quality: tabloid
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: newsflash24.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://newsflash24.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: newsflash24_de
+      paperboy_file: deliver_newsflash24_de.R
+      paperboy_readme_status: gold
+      thesis_rule: newsflash24.R
+    profile:
+      state: National/Überregional
+      political_spectrum: unclassified
+      quality: tabloid
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: newstatesman.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: newstatesman_com
+      paperboy_file: deliver_newstatesman_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: newsweek.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: newsweek_com
+      paperboy_file: deliver_newsweek_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: nordkurier.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.nordkurier.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: nordkurier_de
+      paperboy_file: deliver_nordkurier_de.R
+      paperboy_readme_status: gold
+      thesis_rule: nordkurier.R
+    profile:
+      publication: nordkurier.de
+      publisher: Nordkurier Mediengruppe GmbH & Co. KG
+      brand_group: Nordkurier
+      editorial_unit: Nordkurier, Neubrandenburg
+      city: Neubrandenburg
+      state: Mecklenburg-Vorpommern
+      political_spectrum: center-right
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: nos.nl
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: nos_nl
+      paperboy_file: deliver_nos_nl.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: novinky.cz
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: novinky_cz
+      paperboy_file: deliver_novinky_cz.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: noz.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.noz.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: noz_de
+      paperboy_file: deliver_noz_de.R
+      paperboy_readme_status: gold
+      thesis_rule: noz.R
+    profile:
+      publication: noz.de (Neue Osnabrücker Zeitung)
+      publisher: Neue Osnabrücker Zeitung GmbH & Co. KG
+      brand_group: Neue OZ Osnabrücker Zeitung
+      editorial_unit: Neue Osnabrücker Zeitung (NOZ Medien, ZGM)
+      city: Osnabrück
+      state: Niedersachsen
+      political_spectrum: center
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: nrc.nl
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: nrc_nl
+      paperboy_file: deliver_nrc_nl.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: nu.nl
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: nu_nl
+      paperboy_file: deliver_nu_nl.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: nw.de
+    status: paused
+    status_reason: 'Available for scraping but not one of the thesis outlets; set
+      status: active to include it.'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: Sitemaps crawled in Phase 2 (June 2025), but they listed no article
+      dated inside the thesis window (2025-01-01 to 2025-02-23); they probably list
+      only recent articles.
+    parser:
+      choice: paperboy
+      paperboy_class: nw_de
+      paperboy_file: deliver_nw_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: nypost.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: nypost_com
+      paperboy_file: deliver_nypost_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: nytimes.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: nytimes_com
+      paperboy_file: deliver_nytimes_com.R
+      paperboy_readme_status: silver
+    source: paperboy_readme
+  - domain: nzz.ch
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: nzz_ch
+      paperboy_file: deliver_nzz_ch.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: op-online.de
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Parser added to paperboy after the Phase 1 check (2025-06-01);
+      sitemaps not checked yet.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: op_online_de
+      paperboy_file: deliver_op_online_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: orf.at
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: orf_at
+      paperboy_file: deliver_orf_at.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: ostsee-zeitung.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'JavaScript-driven website: content is not reachable through
+      XML sitemaps (checked manually with JavaScript disabled and Wappalyzer, Phase
+      1). Its sitemap URLs returned HTML instead of XML.'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: ostsee_zeitung_de
+      paperboy_file: deliver_ostsee_zeitung_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: pagesix.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: pagesix_com
+      paperboy_file: deliver_nypost_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: parlamentnilisty.cz
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: parlamentnilisty_cz
+      paperboy_file: deliver_parlamentnilisty_cz.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: presseportal.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.presseportal.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: presseportal_de
+      paperboy_file: deliver_presseportal_de.R
+      paperboy_readme_status: gold
+      thesis_rule: presseportal.R
+    profile:
+      state: National/Überregional
+      political_spectrum: unclassified
+      quality: non-journalistic
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: prosieben.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'TV or radio channel: carries programmes and podcasts, not
+      articles (excluded as a dynamic website in Phase 1).'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: prosieben_de
+      paperboy_file: deliver_prosieben_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: queer.de
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Parser added to paperboy after the Phase 1 check (2025-06-01);
+      sitemaps not checked yet.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: queer_de
+      paperboy_file: deliver_queer_de.R
+    source: paperboy_parser
+  - domain: rbb24.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'JavaScript-driven website: content is not reachable through
+      XML sitemaps (checked manually with JavaScript disabled and Wappalyzer, Phase
+      1). No usable sitemap was found.'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: rbb24_de
+      paperboy_file: deliver_rbb24_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: relevanzreporter.de
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Parser added to paperboy after the Phase 1 check (2025-06-01);
+      sitemaps not checked yet.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: relevanzreporter_de
+      paperboy_file: deliver_relevanzreporter_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: rnd.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'JavaScript-driven website: content is not reachable through
+      XML sitemaps (checked manually with JavaScript disabled and Wappalyzer, Phase
+      1). Its sitemap URLs returned HTML instead of XML.'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: rnd_de
+      paperboy_file: deliver_rnd_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: rollingstone.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.rollingstone.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: rollingstone_de
+      paperboy_file: deliver_rollingstone_de.R
+      paperboy_readme_status: gold
+      thesis_rule: rollingstone.R
+    profile:
+      publication: rollingstone.de
+      publisher: Axel Springer Mediahouse Berlin GmbH
+      brand_group: Rolling Stone
+      editorial_unit: Axel Springer Lifestyle / Kunst
+      state: National/Überregional
+      political_spectrum: center-left
+      quality: specialized
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: rp-online.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://rp-online.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: rp_online_de
+      paperboy_file: deliver_rp_online_de.R
+      paperboy_readme_status: gold
+      thesis_rule: rp-online.R
+    profile:
+      publication: rp-online.de (Rheinische Post)
+      publisher: RP Digital GmbH
+      brand_group: Rheinische Post
+      editorial_unit: Rheinische Post, Berlin, Düsseldorf (RP Mediengruppe, VRM)
+      city: Düsseldorf
+      state: Nordrhein-Westfalen
+      political_spectrum: center-right
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: rte.ie
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: rte_ie
+      paperboy_file: deliver_rte_ie.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: rtl.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.rtl.de:443/
+    parser:
+      choice: thesis_2025
+      paperboy_class: rtl_de
+      paperboy_file: deliver_rtl_de.R
+      paperboy_readme_status: gold
+      thesis_rule: rtl.R
+    profile:
+      state: National/Überregional
+      political_spectrum: center
+      quality: tabloid
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: rtl.nl
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: rtl_nl
+      paperboy_file: deliver_rtl_nl.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: rtlnieuws.nl
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: rtlnieuws_nl
+      paperboy_file: deliver_rtl_nl.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: ruhr24.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.ruhr24.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: ruhr24_de
+      paperboy_file: deliver_ruhr24_de.R
+      paperboy_readme_status: gold
+      thesis_rule: ruhr24.R
+    profile:
+      political_spectrum: unclassified
+      quality: tabloid
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: ruhrnachrichten.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'JavaScript-driven website: content is not reachable through
+      XML sitemaps (checked manually with JavaScript disabled and Wappalyzer, Phase
+      1). No usable sitemap was found.'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: ruhrnachrichten_de
+      paperboy_file: deliver_ruhrnachrichten_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: saechsische.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'JavaScript-driven website: content is not reachable through
+      XML sitemaps (checked manually with JavaScript disabled and Wappalyzer, Phase
+      1). Its sitemap URLs returned HTML instead of XML.'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: saechsische_de
+      paperboy_file: deliver_saechsische_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: schwaebische.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.schwaebische.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: schwaebische_de
+      paperboy_file: deliver_schwaebische_de.R
+      paperboy_readme_status: gold
+      thesis_rule: schwaebische.R
+    profile:
+      publication: schwäbische.de (Schwäbische Zeitung)
+      publisher: Schwäbisch Media Digital GmbH & Co. KG
+      brand_group: Schwäbische Zeitung
+      editorial_unit: Schwäbische Zeitung, Ravensburg
+      state: Baden-Württemberg
+      political_spectrum: center-right
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: seznamzpravy.cz
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: seznamzpravy_cz
+      paperboy_file: deliver_seznamzpravy_cz.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: sfgate.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: sfgate_com
+      paperboy_file: deliver_sfgate_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: shz.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.shz.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: shz_de
+      paperboy_file: deliver_shz_de.R
+      paperboy_readme_status: gold
+      thesis_rule: shz.R
+    profile:
+      publication: shz.de (Schleswig-Holsteinischer Zeitungsverlag)
+      publisher: sh:z Schleswig-Holsteinischer Zeitungsverlag GmbH & Co. KG
+      brand_group: Flensburger Tageblatt
+      editorial_unit: Flensburger Tageblatt (NOZ Medien, ZGM)
+      state: Schleswig-Holstein
+      political_spectrum: center
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: skwawkbox.org
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: skwawkbox_org
+      paperboy_file: deliver_skwawkbox_org.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: sky.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: sky_com
+      paperboy_file: deliver_sky_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: spiegel.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.spiegel.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: spiegel_de
+      paperboy_file: deliver_spiegel_de.R
+      paperboy_readme_status: gold
+      thesis_rule: spiegel.R
+    profile:
+      publication: Spiegel.de
+      publisher: DER SPIEGEL GmbH & Co. KG
+      brand_group: DER SPIEGEL
+      editorial_unit: Spiegel-Gruppe, Hamburg
+      state: National/Überregional
+      political_spectrum: center-left
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: srf.ch
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: srf_ch
+      paperboy_file: deliver_srf_ch.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: stern.de
+    status: excluded
+    status_reason: 'Not available for scraping: no_sitemap_found'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: no_sitemap_found
+    unavailable_reason: No sitemap is declared in robots.txt or found at any of the
+      42 typical sitemap paths (Phase 1).
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: stern_de
+      paperboy_file: deliver_stern_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: stuttgarter-zeitung.de
+    status: paused
+    status_reason: 'Available for scraping but not one of the thesis outlets; set
+      status: active to include it.'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: In the thesis data (links and articles) but not one of the 45 outlets
+      of the paper.
+    homepage_url: https://www.stuttgarter-zeitung.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: stuttgarter_zeitung_de
+      paperboy_file: deliver_stuttgarter_zeitung_de.R
+      paperboy_readme_status: gold
+      thesis_rule: stuttgarter-zeitung.R
+    source: paperboy_readme
+  - domain: sueddeutsche.de
+    status: excluded
+    status_reason: 'Not available for scraping: no_sitemap_found'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: no_sitemap_found
+    unavailable_reason: No sitemap is declared in robots.txt or found at any of the
+      42 typical sitemap paths (Phase 1).
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: sueddeutsche_de
+      paperboy_file: deliver_sueddeutsche_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: suedkurier.de
+    status: paused
+    status_reason: 'Available for scraping but not one of the thesis outlets; set
+      status: active to include it.'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: Sitemaps crawled in Phase 2 (June 2025), but they listed no article
+      dated inside the thesis window (2025-01-01 to 2025-02-23); they probably list
+      only recent articles.
+    parser:
+      choice: paperboy
+      paperboy_class: suedkurier_de
+      paperboy_file: deliver_suedkurier_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: swp.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.swp.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: swp_de
+      paperboy_file: deliver_swp_de.R
+      paperboy_readme_status: gold
+      thesis_rule: swp.R
+    profile:
+      publication: swp.de
+      publisher: NPG Digital GmbH
+      brand_group: Südwest Presse
+      editorial_unit: Südwest Presse, Ulm (SWMH)
+      state: Baden-Württemberg
+      political_spectrum: center-right
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: swr.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.swr.de:443/
+    parser:
+      choice: thesis_2025
+      paperboy_class: swr_de
+      paperboy_file: deliver_swr_de.R
+      paperboy_readme_status: gold
+      thesis_rule: swr.R
+    profile:
+      political_spectrum: center
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: swr3.de
+    status: paused
+    status_reason: 'Available for scraping but not one of the thesis outlets; set
+      status: active to include it.'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: In the thesis data (links and articles) but not one of the 45 outlets
+      of the paper.
+    homepage_url: https://www.swr3.de:443/
+    parser:
+      choice: thesis_2025
+      paperboy_class: swr3_de
+      paperboy_file: deliver_swr3_de.R
+      paperboy_readme_status: gold
+      thesis_rule: swr3.R
+    source: paperboy_readme
+  - domain: swrfernsehen.de
+    status: excluded
+    status_reason: 'Not available for scraping: sitemap_not_downloadable'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: sitemap_not_downloadable
+    unavailable_reason: A sitemap was found, but its content could not be downloaded
+      (Phase 1).
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: swrfernsehen_de
+      paperboy_file: deliver_swrfernsehen_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: t-online.de
+    status: excluded
+    status_reason: 'Not available for scraping: no_sitemap_found'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: no_sitemap_found
+    unavailable_reason: No sitemap is declared in robots.txt or found at any of the
+      42 typical sitemap paths (Phase 1).
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: t_online_de
+      paperboy_file: deliver_t_online_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: t3n.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://t3n.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: t3n_de
+      paperboy_file: deliver_t3n_de.R
+      paperboy_readme_status: gold
+      thesis_rule: t3n.R
+    profile:
+      publication: t3n.de (t3n digital pioneers)
+      publisher: yeebase media GmbH
+      brand_group: t3n
+      editorial_unit: yeebase Media GmbH, Hannover
+      state: National/Überregional
+      political_spectrum: center
+      quality: specialized
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: tag24.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.tag24.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: tag24_de
+      paperboy_file: deliver_tag24_de.R
+      paperboy_readme_status: gold
+      thesis_rule: tag24.R
+    profile:
+      publication: tag24.de
+      publisher: DDV Sachsen GmbH
+      brand_group: Dresdner Morgenpost
+      editorial_unit: Dresdner Morgenpost, Dresden (G+J, ddvg)
+      state: Sachsen
+      political_spectrum: center
+      quality: tabloid
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: tagesanzeiger.ch
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: tagesanzeiger_ch
+      paperboy_file: deliver_tagesanzeiger_ch.R
+      paperboy_readme_status: requested
+    source: paperboy_readme
+  - domain: tagesschau.de
+    status: excluded
+    status_reason: 'Not available for scraping: no_sitemap_found'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: no_sitemap_found
+    unavailable_reason: No sitemap is declared in robots.txt or found at any of the
+      42 typical sitemap paths (Phase 1).
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: tagesschau_de
+      paperboy_file: deliver_tagesschau_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: tagesspiegel.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.tagesspiegel.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: tagesspiegel_de
+      paperboy_file: deliver_tagesspiegel_de.R
+      paperboy_readme_status: gold
+      thesis_rule: tagesspiegel.R
+    profile:
+      publication: tagesspiegel.de
+      publisher: Verlag Der Tagesspiegel GmbH
+      brand_group: TAGESSPIEGEL
+      editorial_unit: Der Tagesspiegel, Berlin (DvH Medien)
+      city: Berlin
+      state: Berlin
+      political_spectrum: center-left
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: taz.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://taz.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: taz_de
+      paperboy_file: deliver_taz_de.R
+      paperboy_readme_status: gold
+      thesis_rule: taz.R
+    profile:
+      publication: taz.de
+      publisher: taz Verlags- und Vertriebs GmbH
+      brand_group: die tageszeitung
+      editorial_unit: taz, die tageszeitung, Berlin
+      state: National/Überregional
+      political_spectrum: left
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: techrepublic.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: techrepublic_com
+      paperboy_file: deliver_techrepublic_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: telegraaf.nl
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: telegraaf_nl
+      paperboy_file: deliver_telegraaf_nl.R
+      paperboy_readme_status: silver
+    source: paperboy_readme
+  - domain: telegraph.co.uk
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: telegraph_co_uk
+      paperboy_file: deliver_telegraph_co_uk.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: tennessean.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: tennessean_com
+      paperboy_file: deliver_usatoday_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: thecanary.co
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: thecanary_co
+      paperboy_file: deliver_thecanary_co.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: theguardian.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: theguardian_com
+      paperboy_file: deliver_theguardian_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: thejournal.ie
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: thejournal_ie
+      paperboy_file: deliver_thejournal_ie.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: thelily.com
+    status: excluded
+    status_reason: 'Not available for scraping: no_parser'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: no_parser
+    unavailable_reason: paperboy lists it as 'requested' but has no parser for it.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: none
+      paperboy_readme_status: requested
+    source: paperboy_readme
+  - domain: thesun.ie
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: thesun_ie
+      paperboy_file: deliver_thesun_ie.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: thueringer-allgemeine.de
+    status: paused
+    status_reason: 'Available for scraping but not one of the thesis outlets; set
+      status: active to include it.'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: Sitemaps crawled in Phase 2 (June 2025), but they listed no article
+      dated inside the thesis window (2025-01-01 to 2025-02-23); they probably list
+      only recent articles.
+    parser:
+      choice: paperboy
+      paperboy_class: thueringer_allgemeine_de
+      paperboy_file: deliver_thueringer_allgemeine_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: time.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: time_com
+      paperboy_file: deliver_time_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: tribpub.com
+    status: excluded
+    status_reason: 'Not available for scraping: no_parser'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: no_parser
+    unavailable_reason: paperboy lists it as 'requested' but has no parser for it.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: none
+      paperboy_readme_status: requested
+    source: paperboy_readme
+  - domain: tz.de
+    status: paused
+    status_reason: 'Available for scraping but not one of the thesis outlets; set
+      status: active to include it.'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: Sitemaps crawled in Phase 2 (June 2025), but they listed no article
+      dated inside the thesis window (2025-01-01 to 2025-02-23); they probably list
+      only recent articles.
+    parser:
+      choice: paperboy
+      paperboy_class: tz_de
+      paperboy_file: deliver_tz_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: us.cnn.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: us_cnn_com
+      paperboy_file: deliver_cnn_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: usatoday.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: usatoday_com
+      paperboy_file: deliver_usatoday_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: vice.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: vice_com
+      paperboy_file: deliver_vice_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: volkskrant.nl
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: volkskrant_nl
+      paperboy_file: deliver_volkskrant_nl.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: volksstimme.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.volksstimme.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: volksstimme_de
+      paperboy_file: deliver_volksstimme_de.R
+      paperboy_readme_status: gold
+      thesis_rule: volksstimme.R
+    profile:
+      publication: volksstimme.de (Magdeburger Volksstimme)
+      publisher: Mitteldeutsche Verlags- und Druckhaus GmbH
+      brand_group: Magdeburger Volksstimme
+      editorial_unit: Mitteldeutsche Verlags- und Druckhaus, Magdeburg
+      city: Magdeburg
+      state: Sachsen-Anhalt
+      political_spectrum: center
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: vox.de
+    status: excluded
+    status_reason: 'Not available for scraping: dynamic_website'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: dynamic_website
+    unavailable_reason: 'TV or radio channel: carries programmes and podcasts, not
+      articles (excluded as a dynamic website in Phase 1).'
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: vox_de
+      paperboy_file: deliver_vox_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: wa.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.wa.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: wa_de
+      paperboy_file: deliver_wa_de.R
+      paperboy_readme_status: gold
+      thesis_rule: wa.R
+    profile:
+      publication: wa.de (Westfälischer Anzeiger)
+      publisher: Westfälischer Anzeiger Verlagsgesellschaft mbH & Co. KG
+      brand_group: Westfälischer Anzeiger
+      editorial_unit: Westfälischer Anzeiger / AG Westf. TZ, Hamm (Ippen)
+      city: Hamm
+      state: Nordrhein-Westfalen
+      political_spectrum: center
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: washingtonpost.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: washingtonpost_com
+      paperboy_file: deliver_washingtonpost_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: watson.ch
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: watson_ch
+      paperboy_file: deliver_watson_ch.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: watson.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.watson.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: watson_de
+      paperboy_file: deliver_watson_de.R
+      paperboy_readme_status: gold
+      thesis_rule: watson.R
+    source: paperboy_readme
+  - domain: waz.de
+    status: paused
+    status_reason: 'Available for scraping but not one of the thesis outlets; set
+      status: active to include it.'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: Sitemaps crawled in Phase 2 (June 2025), but they listed no article
+      dated inside the thesis window (2025-01-01 to 2025-02-23); they probably list
+      only recent articles.
+    parser:
+      choice: paperboy
+      paperboy_class: waz_de
+      paperboy_file: deliver_waz_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: wdr.de
+    status: excluded
+    status_reason: 'Not available for scraping: no_sitemap_found'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: no_sitemap_found
+    unavailable_reason: No sitemap is declared in robots.txt or found at any of the
+      42 typical sitemap paths (Phase 1).
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: wdr_de
+      paperboy_file: deliver_wdr_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: welt.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.welt.de:443/
+    parser:
+      choice: thesis_2025
+      paperboy_class: welt_de
+      paperboy_file: deliver_welt_de.R
+      paperboy_readme_status: gold
+      thesis_rule: welt.R
+    profile:
+      publication: Welt.de
+      publisher: WeltN24 GmbH
+      brand_group: DIE WELT
+      editorial_unit: WELT-Gruppe (Axel Springer)
+      state: National/Überregional
+      political_spectrum: center-right
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: wiwo.de
+    status: removed
+    status_reason: Removed from the thesis corpus in December 2025 (see thesis_note).
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    thesis_note: 'Removed in December 2025; 29 rows in discarded.rds. The old code
+      does not record why (Zorbey: please fill in).'
+    homepage_url: https://www.wiwo.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: wiwo_de
+      paperboy_file: deliver_wiwo_de.R
+      paperboy_readme_status: gold
+      thesis_rule: wiwo.R
+    source: paperboy_readme
+  - domain: wsj.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: wsj_com
+      paperboy_file: deliver_wsj_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: wz.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.wz.de/
+    parser:
+      choice: thesis_2025
+      paperboy_class: wz_de
+      paperboy_file: deliver_wz_de.R
+      paperboy_readme_status: gold
+      thesis_rule: wz.R
+    profile:
+      publication: Westdeutsche Zeitung Online
+      publisher: Westdeutsche Zeitung GmbH & Co. KG
+      brand_group: WZ Westdeutsche Zeitung
+      editorial_unit: Rheinische Post, Berlin, Düsseldorf (RP Mediengruppe, VRM)
+      city: Düsseldorf
+      state: Nordrhein-Westfalen
+      political_spectrum: center
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+  - domain: yahoo.com
+    status: excluded
+    status_reason: 'Not available for scraping: not_checked'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: not_checked
+    unavailable_reason: Not in the Phase 1 outlet list (German .de outlets plus faz.net
+      and finanzen.net); sitemaps not checked.
+    availability_source: not_checked
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: yahoo_com
+      paperboy_file: deliver_yahoo_com.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: zdf.de
+    status: excluded
+    status_reason: 'Not available for scraping: no_sitemap_found'
+    scrape_links: no
+    scrape_articles: no
+    available_for_scraping: no
+    unavailable_category: no_sitemap_found
+    unavailable_reason: No sitemap is declared in robots.txt or found at any of the
+      42 typical sitemap paths (Phase 1).
+    availability_source: phase1_2025-06-01
+    in_thesis: no
+    parser:
+      choice: paperboy
+      paperboy_class: zdf_de
+      paperboy_file: deliver_zdf_de.R
+      paperboy_readme_status: gold
+    source: paperboy_readme
+  - domain: zeit.de
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
+    available_for_scraping: yes
+    availability_source: phase1_2025-06-01
+    in_thesis: yes
+    homepage_url: https://www.zeit.de/index
+    parser:
+      choice: thesis_2025
+      paperboy_class: zeit_de
+      paperboy_file: deliver_zeit_de.R
+      paperboy_readme_status: gold
+      thesis_rule: zeit.R
+    profile:
+      publication: ZEIT ONLINE
+      publisher: Zeit Online GmbH
+      brand_group: DIE ZEIT
+      editorial_unit: DIE ZEIT, Hamburg - (DvH Medien, GvH)
+      state: National/Überregional
+      political_spectrum: center-left
+      quality: quality
+      source: domains_overview.csv (Zorbey, 2026-04-02)
+    source: paperboy_readme
+

@@ -1,0 +1,2083 @@
+# config/sitemaps.yaml: top-level sitemaps of the outlets
+# Generated 2026-12-05 by tools/build_outlets_config.R from the Phase 1 files, the thesis data,
+# config/parsers/ and domains_overview.csv. From now on this file is the source of truth: edit it
+# by hand; core/config.R copies it into the database (config.* tables) at every job start.
+# Never remove an entry (the database keeps every outlet); change its status instead.
+
+sitemaps:
+  - url: https://www.abendblatt.de/sitemaps/news.xml
+    domain: abendblatt.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 1
+  - url: https://www.abendzeitung-muenchen.de/news-artikel.sitemap.xml
+    domain: abendzeitung-muenchen.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 2
+  - url: https://www.abendzeitung-muenchen.de/news-ticker.sitemap.xml
+    domain: abendzeitung-muenchen.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 3
+  - url: https://www.abendzeitung-muenchen.de/portal-artikel.sitemap.xml
+    domain: abendzeitung-muenchen.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 4
+  - url: https://www.abendzeitung-muenchen.de/portal-ticker.sitemap.xml
+    domain: abendzeitung-muenchen.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 5
+  - url: https://www.augsburger-allgemeine.de/sitemap.xml
+    domain: augsburger-allgemeine.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 6
+  - url: https://www.augsburger-allgemeine.de/news.xml
+    domain: augsburger-allgemeine.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 7
+  - url: https://badische-zeitung.de/sitemap.xml
+    domain: badische-zeitung.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 8
+  - url: https://badische-zeitung.de/sitemap/
+    domain: badische-zeitung.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 9
+  - url: https://badische-zeitung.de/sitemap/index.xml
+    domain: badische-zeitung.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 10
+  - url: https://www.berliner-kurier.de/feed.xml
+    domain: berliner-kurier.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 11
+  - url: https://www.berliner-kurier.de/sitemap.xml
+    domain: berliner-kurier.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 12
+  - url: https://www.berliner-kurier.de/news-sitemap.xml
+    domain: berliner-kurier.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 13
+  - url: https://www.berliner-zeitung.de/feed.xml
+    domain: berliner-zeitung.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 14
+  - url: https://www.berliner-zeitung.de/sitemap.xml
+    domain: berliner-zeitung.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 15
+  - url: https://www.berliner-zeitung.de/news-sitemap.xml
+    domain: berliner-zeitung.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 16
+  - url: https://www.bild.de/sitemap-news.xml
+    domain: bild.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 17
+  - url: https://www.bild.de/sitemap-index.xml
+    domain: bild.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 18
+  - url: https://www.bild.de/sitemap-category.xml
+    domain: bild.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 19
+  - url: https://bnn.de/sitemap/sitemap_index.xml
+    domain: bnn.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 20
+  - url: https://www.br.de/sitemapIndex.xml
+    domain: br.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 21
+  - url: https://www.br.de/nachrichten/sitemaps/index.xml
+    domain: br.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 22
+  - url: https://www.businessinsider.de/news-sitemap.xml
+    domain: businessinsider.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 23
+  - url: https://www.businessinsider.de/sitemap_index.xml
+    domain: businessinsider.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 24
+  - url: https://www.derwesten.de/news-sitemap.xml
+    domain: derwesten.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 25
+  - url: https://www.derwesten.de/sitemap_index.xml
+    domain: derwesten.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 26
+  - url: https://echo24.de/sitemap-index.xml
+    domain: echo24.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 27
+  - url: https://epochtimes.de/sitemap_index.xml
+    domain: epochtimes.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 28
+  - url: https://epochtimes.de/sitemaps/sitemap.xml
+    domain: epochtimes.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 29
+  - url: https://epochtimes.de/sitemaps/sitemap_index.xml
+    domain: epochtimes.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 30
+  - url: https://faz.net/sitemap-index.xml
+    domain: faz.net
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 31
+  - url: https://faz.net/sitemap-posts.xml
+    domain: faz.net
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 32
+  - url: https://faz.net/sitemap-pages.xml
+    domain: faz.net
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 33
+  - url: https://faz.net/sitemap-products.xml
+    domain: faz.net
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 34
+  - url: https://faz.net/sitemap-2025-01.xml
+    domain: faz.net
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 35
+  - url: https://faz.net/sitemap-2024.xml
+    domain: faz.net
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 36
+  - url: https://faz.net/sitemap-en.xml
+    domain: faz.net
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 37
+  - url: https://faz.net/sitemap-de.xml
+    domain: faz.net
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 38
+  - url: https://fnp.de/sitemap-index.xml
+    domain: fnp.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 39
+  - url: https://fr.de/sitemap-index.xml
+    domain: fr.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 40
+  - url: https://www.frankenpost.de/docs.universal_sitemap_frankenpost.xml
+    domain: frankenpost.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 41
+  - url: https://www.frankenpost.de/docs.newsmap_frankenpost.xml
+    domain: frankenpost.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 42
+  - url: https://www.freiepresse.de/sitemap.xml
+    domain: freiepresse.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 43
+  - url: https://heidelberg24.de/sitemap-index.xml
+    domain: heidelberg24.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 44
+  - url: https://www.heise.de/sitemapindex.xml
+    domain: heise.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 45
+  - url: https://www.heise.de/bestenlisten/sitemap-articles-index.xml.gz
+    domain: heise.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 46
+  - url: https://www.heise.de/bestenlisten/sitemap-stories-latest.xml.gz
+    domain: heise.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 47
+  - url: https://www.heise.de/bestenlisten/sitemap-categories.xml.gz
+    domain: heise.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 48
+  - url: https://www.heise.de/bestenlisten/sitemap-topics.xml.gz
+    domain: heise.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 49
+  - url: https://www.heise.de/bestenlisten/sitemap-news.xml.gz
+    domain: heise.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 50
+  - url: https://www.hna.de/news.xml
+    domain: hna.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 51
+  - url: https://www.infranken.de/sitemap-news.sitemap.xml
+    domain: infranken.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 52
+  - url: https://www.infranken.de/ratgeber.sitemap.xml
+    domain: infranken.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 53
+  - url: https://www.infranken.de/sitemap.sitemap.xml
+    domain: infranken.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 54
+  - url: https://jungefreiheit.de/sitemap-news.xml
+    domain: jungefreiheit.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 55
+  - url: https://www.karlsruhe-insider.de/sitemap_index.xml
+    domain: karlsruhe-insider.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 56
+  - url: https://kreiszeitung.de/sitemap-index.xml
+    domain: kreiszeitung.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 57
+  - url: https://www.manager-magazin.de/sitemaps/news-de.xml
+    domain: manager-magazin.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 58
+  - url: https://www.manager-magazin.de/plus/sitemap.xml
+    domain: manager-magazin.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 59
+  - url: https://www.manager-magazin.de/sitemap.xml
+    domain: manager-magazin.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 60
+  - url: https://www.mdr.de/news-sitemap.xml
+    domain: mdr.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 61
+  - url: https://www.mdr.de/sitemap-index-100.xml
+    domain: mdr.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 62
+  - url: https://www.merkur.de/news.xml
+    domain: merkur.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 63
+  - url: https://www.mopo.de/sitemap_index.xml
+    domain: mopo.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 64
+  - url: https://www.morgenpost.de/sitemaps/news.xml
+    domain: morgenpost.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 65
+  - url: https://n-tv.de/sitemap.xml
+    domain: n-tv.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 66
+  - url: https://n-tv.de/sitemap/
+    domain: n-tv.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 67
+  - url: https://www.ndr.de/sitemap112-sitemap.xml
+    domain: ndr.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 68
+  - url: https://www.ndr.de/sitemap112-newssitemap.xml
+    domain: ndr.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 69
+  - url: https://www.news.de/resources/xml/metasitemap.xml
+    domain: news.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 70
+  - url: https://www.news.de/googlesitemap/
+    domain: news.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 71
+  - url: https://newsflash24.de/sitemap_index.xml
+    domain: newsflash24.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 72
+  - url: https://www.nordkurier.de/sitemaps/nord/organic-sitemap-index.xml
+    domain: nordkurier.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 73
+  - url: https://www.noz.de/sitemap.xml
+    domain: noz.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 74
+  - url: https://www.noz.de/sitemap/googleNewsList.xml
+    domain: noz.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 75
+  - url: https://www.noz.de/sitemap/artikel/sitemap-current.xml
+    domain: noz.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 76
+  - url: https://www.nw.de/sitemap_nw_index.xml.gz
+    domain: nw.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 77
+  - url: https://www.nw.de/sitemap_nw_index_news.xml.gz
+    domain: nw.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 78
+  - url: https://www.nw.de/_events/sitemap/sitemap_event.xml
+    domain: nw.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 79
+  - url: https://www.nw.de/_apps/nw/cms-api/evocms/modules/evo_cms_sitemap.php
+    domain: nw.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 80
+  - url: https://www.presseportal.de/sitemap-de-index-stories-blaulicht.xml
+    domain: presseportal.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 81
+  - url: https://www.presseportal.de/sitemap-de-index-stories-portal.xml
+    domain: presseportal.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 82
+  - url: https://www.presseportal.de/sitemap-de-index-stories-newsroom.xml
+    domain: presseportal.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 83
+  - url: https://www.presseportal.de/sitemap-de-latestnews.xml
+    domain: presseportal.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 84
+  - url: https://www.presseportal.de/sitemap-de-topics.xml
+    domain: presseportal.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 85
+  - url: https://www.rollingstone.de/sitemap_index.xml
+    domain: rollingstone.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 86
+  - url: https://rp-online.de/sitemap.xml
+    domain: rp-online.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 87
+  - url: https://rp-online.de/sitemaps/sitemap.xml
+    domain: rp-online.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 88
+  - url: https://rp-online.de/sitemap.xml.gz
+    domain: rp-online.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 89
+  - url: https://www.rtl.de/sitemap-news.xml
+    domain: rtl.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 90
+  - url: https://www.rtl.de/sitemap-index.xml
+    domain: rtl.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 91
+  - url: https://www.rtl.de/sitemap-section.xml
+    domain: rtl.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 92
+  - url: https://ruhr24.de/sitemap-index.xml
+    domain: ruhr24.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 93
+  - url: https://www.schwaebische.de/sitemaps/sch/organic-sitemap-index.xml
+    domain: schwaebische.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 94
+  - url: https://www.shz.de/sitemap.xml
+    domain: shz.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 95
+  - url: https://www.shz.de/sitemap/googleNewsList.xml
+    domain: shz.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 96
+  - url: https://www.shz.de/sitemap/artikel/sitemap-current.xml
+    domain: shz.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 97
+  - url: https://www.spiegel.de/sitemaps/news-de.xml
+    domain: spiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 98
+  - url: https://www.spiegel.de/plus/sitemap.xml
+    domain: spiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 99
+  - url: https://www.spiegel.de/sitemap.xml
+    domain: spiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 100
+  - url: https://www.stuttgarter-zeitung.de/docs.universal_sitemap_stuttgarter_zeitung.xml
+    domain: stuttgarter-zeitung.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 101
+  - url: https://www.stuttgarter-zeitung.de/docs.newsmap_stuttgarter_zeitung.xml
+    domain: stuttgarter-zeitung.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 102
+  - url: https://www.suedkurier.de/sitemap-index.sitemap.xml
+    domain: suedkurier.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 103
+  - url: https://www.suedkurier.de/news.sitemap.xml
+    domain: suedkurier.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 104
+  - url: https://www.swp.de/sitemap.xml
+    domain: swp.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 105
+  - url: https://www.swp.de/sitemap-news-alle-news.xml
+    domain: swp.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 106
+  - url: https://www.swr.de/~sitemap/index.xml
+    domain: swr.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 107
+  - url: https://www.swr.de/~sitemap/swraktuell/index.xml
+    domain: swr.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 108
+  - url: https://www.swr3.de/~sitemap/index.xml
+    domain: swr3.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 109
+  - url: https://www.swr3.de/~sitemap/aktuell/nachrichten/index.xml
+    domain: swr3.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 110
+  - url: https://t3n.de/sitemap-index.xml
+    domain: t3n.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 111
+  - url: https://www.tag24.de/sitemap_tag24.xml
+    domain: tag24.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 112
+  - url: https://www.tag24.de/sitemap/googlenews
+    domain: tag24.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 113
+  - url: https://www.tagesspiegel.de/news.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 114
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_1996.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 115
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_1997.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 116
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_1998.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 117
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_1999.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 118
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2000.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 119
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2001.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 120
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2002.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 121
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2003.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 122
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2004.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 123
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2005.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 124
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2006.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 125
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2007.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 126
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2008.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 127
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2009.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 128
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2010.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 129
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2011.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 130
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2012.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 131
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2013.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 132
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2014.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 133
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2015.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 134
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2016.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 135
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2017.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 136
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2018.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 137
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2019.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 138
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2020.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 139
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2021.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 140
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2022.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 141
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2023.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 142
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2024.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 143
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2025.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 144
+  - url: https://taz.de/sitemap-google-news.xml
+    domain: taz.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 145
+  - url: https://taz.de/sitemap-index.xml
+    domain: taz.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 146
+  - url: https://www.thueringer-allgemeine.de/sitemaps/news.xml
+    domain: thueringer-allgemeine.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 147
+  - url: https://www.tz.de/news.xml
+    domain: tz.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 148
+  - url: https://www.volksstimme.de/sitemaps/newssitemap-index.xml
+    domain: volksstimme.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 149
+  - url: https://www.volksstimme.de/sitemaps/sitemap-index.xml
+    domain: volksstimme.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 150
+  - url: https://wa.de/sitemap-index.xml
+    domain: wa.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 151
+  - url: https://watson.de/sitemap.xml
+    domain: watson.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 152
+  - url: https://watson.de/sitemap/
+    domain: watson.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 153
+  - url: https://www.waz.de/sitemaps/news.xml
+    domain: waz.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 154
+  - url: https://www.welt.de/sitemaps/newssitemap/newssitemap.xml
+    domain: welt.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 155
+  - url: https://www.welt.de/sitemaps/sitemap/sitemap.xml
+    domain: welt.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 156
+  - url: https://www.wiwo.de/news.xml
+    domain: wiwo.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 157
+  - url: https://www.wiwo.de/contentexport/feed/sitemap/themen
+    domain: wiwo.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 158
+  - url: https://www.wiwo.de/sitemapExternal/sitemaps_index.xml
+    domain: wiwo.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 159
+  - url: https://wz.de/sitemap.xml
+    domain: wz.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 160
+  - url: https://wz.de/sitemaps/sitemap.xml
+    domain: wz.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 161
+  - url: https://wz.de/sitemap.xml.gz
+    domain: wz.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 162
+  - url: https://www.zeit.de/gsitemaps/index.xml
+    domain: zeit.de
+    status: active
+    source: robots
+    legacy_layer_1_url_id: 163
+  - url: https://www.augsburger-allgemeine.de/sitemap-image.xml
+    domain: augsburger-allgemeine.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: robots
+  - url: https://www.augsburger-allgemeine.de/sitemap-video.xml
+    domain: augsburger-allgemeine.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: robots
+  - url: https://www.bild.de/sitemap-video.xml
+    domain: bild.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: robots
+  - url: https://www.deutschlandfunk.de/filter-heute-neu-audios-100.sitemap
+    domain: deutschlandfunk.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: robots
+  - url: https://www.deutschlandfunk.de/podcast-filter-296.sitemap
+    domain: deutschlandfunk.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: robots
+  - url: https://www.deutschlandfunkkultur.de/filter-heute-neu-audios-102.sitemap
+    domain: deutschlandfunkkultur.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: robots
+  - url: https://www.deutschlandfunkkultur.de/podcast-filter-116.sitemap
+    domain: deutschlandfunkkultur.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: robots
+  - url: https://dnn.de/~/sitemap-images.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap-videos.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://epochtimes.de/sitemap-images.xml
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://epochtimes.de/sitemap-videos.xml
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://faz.net/sitemap-images.xml
+    domain: faz.net
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://faz.net/sitemap-videos.xml
+    domain: faz.net
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://haz.de/~/sitemap-images.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://haz.de/~/sitemap-videos.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://www.kabeleins.de/sitemap.videos.xml
+    domain: kabeleins.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: robots
+  - url: https://lvz.de/~/sitemap-images.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap-videos.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://www.manager-magazin.de/sitemaps/videos/sitemap.xml
+    domain: manager-magazin.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: robots
+  - url: https://maz-online.de/~/sitemap-images.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap-videos.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap-images.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap-videos.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://www.prosieben.de/sitemap.videos.xml
+    domain: prosieben.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: robots
+  - url: https://rnd.de/~/sitemap-images.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap-videos.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://rp-online.de/sitemap-images.xml
+    domain: rp-online.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://rp-online.de/sitemap-videos.xml
+    domain: rp-online.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://www.rtl.de/sitemap-video.xml
+    domain: rtl.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: robots
+  - url: https://saechsische.de/~/sitemap-images.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap-videos.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://www.spiegel.de/sitemaps/videos/sitemap.xml
+    domain: spiegel.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: robots
+  - url: https://www.vox.de/xml-sitemaps/videos.200027.xml
+    domain: vox.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: robots
+  - url: https://www.welt.de/sitemaps/videositemap/videositemap.xml
+    domain: welt.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: robots
+  - url: https://wz.de/sitemap-images.xml
+    domain: wz.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://wz.de/sitemap-videos.xml
+    domain: wz.de
+    status: excluded
+    exclusion_category: media
+    status_reason: media sitemap - images, videos, podcasts
+    source: fallback_path
+  - url: https://www.swr.de/~sitemap/sport/index.xml
+    domain: swr.de
+    status: excluded
+    exclusion_category: irrelevant
+    status_reason: irrelevant sitemap - e.g. authors, shop, sport
+    source: unknown
+  - url: https://dnn.de/~/sitemap.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap_index.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap-index.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemaps/sitemap.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemaps/sitemap_index.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap-posts.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap-pages.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap-products.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap-2025-01.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap-2024.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap-en.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap-de.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap.php
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap.txt
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap.xml.gz
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap/
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemapindex.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap/index.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://dnn.de/~/sitemap1.xml
+    domain: dnn.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://epochtimes.de/sitemap.xml
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://epochtimes.de/sitemap-index.xml
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://epochtimes.de/sitemap-posts.xml
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://epochtimes.de/sitemap-pages.xml
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://epochtimes.de/sitemap-products.xml
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://epochtimes.de/sitemap-2025-01.xml
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://epochtimes.de/sitemap-2024.xml
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://epochtimes.de/sitemap-en.xml
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://epochtimes.de/sitemap-de.xml
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://epochtimes.de/sitemap.txt
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://epochtimes.de/sitemap/
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://epochtimes.de/sitemapindex.xml
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://epochtimes.de/sitemap/index.xml
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://epochtimes.de/sitemap1.xml
+    domain: epochtimes.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap_index.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap-index.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemaps/sitemap.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemaps/sitemap_index.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap-posts.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap-pages.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap-products.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap-2025-01.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap-2024.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap-en.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap-de.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap.php
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap.txt
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap.xml.gz
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap/
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemapindex.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap/index.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://haz.de/~/sitemap1.xml
+    domain: haz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://jungefreiheit.de/sitemap_index.xml
+    domain: jungefreiheit.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: robots
+  - url: https://lvz.de/~/sitemap.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap_index.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap-index.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemaps/sitemap.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemaps/sitemap_index.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap-posts.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap-pages.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap-products.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap-2025-01.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap-2024.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap-en.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap-de.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap.php
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap.txt
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap.xml.gz
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap/
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemapindex.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap/index.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://lvz.de/~/sitemap1.xml
+    domain: lvz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap_index.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap-index.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemaps/sitemap.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemaps/sitemap_index.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap-posts.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap-pages.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap-products.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap-2025-01.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap-2024.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap-en.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap-de.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap.php
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap.txt
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap.xml.gz
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap/
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemapindex.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap/index.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://maz-online.de/~/sitemap1.xml
+    domain: maz-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap_index.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap-index.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemaps/sitemap.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemaps/sitemap_index.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap-posts.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap-pages.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap-products.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap-2025-01.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap-2024.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap-en.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap-de.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap.php
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap.txt
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap.xml.gz
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap/
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemapindex.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap/index.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://ostsee-zeitung.de/~/sitemap1.xml
+    domain: ostsee-zeitung.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap_index.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap-index.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemaps/sitemap.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemaps/sitemap_index.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap-posts.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap-pages.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap-products.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap-2025-01.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap-2024.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap-en.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap-de.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap.php
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap.txt
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap.xml.gz
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap/
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemapindex.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap/index.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rnd.de/~/sitemap1.xml
+    domain: rnd.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rp-online.de/sitemap-index.xml
+    domain: rp-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rp-online.de/sitemap-posts.xml
+    domain: rp-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rp-online.de/sitemap-pages.xml
+    domain: rp-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rp-online.de/sitemap-products.xml
+    domain: rp-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rp-online.de/sitemap-2025-01.xml
+    domain: rp-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rp-online.de/sitemap-2024.xml
+    domain: rp-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rp-online.de/sitemap-en.xml
+    domain: rp-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://rp-online.de/sitemap-de.xml
+    domain: rp-online.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap_index.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap-index.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemaps/sitemap.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemaps/sitemap_index.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap-posts.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap-pages.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap-products.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap-2025-01.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap-2024.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap-en.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap-de.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap.php
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap.txt
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap.xml.gz
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap/
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemapindex.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap/index.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://saechsische.de/~/sitemap1.xml
+    domain: saechsische.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://wz.de/sitemap-index.xml
+    domain: wz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://wz.de/sitemap-posts.xml
+    domain: wz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://wz.de/sitemap-pages.xml
+    domain: wz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://wz.de/sitemap-products.xml
+    domain: wz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://wz.de/sitemap-2025-01.xml
+    domain: wz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://wz.de/sitemap-2024.xml
+    domain: wz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://wz.de/sitemap-en.xml
+    domain: wz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://wz.de/sitemap-de.xml
+    domain: wz.de
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: entries had HTML contents in sitemap and have been filtered
+    source: fallback_path
+  - url: https://www.nw.de/_retresco/sitemap/index.xml
+    domain: nw.de
+    status: excluded
+    exclusion_category: manual
+    status_reason: entries had other non related content
+    source: unknown
+  - url: https://www.presseportal.de/sitemap-de-index-keywords.xml
+    domain: presseportal.de
+    status: excluded
+    exclusion_category: manual
+    status_reason: entries had other non related content
+    source: unknown
+  - url: https://www.presseportal.de/sitemap-de-index-newsrooms.xml
+    domain: presseportal.de
+    status: excluded
+    exclusion_category: manual
+    status_reason: entries had other non related content
+    source: unknown
+  - url: https://www.presseportal.de/sitemap-de-index-cities.xml
+    domain: presseportal.de
+    status: excluded
+    exclusion_category: manual
+    status_reason: entries had other non related content
+    source: unknown
+  - url: https://www.tag24.de/sitemap_tag24_d.xml
+    domain: tag24.de
+    status: excluded
+    exclusion_category: manual
+    status_reason: entries had other non related content
+    source: unknown
+  - url: https://www.3sat.de/sitemap.xml
+    domain: 3sat.de
+    status: excluded
+    exclusion_category: download_failed
+    status_reason: entries had missing sitemap_content and have been removed
+    source: robots
+  - url: https://www.nordkurier.de/sitemaps/nord/google-news-sitemap-index.xml
+    domain: nordkurier.de
+    status: excluded
+    exclusion_category: download_failed
+    status_reason: entries had missing sitemap_content and have been removed
+    source: robots
+  - url: https://www.schwaebische.de/sitemaps/sch/google-news-sitemap-index.xml
+    domain: schwaebische.de
+    status: excluded
+    exclusion_category: download_failed
+    status_reason: entries had missing sitemap_content and have been removed
+    source: robots
+  - url: https://www.swrfernsehen.de/~sitemap/index.xml
+    domain: swrfernsehen.de
+    status: excluded
+    exclusion_category: download_failed
+    status_reason: entries had missing sitemap_content and have been removed
+    source: robots
+
