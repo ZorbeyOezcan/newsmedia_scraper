@@ -1,0 +1,244 @@
+# ==============================================================================
+# pipeline/1_links/run.R: one links run, start to finish (LINKS-1, LINKS-2)
+# ==============================================================================
+#
+# Purpose:   The old Phase 2 (02_urlset_scraper.Rmd + 03 post-processing) as one
+#            run, in the order of CLAUDE.md section 5.3:
+#            1. recover leftover buffers, sync config, run record (CORE-1/2);
+#            2. hard VPN gate before any request (CORE-4);
+#            3. top-level sitemaps of the chosen outlets; input exclusions by
+#               string and URL date, recorded (L-09, Step 10);
+#            4. master loop: round-robin, one pass per unfinished sitemap per
+#               round, until every crawl is final (L-19, L-27); a pass that
+#               fails is recorded and the loop goes on (crash isolation);
+#            5. Wayback backfill and re-check, then a second crawl (L-29...L-31);
+#            6. every pass committed to the database (persist.R); final count check.
+#            The retry pass (old 03, L-33) is a separate run after a VPN change:
+#            --retry-of <run>: the URLs that got a block-type response, with
+#            the retry user agents; an unchanged IP is only a warning (Q-16, kept).
+#            Two guards where the old code would have looped forever: a crawl
+#            whose pass sends no request but is not finished, and a crawl whose
+#            pass fails three times in a row, end as total_error with a reason.
+# Inputs:    a writer connection and the run options.
+# Outputs:   list(run_id, status, summary) or, for a dry run, the plan.
+# Side effects: HTTP requests (not in a dry run), database writes, files in data/raw/.
+# ==============================================================================
+
+#' The top-level sitemaps a run crawls
+#' @param sitemaps optional top-level sitemap URLs to restrict the run to
+links_sitemaps <- function(con, outlets = NULL, sitemaps = NULL) {
+  sm <- DBI::dbGetQuery(con, "
+    SELECT s.sitemap_id, s.url, o.outlet_id, o.domain, s.legacy_layer_1_url_id
+    FROM config.sitemaps s JOIN config.outlets o USING (outlet_id)
+    WHERE s.status = 'active' AND o.status = 'active' AND o.scrape_links
+    ORDER BY s.legacy_layer_1_url_id NULLS LAST, s.sitemap_id")
+  if (!is.null(outlets)) {
+    unknown <- setdiff(outlets, sm$domain)
+    if (length(unknown)) stop("No active sitemap, or links not collected, for: ", paste(unknown, collapse = ", "))
+    sm <- sm[sm$domain %in% outlets, ]
+  }
+  if (!is.null(sitemaps)) {
+    unknown <- setdiff(sitemaps, sm$url)
+    if (length(unknown)) stop("Not an active top-level sitemap of the chosen outlets: ", paste(unknown, collapse = ", "))
+    sm <- sm[sm$url %in% sitemaps, ]
+  }
+  sm
+}
+
+#' Input exclusions of top-level sitemaps (old Step 10, L-09)
+#' @return the sitemaps with column `excluded` (NA, "input_string", "input_url_date")
+links_input_exclusions <- function(sm, pattern, window_from, window_to, pats = links_url_date_patterns()) {
+  sm$excluded <- NA_character_
+  sm$excluded[stringr::str_detect(sm$url, pattern)] <- "input_string"
+  for (i in which(is.na(sm$excluded))) {
+    if (links_date_check_url(sm$url[i], window_from, window_to, pats)$reason == "out_of_range") sm$excluded[i] <- "input_url_date"
+  }
+  sm
+}
+
+#' Round-robin over the unfinished crawls until all are final (old step_9_master_loop_func)
+#' @return NA, or the identity-check result that stopped the run
+links_master_loop <- function(states, ctx) {
+  repeat {
+    pend <- Filter(function(st) st$crawl$status == "in_progress", states)
+    if (!length(pend)) return(NA_character_)
+    for (st in pend) {
+      n <- tryCatch(links_crawl_pass(st, ctx), error = function(e) e)
+      if (inherits(n, "error")) {
+        st$fails <- (st$fails %||% 0L) + 1L
+        links_event(st, "pass_failed", sprintf("pass over %s failed: %s", st$crawl$url, conditionMessage(n)), "warning")
+        if (st$fails >= 3L) links_end_crawl(st, "crawl_failed", "three passes in a row failed")
+        n <- 0L
+      } else {
+        st$fails <- 0L
+        if (n == 0L && st$crawl$status == "in_progress") {
+          open <- st$nodes$url[st$nodes$processing_status %in% c("in_progress", "subsitemap_sorted")]
+          links_end_crawl(st, "crawl_stuck", sprintf("nothing left to fetch, but %d nodes are unfinished", length(open)),
+                          list(examples = utils::head(open, 5)))
+        }
+      }
+      links_persist(ctx$con, ctx, st)
+      ctx$since_check <- ctx$since_check + n
+      if (ctx$since_check >= ctx$recheck_every) {
+        ctx$since_check <- 0L
+        v <- ctx$vpn_recheck(ctx$identity_ip)
+        if (!isTRUE(v$ok)) return(v$result)
+      }
+    }
+    buffer_upload(ctx$buf, ctx$con)
+    done <- sum(vapply(states, function(st) st$crawl$status != "in_progress", TRUE))
+    tryCatch(run_heartbeat(ctx$con, ctx$run_id, list(crawls_done = done, crawls = length(states), requests = ctx$seq$n)),
+             error = function(e) NULL)
+  }
+}
+
+#' End a crawl that the old code would have retried forever
+links_end_crawl <- function(st, kind, why, details = list()) {
+  st$crawl$status <- "total_error"
+  st$crawl$finished_at <- Sys.time()
+  st$crawl_dirty <- TRUE
+  links_event(st, kind, sprintf("%s ended as total_error: %s", st$crawl$url, why), "warning", details)
+}
+
+#' Run (or plan, with dry_run = TRUE) one links run
+#'
+#' @param sitemaps optional top-level sitemap URLs (default: every active one of the outlets)
+#' @param retry_of run id of a links run whose block-type failures are retried (old 03 retry pass)
+#' @param wayback FALSE skips the Wayback steps (tests, quick runs)
+#' @param settings config/settings.yaml as read (tests replace the Wayback address)
+links_run <- function(con, window_from, window_to, outlets = NULL, sitemaps = NULL, retry_of = NULL, wayback = TRUE,
+                      dry_run = FALSE, started_by = "terminal", lookup = vpn_lookup, spool_dir = NULL, raw_root_dir = NULL,
+                      label = NULL, settings = config_read_settings()) {
+  s <- settings
+  window_from <- as.Date(window_from); window_to <- as.Date(window_to)
+  if (is.na(window_from) || is.na(window_to) || window_from > window_to) stop("Invalid window.")
+  spool_dir <- spool_dir %||% here::here(s$buffer$spool_dir)
+  raw_root_dir <- raw_root_dir %||% raw_root(s)
+  filters <- config_read_yaml(here::here("config", "rules", "sitemap_filters.yaml"))$excluded_strings
+  pattern <- paste(unlist(filters), collapse = "|")
+  pats <- links_url_date_patterns()
+  if (!dry_run) buffer_recover(con, spool_dir, s$buffer$keep_days)
+  config_sync(con)
+
+  pass <- if (is.null(retry_of)) "main" else "retry"
+  if (pass == "main") {
+    sm <- links_input_exclusions(links_sitemaps(con, outlets, sitemaps), pattern, window_from, window_to, pats)
+    seeds <- NULL
+  } else {
+    sm <- DBI::dbGetQuery(con, "
+      SELECT c.sitemap_id, s.url, o.outlet_id, o.domain, s.legacy_layer_1_url_id, c.crawl_id AS from_crawl
+      FROM links.sitemap_crawls c JOIN config.sitemaps s USING (sitemap_id) JOIN config.outlets o USING (outlet_id)
+      WHERE c.run_id = $1 AND c.status = 'partially_processed_and_moved_to_retry'
+      ORDER BY s.legacy_layer_1_url_id NULLS LAST, s.sitemap_id", params = list(retry_of))
+    if (!is.null(outlets)) sm <- sm[sm$domain %in% outlets, ]
+    if (!is.null(sitemaps)) sm <- sm[sm$url %in% sitemaps, ]
+    sm$excluded <- NA_character_
+    seeds <- DBI::dbGetQuery(con, "
+      SELECT DISTINCT n.crawl_id AS from_crawl, r.url FROM ops.requests r JOIN links.sitemap_nodes n ON n.node_id = r.node_id
+      WHERE r.run_id = $1 AND r.stage = 'links' AND r.route = 'retry'", params = list(retry_of))
+  }
+  if (dry_run) {
+    return(list(sitemaps = nrow(sm), crawled = sum(is.na(sm$excluded)), excluded = sm[!is.na(sm$excluded), c("domain", "url", "excluded")],
+                per_outlet = as.data.frame(table(domain = sm$domain[is.na(sm$excluded)])), pass = pass))
+  }
+  if (!nrow(sm)) stop("Nothing to crawl.")
+
+  r <- run_start(con, "links", label = label %||% sprintf("Links %s to %s%s", window_from, window_to, if (pass == "retry") " (retry)" else ""),
+                 parameters = list(pass = pass, retry_of = retry_of, wayback = wayback, sitemaps = nrow(sm)),
+                 window_from = window_from, window_to = window_to, outlets = sort(unique(sm$domain)), started_by = started_by,
+                 parent_run_id = retry_of)
+  run_id <- r$run_id
+  buf <- buffer_open(run_id, spool_dir)
+  on.exit(buffer_close(buf), add = TRUE)
+  ctx <- new.env(parent = emptyenv())
+  ctx$con <- con; ctx$buf <- buf; ctx$run_id <- run_id; ctx$settings <- s; ctx$raw_root <- raw_root_dir
+  ctx$window_from <- window_from; ctx$window_to <- window_to
+  ctx$wayback_from <- window_from; ctx$wayback_to <- window_to + s$links$wayback$window_end_extra_days
+  ctx$excluded_pattern <- pattern; ctx$date_patterns <- pats
+  ctx$seq <- new.env(parent = emptyenv()); ctx$seq$n <- 0L
+  ctx$persisted <- new.env(parent = emptyenv()); ctx$persisted$requests <- 0L
+  ctx$since_check <- 0L; ctx$recheck_every <- s$identity$recheck_every_requests %||% 500L
+  states <- list()
+
+  finish <- function(status, error = NULL, summary = NULL) {
+    for (st in states) {                                              # last writes; a few tries if the database is down
+      for (k in 1:3) { if (isTRUE(links_persist(con, ctx, st))) break; Sys.sleep(5) }
+    }
+    rec <- tryCatch(buffer_reconcile(buf, con, compare = c("ops.blocks", "ops.run_events", "ops.identity_checks")),
+                    error = function(e) list(ok = FALSE, error = conditionMessage(e)))
+    db_req <- tryCatch(DBI::dbGetQuery(con, "SELECT count(*) AS n FROM ops.requests WHERE run_id = $1", params = list(run_id))$n,
+                       error = function(e) NA)
+    if (!isTRUE(rec$ok) || !identical(as.numeric(db_req), as.numeric(ctx$seq$n))) {
+      why <- if (!is.null(rec$error)) rec$error else sprintf("requests sent %d, stored %s; buffer check %s", ctx$seq$n, db_req, isTRUE(rec$ok))
+      error <- paste(c(error, why), collapse = "; "); status <- "failed"
+    }
+    crawl_status <- table(vapply(states, function(st) st$crawl$status, ""))
+    counts <- tryCatch(DBI::dbGetQuery(con, "
+      SELECT (SELECT count(*) FROM links.link_sightings WHERE run_id = $1) AS sightings,
+             (SELECT count(*) FROM links.links WHERE first_seen_run_id = $1) AS new_links,
+             (SELECT count(DISTINCT link_id) FROM links.link_sightings WHERE run_id = $1) AS links_seen", params = list(run_id)),
+      error = function(e) NULL)
+    summary <- c(summary, list(requests = ctx$seq$n, crawls = as.list(crawl_status), links = as.list(counts)))
+    run_finish(con, run_id, status, counts = list(buffer = rec$buffer[c("ops.blocks", "ops.run_events", "ops.identity_checks")],
+                                                  summary = summary), error_message = error)
+    list(run_id = run_id, status = status, summary = summary)
+  }
+
+  gate <- vpn_check(buf, s, con = con, outlet_ids = unique(sm$outlet_id), lookup = lookup)
+  if (!gate$ok) return(finish("failed", sprintf("VPN gate refused (%s): no request was sent", gate$result)))
+  buffer_upload(buf, con)                                            # the identity row must exist before requests are written
+  ctx$identity_ip <- gate$ip
+  ctx$vpn_recheck <- function(expected) vpn_check(buf, s, expected_ip = expected, lookup = lookup)
+  ctx$user_agents <- DBI::dbGetQuery(con, "SELECT user_agent_id, pool_index, user_agent FROM config.user_agents
+                                          WHERE pool = $1 AND active ORDER BY pool_index",
+                                     params = list(if (pass == "main") "links" else "links_retry"))
+  if (pass == "retry") {
+    prev <- DBI::dbGetQuery(con, "SELECT DISTINCT host(ip_address) AS ip FROM ops.identity_checks WHERE run_id = $1 AND result = 'ok'",
+                            params = list(retry_of))$ip
+    if (gate$ip %in% prev) {
+      buffer_write(buf, "run_events", data.frame(at = buffer_time(Sys.time()), level = "warning", kind = "vpn_not_changed",
+        message = "the retry pass runs from the same IP as the main run: change the VPN server first (old warning, Q-16)"))
+    }
+  }
+
+  for (i in seq_len(nrow(sm))) {
+    row <- sm[i, ]
+    if (pass == "retry") {
+      u <- seeds$url[seeds$from_crawl == row$from_crawl]
+      if (!length(u)) next
+      st <- links_crawl_state(row, pass = "retry", source = "retry", seeds = u)
+    } else {
+      st <- links_crawl_state(row)
+      if (!is.na(row$excluded)) {
+        links_node_update(st, row$url, processed = TRUE, in_range = NA_character_,
+                          processing_status = if (row$excluded == "input_string") "excluded_by_string" else "excluded_by_date",
+                          set = list(excluded_by = row$excluded))
+        st$crawl$status <- "excluded_at_input"; st$crawl$finished_at <- Sys.time()
+      }
+    }
+    ok <- links_persist(con, ctx, st)                                # inserting the crawl claims the sitemap
+    if (!isTRUE(ok) && grepl("sitemap_crawls_one_in_progress", attr(ok, "error"))) {
+      buffer_write(buf, "run_events", data.frame(at = buffer_time(Sys.time()), level = "warning", kind = "sitemap_busy",
+                                                 outlet_id = row$outlet_id, message = paste(row$url, "is being crawled by another run: skipped")))
+      next
+    }
+    states[[length(states) + 1L]] <- st
+  }
+  ctx$states <- states
+
+  stop_reason <- tryCatch(links_master_loop(states, ctx), error = function(e) paste("error:", conditionMessage(e)))
+  if (is.na(stop_reason) && wayback && pass == "main") {
+    stop_reason <- tryCatch({
+      bf <- links_wayback_backfill(states, ctx)
+      for (st in states) links_persist(con, ctx, st)
+      rc <- links_wayback_recheck(states, ctx)
+      for (st in states) links_persist(con, ctx, st)
+      links_master_loop(states, ctx)                                 # second crawl (L-31)
+    }, error = function(e) paste("error:", conditionMessage(e)))
+  }
+  if (!is.na(stop_reason)) {
+    for (st in states) if (st$crawl$status == "in_progress") links_end_crawl(st, "run_stopped", stop_reason)
+    return(finish("failed", sprintf("links run stopped: %s", stop_reason)))
+  }
+  finish("done")
+}

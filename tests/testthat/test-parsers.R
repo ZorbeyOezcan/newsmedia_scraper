@@ -2,8 +2,6 @@
 # parsers, the sandbox that runs them, and the comparison helpers.
 # No network, no database.
 
-source(here::here("pipeline", "2_articles", "parsers.R"))
-source(here::here("pipeline", "2_articles", "parser_check.R"))
 
 spiegel_page <- paste0(
   '<html><head><meta name="author" content="Anna Autorin"></head><body>',

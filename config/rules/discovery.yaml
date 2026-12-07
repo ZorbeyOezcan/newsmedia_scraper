@@ -1,0 +1,101 @@
+# config/rules/discovery.yaml: sitemap discovery rules (old Phase 1, 01_sitemap_scraper.Rmd; TODO LINKS-3)
+# Hand-written, copied verbatim from the thesis code (line numbers of old_codebase/R/get_links/01_sitemap_scraper.Rmd).
+# Changing a rule changes which sitemaps the population comes from: ask Zorbey first (CLAUDE.md section 11a).
+# {domain} is replaced by the outlet's domain.
+
+# L-01 (lines 48-72): outlets in scope = registry outlets whose domain matches this pattern
+# (the thesis filtered the paperboy README table with it: German outlets plus faz.net and finanzen.net).
+scope_pattern: '\.de|postillion|finanzen|faz'
+
+# L-02 (lines 100-152): robots.txt variants, checked with HEAD (redirects followed); the first with status 200 wins.
+robots_variants:
+  - http://{domain}/robots.txt
+  - https://{domain}/robots.txt
+  - https://www.{domain}/robots.txt
+
+# L-04 (lines 299-353): declared sitemaps, case-insensitive, after joining the lines; de-duplicated.
+# (Characters outside [\w./~:-] end the URL, as in the thesis.)
+sitemap_directive: '(?i)sitemap:\s*(https?://[\w./~:-]+)'
+
+# L-05 (lines 376-477): for outlets without a declared sitemap, these paths are checked with HEAD
+# on https://{domain} (no www, as in the thesis); every status 200 is kept.
+fallback_base: https://{domain}
+fallback_paths:
+  - /sitemap.xml
+  - /sitemap_index.xml
+  - /sitemap-index.xml
+  - /sitemaps/sitemap.xml
+  - /sitemaps/sitemap_index.xml
+  - /sitemap-posts.xml
+  - /sitemap-pages.xml
+  - /sitemap-products.xml
+  - /sitemap-2025-01.xml
+  - /sitemap-2024.xml
+  - /sitemap-images.xml
+  - /sitemap-videos.xml
+  - /sitemap-en.xml
+  - /sitemap-de.xml
+  - /sitemap.php
+  - /sitemap.txt
+  - /sitemap.xml.gz
+  - /sitemap/
+  - /sitemapindex.xml
+  - /sitemap/index.xml
+  - /sitemap1.xml
+  - /~/sitemap.xml
+  - /~/sitemap_index.xml
+  - /~/sitemap-index.xml
+  - /~/sitemaps/sitemap.xml
+  - /~/sitemaps/sitemap_index.xml
+  - /~/sitemap-posts.xml
+  - /~/sitemap-pages.xml
+  - /~/sitemap-products.xml
+  - /~/sitemap-2025-01.xml
+  - /~/sitemap-2024.xml
+  - /~/sitemap-images.xml
+  - /~/sitemap-videos.xml
+  - /~/sitemap-en.xml
+  - /~/sitemap-de.xml
+  - /~/sitemap.php
+  - /~/sitemap.txt
+  - /~/sitemap.xml.gz
+  - /~/sitemap/
+  - /~/sitemapindex.xml
+  - /~/sitemap/index.xml
+  - /~/sitemap1.xml
+
+# L-07 (lines 609-767): exclusion filters, applied in this order; the first that matches decides.
+filters:
+  - key: media                     # 6.1: URL suggests images, videos, podcasts
+    category: media
+    reason: media sitemap - images, videos, podcasts
+    url_terms: [image, bilder, picture, fotografie, photo, foto, imagegallery, gallery, video, '\bmedia\b', audio, podcasts, podcast]
+  - key: irrelevant                # 6.2: topics A-Z, authors, sport/live, shop, admin
+    category: irrelevant
+    reason: irrelevant sitemap - e.g. authors, shop, sport
+    url_terms: ['themen.*-az', author, sport, shop, security]
+  - key: html_not_xml              # 6.3: the response is an HTML page, not XML
+    category: html_not_xml
+    reason: entries had HTML contents in sitemap and have been filtered
+    content_pattern: '<!DOCTYPE html'
+  - key: dynamic_website           # 6.4: verified manually (JavaScript disabled + Wappalyzer); TV and radio channels
+    category: dynamic_website
+    reason: entries were filtered as dynamic websites
+    domains: [dnn.de, express.de, focus.de, haz.de, ksta.de, lvz.de, maz-online.de, ostsee-zeitung.de, rbb24.de, rnd.de,
+              ruhrnachrichten.de, saechsische.de,
+              deutschlandfunk.de, deutschlandfunkkultur.de, kabeleins.de, prosieben.de, vox.de]
+  - key: manual                    # 6.5: verified manually, structurally valid but no articles
+    category: manual
+    reason: entries had other non related content
+    urls:
+      https://www.nw.de/_retresco/sitemap/index.xml: topics, not articles
+      https://www.presseportal.de/sitemap-de-index-keywords.xml: keywords, not articles
+      https://www.presseportal.de/sitemap-de-index-newsrooms.xml: advertisements, not articles
+      https://www.presseportal.de/sitemap-de-index-cities.xml: topics by region, not articles
+      https://www.tag24.de/sitemap_tag24_d.xml: deleted articles
+      https://www.finanzen.net/sitemap/sitemap.xml: financial news tickers, not articles
+      https://www.finanzen.net/xml/google-sitemaps/google_sitemap.xml: financial news tickers, not articles
+      https://www.finanzen.net/ratgeber/sitemap_index.xml: financial news tickers, not articles
+
+# Change log
+# 2026-12-07 cc-2026-12-07-migration: created from 01_sitemap_scraper.Rmd (values unchanged).

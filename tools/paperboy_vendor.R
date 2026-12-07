@@ -22,8 +22,8 @@
 # Run:       Rscript tools/paperboy_vendor.R [--dry-run] [--source <dir>]
 # ==============================================================================
 
-source(here::here("pipeline", "2_articles", "parsers.R"))
-source(here::here("pipeline", "2_articles", "parser_check.R"))
+source(here::here("core", "load.R"))
+project_load()
 
 `%||%` <- function(x, y) if (is.null(x) || length(x) == 0 || is.na(x[1])) y else x
 

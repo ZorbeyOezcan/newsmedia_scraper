@@ -24,10 +24,8 @@
 # Run:       Rscript jobs/run_parser_check.R [--db test] [--no-upstream]
 # ==============================================================================
 
-source(here::here("core", "db.R"))
-source(here::here("core", "config.R"))
-source(here::here("pipeline", "2_articles", "parsers.R"))
-source(here::here("pipeline", "2_articles", "parser_check.R"))
+source(here::here("core", "load.R"))
+project_load()
 
 args <- commandArgs(trailingOnly = TRUE)
 arg_value <- function(name, default = NA_character_) if (name %in% args) args[which(args == name) + 1] else default
@@ -57,7 +55,7 @@ run_parser_check <- function() {
 
   result <- tryCatch({
     outlets <- DBI::dbGetQuery(con, "SELECT outlet_id, domain, status, paperboy_file FROM config.outlets ORDER BY domain")
-    tm <- yaml::read_yaml(here::here("config", "parsers", "thesis_2025", "MANIFEST.yaml"))$parsers
+    tm <- config_read_yaml(here::here("config", "parsers", "thesis_2025", "MANIFEST.yaml"))$parsers
     thesis_manifest <- data.frame(
       clean_name = vapply(tm, `[[`, "", "clean_name"),
       domain     = vapply(tm, `[[`, "", "domain"),

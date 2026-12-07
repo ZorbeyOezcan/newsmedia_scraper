@@ -1,0 +1,42 @@
+# config/http_headers.yaml: header variants matched to the browser of a session (A-05, A-10)
+# Exported 2026-12-06 by tools/export_identity_config.R from the thesis code and data; edit by hand from now on.
+# A session picks one Accept and one Accept-Language whose name contains its browser (any if none matches),
+# and an Accept-Encoding with br for Chrome/Edge. The homepage (same-site referer) per outlet is in outlets.yaml.
+# The old code prepared cross-site referers, Host and Sec-Fetch-Dest/Mode but never sent them (Q-26).
+
+accept:
+  chrome_option_1: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+  chrome_option_2: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.9
+  firefox_option_1: text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8
+  firefox_option_2: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8
+  safari_option_1: text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8
+  safari_option_2: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8
+  edge_option_1: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,image/apng,*/*;q=0.8,application/signed-exchange;v=b3;q=0.7
+accept_language:
+  german_primary_1: de-DE,de;q=0.9,en;q=0.8
+  german_primary_2: de,en-US;q=0.7,en;q=0.3
+  german_primary_3: de-DE,de;q=0.8,en-US;q=0.5,en;q=0.3
+  german_english_1: de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7
+  german_english_2: de-DE,en;q=0.9
+  chrome_german: de-DE,de;q=0.9,en;q=0.8
+  firefox_german: de,en-US;q=0.7,en;q=0.3
+  safari_german: de-DE,de;q=0.9
+accept_encoding:
+  modern_full: gzip, deflate, br, zstd
+  modern_standard: gzip, deflate, br
+  legacy_standard: gzip, deflate
+  chrome_standard: gzip, deflate, br
+  firefox_standard: gzip, deflate, br
+  safari_standard: gzip, deflate, br
+cross_site_referer:
+  google: https://www.google.com/
+  facebook: https://www.facebook.com/
+  linkedin: https://www.linkedin.com/
+  instagram: https://www.instagram.com/
+static:
+  upgrade_insecure_requests: '1'
+  sec_fetch_dest: document
+  sec_fetch_mode: navigate
+  sec_fetch_site_same: same-site
+  sec_fetch_site_cross: cross-site
+

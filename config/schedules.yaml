@@ -1,0 +1,31 @@
+# config/schedules.yaml: jobs that run on their own (TODO AUTO-3)
+# Hand-written. tools/schedule_install.R turns every ENABLED entry into a macOS launchd job
+# (~/Library/LaunchAgents/com.newsmedia.<name>.plist) that runs jobs/run_scheduled.R --name <name>.
+# Which jobs run when is Zorbey's decision: every entry below is an example and DISABLED.
+# No backup schedule (Zorbey 2026-12-07): a backup follows every links/articles run instead (config/settings.yaml backup).
+# The Mac must be on, plugged in, lid open, VPN connected at that time; if the VPN gate refuses,
+# the run is recorded as failed and an alert (ops.alerts, rule scheduled_run_failed) is raised.
+#
+# Fields: name (letters, digits, _), job (links | articles | cleaning | parser_check | backup), enabled,
+#   when: launchd calendar (day = day of month, weekday = 0-6 Sunday = 0, hour, minute; missing = every),
+#   window (links / articles): days = length of the window, end_lag_days = how many days before today it ends
+#     (sitemaps list late entries, so a small lag helps; LINKS-4),
+#   options: any other job option (outlets, size, aggressiveness, db, ...).
+schedules:
+  - name: links_monthly
+    job: links
+    enabled: false
+    when: {day: 2, hour: 1, minute: 0}
+    window: {days: 31, end_lag_days: 1}
+    options: {db: main}
+  - name: articles_nightly
+    job: articles
+    enabled: false
+    when: {hour: 2, minute: 30}
+    window: {days: 62, end_lag_days: 1}
+    options: {size: 1000, db: main}
+  - name: cleaning_weekly
+    job: cleaning
+    enabled: false
+    when: {weekday: 0, hour: 9, minute: 0}
+    options: {db: main}

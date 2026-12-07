@@ -1,0 +1,45 @@
+# config/rules/bot_detection.yaml: challenge and captcha pages (A-27)
+# Exported 2026-12-06 by tools/export_rules.R from the thesis RDS (unchanged). Edit by hand from now on;
+# a change is a methodological change (note it in CLAUDE.md section 8).
+# A page matching any selector, any phrase (case-insensitive, in title + body text) or any script
+# pattern (case-sensitive, in script src + inline code) is a bot page: route retry, counts for rotation.
+
+css_selectors:
+- div#cf-wrapper
+- div.cf-browser-verification
+- div#cf-challenge-running
+- form#challenge-form
+- div.g-recaptcha
+- iframe[src*='google.com/recaptcha']
+- div#rc-anchor-container
+- div.h-captcha
+- iframe[src*='hcaptcha.com']
+- iframe[src*='incapsula']
+- '[id*=''captcha'']'
+- '[class*=''captcha'']'
+text_keywords:
+- Just a moment...
+- Attention Required!
+- Checking your browser
+- DDoS protection by Cloudflare
+- Verifying you are human
+- I'm not a robot
+- protected by reCAPTCHA
+- I am human
+- protected by hCaptcha
+- Sicherheitsüberprüfung
+- human verification
+- enable JavaScript and cookies to continue
+- enable cookies and javascript
+- Sorry, you have been blocked
+js_patterns:
+- /cdn-cgi/challenge-platform/
+- recaptcha/api.js
+- hcaptcha.com/1/api.js
+- /_Incapsula_Resource
+- window.cloudflare
+- window.grecaptcha
+- window.hcaptcha
+- __cf_challenge_opt
+- turnstile.execute
+

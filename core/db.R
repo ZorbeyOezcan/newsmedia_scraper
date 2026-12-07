@@ -7,7 +7,8 @@
 #            gets its connection here and never opens its own
 #            (database/database_settings.md, section 8).
 # Inputs:    Connection settings from the project `.Renviron` only:
-#            NEWS_DB_HOST, NEWS_DB_PORT, NEWS_DB_NAME, NEWS_DB_TEST_NAME and the
+#            NEWS_DB_HOST, NEWS_DB_PORT, NEWS_DB_NAME, NEWS_DB_TEST_NAME,
+#            NEWS_DB_RESTORE_NAME (scratch database of the restore check) and the
 #            user/password pairs NEWS_DB_USER/_PASSWORD (owner),
 #            NEWS_DB_WRITER_USER/_PASSWORD (writer),
 #            NEWS_DB_READER_USER/_PASSWORD (reader). Values are never printed.
@@ -43,20 +44,21 @@ db_role_vars <- function(role = c("writer", "owner", "reader")) {
   )
 }
 
-#' Open a connection to the main or the test database
+#' Open a connection to the main, the test or the restore-check database
 #'
 #' @param role "writer" (jobs, default), "owner" (migrations, tools) or
 #'   "reader" (dashboard).
-#' @param db "main" (the real data) or "test" (disposable, for tests only).
+#' @param db "main" (the real data), "test" (disposable, for tests only) or
+#'   "restore" (scratch database of the backup restore check, DB-5; owner only).
 #' @return A DBI connection. Close it with DBI::dbDisconnect().
 db_connect <- function(role = c("writer", "owner", "reader"),
-                       db = c("main", "test")) {
+                       db = c("main", "test", "restore")) {
   role <- match.arg(role)
   db   <- match.arg(db)
   db_load_renviron()
 
   role_vars <- db_role_vars(role)
-  db_var    <- if (db == "main") "NEWS_DB_NAME" else "NEWS_DB_TEST_NAME"
+  db_var    <- c(main = "NEWS_DB_NAME", test = "NEWS_DB_TEST_NAME", restore = "NEWS_DB_RESTORE_NAME")[[db]]
   required  <- c("NEWS_DB_HOST", "NEWS_DB_PORT", db_var, unname(role_vars))
   missing   <- required[!nzchar(Sys.getenv(required))]
   if (length(missing) > 0) {

@@ -13,9 +13,15 @@
 # Side effects: none when sourced. config_sync() writes in one transaction.
 # ==============================================================================
 
+#' Read a YAML file as UTF-8 in any locale (launchd starts jobs without one; a
+#' converting read would then stop at the first umlaut). Strings come back marked UTF-8.
+config_read_yaml <- function(path) {
+  yaml::yaml.load(paste(readLines(path, encoding = "UTF-8", warn = FALSE), collapse = "\n"))
+}
+
 #' Read config/outlets.yaml into one flat data frame (validated)
 config_read_outlets <- function(path = here::here("config", "outlets.yaml")) {
-  y <- yaml::read_yaml(path)$outlets
+  y <- config_read_yaml(path)$outlets
   if (is.null(y) || length(y) == 0) stop(path, ": no outlets")
   val <- function(x, ...) {
     for (k in list(...)) { if (is.null(x)) return(NA); x <- x[[k]] }
@@ -51,6 +57,10 @@ config_read_outlets <- function(path = here::here("config", "outlets.yaml")) {
     profile_source         = vapply(y, function(o) as.character(val(o, "profile", "source")), ""),
     source                 = vapply(y, function(o) as.character(val(o, "source")), ""),
     notes                  = vapply(y, function(o) as.character(val(o, "notes")), ""),
+    extra_hosts            = vapply(y, function(o) {
+                               h <- unlist(o$extra_hosts)
+                               if (length(h) == 0) "{}" else paste0("{", paste0('"', tolower(h), '"', collapse = ","), "}")
+                             }, ""),
     stringsAsFactors = FALSE
   )
   config_validate_outlets(df)
@@ -90,7 +100,7 @@ config_validate_outlets <- function(df) {
 
 #' Read config/sitemaps.yaml (validated against the outlet list)
 config_read_sitemaps <- function(outlets, path = here::here("config", "sitemaps.yaml")) {
-  y <- yaml::read_yaml(path)$sitemaps
+  y <- config_read_yaml(path)$sitemaps
   get <- function(s, k) if (is.null(s[[k]])) NA else s[[k]]
   df <- data.frame(
     url                   = vapply(y, function(s) as.character(get(s, "url")), ""),
@@ -124,7 +134,7 @@ config_read_parsers <- function(outlets) {
     if (length(x) == 0) return("{}")
     paste0("{", paste0('"', gsub('(["\\\\])', "\\\\\\1", x), '"', collapse = ","), "}")
   }
-  up <- yaml::read_yaml(here::here("config", "parsers", "paperboy", "UPSTREAM.yaml"))
+  up <- config_read_yaml(here::here("config", "parsers", "paperboy", "UPSTREAM.yaml"))
   by_file <- setNames(up$parsers, vapply(up$parsers, `[[`, "", "file"))
   rows <- list()
   for (i in which(!is.na(outlets$paperboy_file))) {
@@ -139,7 +149,7 @@ config_read_parsers <- function(outlets) {
       extra_outputs = pg_array(p$extra_outputs), needs = pg_array(p$needs),
       static_issues = pg_array(p$old_extraction_issues), stringsAsFactors = FALSE)
   }
-  th <- yaml::read_yaml(here::here("config", "parsers", "thesis_2025", "MANIFEST.yaml"))
+  th <- config_read_yaml(here::here("config", "parsers", "thesis_2025", "MANIFEST.yaml"))
   th_by_file <- setNames(th$parsers, vapply(th$parsers, `[[`, "", "file"))
   for (i in which(!is.na(outlets$thesis_rule))) {
     m <- th_by_file[[outlets$thesis_rule[i]]]
@@ -174,7 +184,7 @@ config_sync <- function(con, outlets = config_read_outlets(),
                    "unavailable_category", "unavailable_reason", "availability_source", "in_thesis", "thesis_note",
                    "homepage_url", "parser_choice", "paperboy_class", "paperboy_file", "paperboy_readme_status",
                    "publication", "publisher", "brand_group", "editorial_unit", "city", "state", "region",
-                   "political_spectrum", "quality", "profile_source", "source", "notes")
+                   "political_spectrum", "quality", "profile_source", "source", "notes", "extra_hosts")
   upd <- setdiff(outlet_cols, "domain")
   set_list <- function(cols, tbl = "EXCLUDED") paste(sprintf("%s = %s.%s", cols, tbl, cols), collapse = ", ")
   differs  <- function(cols, target) paste(sprintf("%s.%s IS DISTINCT FROM EXCLUDED.%s", target, cols, cols), collapse = " OR ")
@@ -185,10 +195,12 @@ config_sync <- function(con, outlets = config_read_outlets(),
     if (length(gone) > 0) stop("Outlets in the database but not in config/outlets.yaml (never remove an entry; change its status): ",
                                paste(gone, collapse = ", "))
 
-    DBI::dbWriteTable(con, "sync_outlets", outlets[outlet_cols], temporary = TRUE, overwrite = TRUE)
+    so <- outlets[outlet_cols]
+    names(so)[names(so) == "extra_hosts"] <- "extra_hosts_txt"
+    DBI::dbWriteTable(con, "sync_outlets", so, temporary = TRUE, overwrite = TRUE)
     n_outlets <- DBI::dbExecute(con, sprintf("
       INSERT INTO config.outlets (%s)
-      SELECT %s FROM sync_outlets
+      SELECT %s FROM (SELECT *, extra_hosts_txt::text[] AS extra_hosts FROM sync_outlets) so
       ON CONFLICT (domain) DO UPDATE SET %s, synced_at = now()
       WHERE %s",
       paste(outlet_cols, collapse = ", "), paste(outlet_cols, collapse = ", "),
@@ -223,5 +235,116 @@ config_sync <- function(con, outlets = config_read_outlets(),
            SELECT (SELECT count(*) FROM config.outlets) AS outlets,
                   (SELECT count(*) FROM config.sitemaps) AS sitemaps,
                   (SELECT count(*) FROM config.parsers) AS parsers"))
+  })
+}
+
+#' Read config/settings.yaml (the run defaults; values are part of the method)
+config_read_settings <- function(path = here::here("config", "settings.yaml")) {
+  s <- config_read_yaml(path)
+  need <- c("articles", "links", "discovery", "buffer", "raw_files", "identity")
+  missing <- setdiff(need, names(s))
+  if (length(missing)) stop(path, ": missing sections ", paste(missing, collapse = ", "))
+  lv <- s$articles$aggressiveness_levels
+  if (!identical(sort(names(lv)), as.character(1:5))) stop(path, ": aggressiveness_levels must define levels 1 to 5")
+  s
+}
+
+#' The aggressiveness thresholds of a level (old 04: invalid level -> fallback)
+config_aggressiveness <- function(settings, level) {
+  lv <- settings$articles$aggressiveness_levels[[as.character(level)]]
+  if (is.null(lv)) lv <- settings$articles$aggressiveness_fallback
+  list(error_limit = lv$error_limit,
+       kill_limit = if (is.null(lv$kill_limit)) Inf else lv$kill_limit)
+}
+
+#' Read config/user_agents.yaml into a data frame (validated)
+config_read_user_agents <- function(path = here::here("config", "user_agents.yaml")) {
+  y <- config_read_yaml(path)$user_agents
+  df <- data.frame(
+    pool       = vapply(y, function(u) as.character(u$pool), ""),
+    pool_index = vapply(y, function(u) as.integer(u$index), 1L),
+    user_agent = vapply(y, function(u) as.character(u$user_agent), ""),
+    browser    = vapply(y, function(u) as.character(u$browser), ""),
+    os         = vapply(y, function(u) as.character(u$os), ""),
+    is_mobile  = vapply(y, function(u) isTRUE(u$is_mobile), TRUE),
+    stringsAsFactors = FALSE)
+  key <- paste(df$pool, df$pool_index)
+  problems <- c(
+    if (anyDuplicated(key)) paste("duplicate pool/index:", paste(key[duplicated(key)], collapse = ", ")),
+    if (anyDuplicated(paste(df$pool, df$user_agent))) "duplicate user agent within a pool",
+    if (any(!df$pool %in% c("articles", "links", "links_retry"))) "invalid pool",
+    if (any(!df$browser %in% c("chrome", "firefox", "safari", "edge"))) "invalid browser",
+    if (sum(df$pool == "articles") < 20) "the articles pool needs at least 20 user agents (A-04)")
+  if (length(problems)) stop(path, ":\n  ", paste(problems, collapse = "\n  "))
+  df
+}
+
+#' Read config/http_headers.yaml
+config_read_headers <- function(path = here::here("config", "http_headers.yaml")) {
+  h <- config_read_yaml(path)
+  for (k in c("accept", "accept_language", "accept_encoding", "static")) if (is.null(h[[k]])) stop(path, ": missing ", k)
+  h
+}
+
+#' Copy config/user_agents.yaml into config.user_agents (upsert; never deletes)
+config_sync_user_agents <- function(con, agents = config_read_user_agents()) {
+  DBI::dbWithTransaction(con, {
+    DBI::dbWriteTable(con, "sync_user_agents", agents, temporary = TRUE, overwrite = TRUE)
+    n <- DBI::dbExecute(con, "
+      INSERT INTO config.user_agents (pool, pool_index, user_agent, browser, os, is_mobile)
+      SELECT pool, pool_index, user_agent, browser, os, is_mobile FROM sync_user_agents
+      ON CONFLICT (pool, pool_index) DO UPDATE
+        SET user_agent = EXCLUDED.user_agent, browser = EXCLUDED.browser, os = EXCLUDED.os,
+            is_mobile = EXCLUDED.is_mobile, active = true, synced_at = now()
+      WHERE user_agents.user_agent IS DISTINCT FROM EXCLUDED.user_agent
+         OR user_agents.browser IS DISTINCT FROM EXCLUDED.browser
+         OR user_agents.os IS DISTINCT FROM EXCLUDED.os
+         OR user_agents.is_mobile IS DISTINCT FROM EXCLUDED.is_mobile
+         OR NOT user_agents.active")
+    # entries removed from the file are kept but marked inactive
+    DBI::dbExecute(con, "
+      UPDATE config.user_agents u SET active = false, synced_at = now()
+      WHERE u.active AND NOT EXISTS (SELECT 1 FROM sync_user_agents s
+                                     WHERE s.pool = u.pool AND s.pool_index = u.pool_index)")
+    DBI::dbExecute(con, "DROP TABLE sync_user_agents")
+    n
+  })
+}
+
+#' Register the version (sha256) of every config file and every parser in use
+#'
+#' One row per (path, sha256) in config.rule_versions; returns
+#' data.frame(path, kind, outlet_id, sha256, rule_version_id) for the current
+#' files, so a run can record config_sha256 and articles their parser version.
+config_register_versions <- function(con, git_commit = NA_character_) {
+  root <- here::here()
+  kind_of <- c("outlets.yaml" = "outlets", "sitemaps.yaml" = "outlets", "settings.yaml" = "settings",
+               "user_agents.yaml" = "user_agents", "http_headers.yaml" = "header_profiles")
+  files <- data.frame(path = file.path("config", names(kind_of)), kind = unname(kind_of), outlet_id = NA_real_,
+                      stringsAsFactors = FALSE)
+  files <- files[file.exists(file.path(root, files$path)), ]
+  for (sub in c("rules")) {
+    extra <- list.files(file.path(root, "config", sub), pattern = "[.](yaml|R)$", full.names = FALSE, recursive = TRUE)
+    if (length(extra)) {
+      k <- ifelse(grepl("paywall", extra), "paywall", ifelse(grepl("bot", extra), "bot_detection",
+             ifelse(grepl("exclusion", extra), "exclusions", "settings")))
+      files <- rbind(files, data.frame(path = file.path("config", sub, extra), kind = k, outlet_id = NA_real_))
+    }
+  }
+  parsers <- DBI::dbGetQuery(con, "SELECT DISTINCT ON (path) path, outlet_id FROM config.parsers ORDER BY path, outlet_id")
+  if (nrow(parsers)) files <- rbind(files, data.frame(path = parsers$path, kind = "parser", outlet_id = parsers$outlet_id))
+  files$sha256 <- vapply(file.path(root, files$path), function(f) digest::digest(file = f, algo = "sha256"), "")
+  files$git_commit <- if (!is.na(git_commit) && grepl("^[0-9a-f]{40}$", git_commit)) git_commit else NA_character_
+  DBI::dbWithTransaction(con, {
+    DBI::dbWriteTable(con, "sync_versions", files, temporary = TRUE, overwrite = TRUE)
+    DBI::dbExecute(con, "
+      INSERT INTO config.rule_versions (kind, outlet_id, path, sha256, git_commit)
+      SELECT kind, outlet_id::bigint, path, sha256, git_commit FROM sync_versions
+      ON CONFLICT (path, sha256) DO NOTHING")
+    out <- DBI::dbGetQuery(con, "
+      SELECT s.path, s.kind, s.outlet_id, s.sha256, r.rule_version_id
+      FROM sync_versions s JOIN config.rule_versions r ON r.path = s.path AND r.sha256 = s.sha256")
+    DBI::dbExecute(con, "DROP TABLE sync_versions")
+    out
   })
 }

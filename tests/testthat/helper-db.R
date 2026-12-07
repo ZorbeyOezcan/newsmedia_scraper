@@ -8,8 +8,8 @@
 #            in the TEST database and migrates it from zero.
 # ==============================================================================
 
-source(here::here("core", "db.R"))
-source(here::here("core", "db_migrate.R"))
+source(here::here("core", "load.R"))
+project_load()
 
 #' Skip the calling test if the test database cannot be reached
 skip_if_no_test_db <- function() {
@@ -108,6 +108,39 @@ fixture_base <- function(con, domain = "spiegel.de") {
                                      first_seen_at, processed_at)
     VALUES ($1, 'https://www.' || $2 || '/sitemap-2025-01.xml', 'urlset', 'scraped', 'in_range',
             now(), now())
+    RETURNING node_id", crawl, domain)$node_id
+  list(outlet = outlet, sitemap = sitemap, ua = ua, links_run = links_run,
+       articles_run = articles_run, identity = identity, crawl = crawl, node = node)
+}
+
+#' Like fixture_base, but on top of the real config (config_sync + user agents), for tests that
+#' call run_start(): uses the outlet and the first articles user agent from config/.
+fixture_base_synced <- function(con, domain = "spiegel.de") {
+  config_sync(con)
+  config_sync_user_agents(con)
+  outlet <- test_query(con, "SELECT outlet_id FROM config.outlets WHERE domain = $1", domain)$outlet_id
+  sitemap <- test_query(con, "
+    INSERT INTO config.sitemaps (outlet_id, url, source)
+    VALUES ($1, 'https://www.' || $2 || '/fixture-sitemap.xml', 'manual') RETURNING sitemap_id", outlet, domain)$sitemap_id
+  ua <- test_query(con, "SELECT user_agent_id FROM config.user_agents WHERE pool = 'articles' ORDER BY pool_index LIMIT 1")$user_agent_id
+  links_run <- test_query(con, "
+    INSERT INTO ops.runs (kind, status, started_at, finished_at, window_from, window_to, started_by)
+    VALUES ('links', 'done', now() - interval '2 hours', now() - interval '1 hour', '2025-01-01', '2025-02-23', 'test')
+    RETURNING run_id")$run_id
+  articles_run <- test_query(con, "
+    INSERT INTO ops.runs (kind, status, started_at, heartbeat_at, started_by)
+    VALUES ('articles', 'running', now(), now(), 'test') RETURNING run_id")$run_id
+  identity <- test_query(con, "
+    INSERT INTO ops.identities (ip_address, kind, first_seen_at, last_seen_at)
+    VALUES ('203.0.113.7', 'vpn', now(), now())
+    ON CONFLICT (ip_address) DO UPDATE SET last_seen_at = EXCLUDED.last_seen_at RETURNING identity_id")$identity_id
+  crawl <- test_query(con, "
+    INSERT INTO links.sitemap_crawls (run_id, sitemap_id, status, started_at, finished_at)
+    VALUES ($1, $2, 'fully_processed', now() - interval '2 hours', now() - interval '1 hour') RETURNING crawl_id",
+    links_run, sitemap)$crawl_id
+  node <- test_query(con, "
+    INSERT INTO links.sitemap_nodes (crawl_id, url, root_tag, processing_status, range_check, first_seen_at, processed_at)
+    VALUES ($1, 'https://www.' || $2 || '/sitemap-2025-01.xml', 'urlset', 'scraped', 'in_range', now(), now())
     RETURNING node_id", crawl, domain)$node_id
   list(outlet = outlet, sitemap = sitemap, ua = ua, links_run = links_run,
        articles_run = articles_run, identity = identity, crawl = crawl, node = node)

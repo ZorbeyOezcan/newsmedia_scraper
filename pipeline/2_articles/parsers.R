@@ -50,12 +50,10 @@ articles_paperboy_sandbox <- function(vendor_dir = articles_paperboy_dir()) {
   env[["%>%"]]  <- magrittr::`%>%`
   env[["%||%"]] <- function(x, y) if (is.null(x)) y else x
   env[[":="]]   <- rlang::`:=`
-  for (f in c("utils.R", "html_search.R")) {
-    sys.source(file.path(helper_dir, f), envir = env, keep.source = FALSE)
-  }
-  for (f in sort(list.files(deliver_dir, pattern = "^deliver_.*[.]R$", full.names = TRUE))) {
-    sys.source(f, envir = env, keep.source = FALSE)
-  }
+  # parsed as UTF-8 whatever the session's locale (launchd starts jobs without one)
+  load_file <- function(path) for (e in parse(path, keep.source = FALSE, encoding = "UTF-8")) eval(e, envir = env)
+  for (f in c("utils.R", "html_search.R")) load_file(file.path(helper_dir, f))
+  for (f in sort(list.files(deliver_dir, pattern = "^deliver_.*[.]R$", full.names = TRUE))) load_file(f)
   env
 }
 

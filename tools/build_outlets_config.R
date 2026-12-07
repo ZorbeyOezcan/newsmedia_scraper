@@ -27,8 +27,8 @@
 # ==============================================================================
 
 suppressPackageStartupMessages(library(data.table))
-source(here::here("pipeline", "2_articles", "parsers.R"))
-source(here::here("pipeline", "2_articles", "parser_check.R"))
+source(here::here("core", "load.R"))
+project_load()
 
 args <- commandArgs(trailingOnly = TRUE)
 arg_value <- function(name) if (name %in% args) args[which(args == name) + 1] else NA_character_
@@ -61,8 +61,8 @@ build <- function() {
   if (is.na(profiles_csv) || !file.exists(profiles_csv)) stop("--profiles <domains_overview.csv> is required")
 
   # ---- sources ------------------------------------------------------------
-  upstream <- yaml::read_yaml(here::here("config", "parsers", "paperboy", "UPSTREAM.yaml"))
-  thesis   <- yaml::read_yaml(here::here("config", "parsers", "thesis_2025", "MANIFEST.yaml"))
+  upstream <- config_read_yaml(here::here("config", "parsers", "paperboy", "UPSTREAM.yaml"))
+  thesis   <- config_read_yaml(here::here("config", "parsers", "thesis_2025", "MANIFEST.yaml"))
   old_readme <- articles_paperboy_readme_table(here::here("data", "get_articles_data", "config", "paperboy_git", "README.md"))
   phase1 <- unique(old_readme$domain[grepl("\\.de|postillion|finanzen|faz", old_readme$domain, ignore.case = TRUE)])
   phase1[phase1 == "abendzeitung-muenchen.de.de"] <- "abendzeitung-muenchen.de"  # README typo, fixed in Phase 1

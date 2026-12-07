@@ -49,11 +49,19 @@ if ! has_var NEWS_DB_TEST_NAME; then
   } >> "$renviron"
   echo "Added NEWS_DB_TEST_NAME to .Renviron"
 fi
+if ! has_var NEWS_DB_RESTORE_NAME; then
+  {
+    printf '# Scratch database of the backup restore check (DB-5): emptied after every check.\n'
+    printf 'NEWS_DB_RESTORE_NAME=newsmedia_restore_check\n'
+  } >> "$renviron"
+  echo "Added NEWS_DB_RESTORE_NAME to .Renviron"
+fi
 chmod 600 "$renviron"
 
 # 2. Run the bootstrap with the values passed through the environment ----------
 vars=(NEWS_DB_USER NEWS_DB_PASSWORD NEWS_DB_READER_USER NEWS_DB_READER_PASSWORD
-      NEWS_DB_WRITER_USER NEWS_DB_WRITER_PASSWORD NEWS_DB_NAME NEWS_DB_TEST_NAME)
+      NEWS_DB_WRITER_USER NEWS_DB_WRITER_PASSWORD NEWS_DB_NAME NEWS_DB_TEST_NAME
+      NEWS_DB_RESTORE_NAME)
 for v in "${vars[@]}"; do
   has_var "$v" || { echo "Missing in .Renviron: $v" >&2; exit 1; }
   export "$v=$(get_var "$v")"

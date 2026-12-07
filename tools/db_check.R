@@ -21,8 +21,8 @@ suppressPackageStartupMessages({
   library(DBI)
   library(RPostgres)
 })
-source(here::here("core", "db.R"))
-source(here::here("core", "db_migrate.R"))
+source(here::here("core", "load.R"))
+project_load()
 
 args   <- commandArgs(trailingOnly = TRUE)
 target <- if ("--db" %in% args) args[which(args == "--db") + 1] else sub("^--db=", "", grep("^--db=", args, value = TRUE)[1])

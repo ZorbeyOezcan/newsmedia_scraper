@@ -1,0 +1,27 @@
+# config/rules/sitemap_filters.yaml: which sitemap files the links stage skips (L-09, L-12)
+# Copied verbatim from old 02_urlset_scraper.Rmd (global_excluded_strings) by cc-2026-12-06-migration, 2026-12-06.
+# Each entry is a regular expression (ICU, case-SENSITIVE as in Phase 2, Q-04). A top-level sitemap or a child
+# of a sitemapindex whose URL matches any of them is not fetched; it is kept as a node with
+# processing_status excluded_by_string, so the decision stays visible.
+# Changing this list changes which links are collected: a methodological change (CLAUDE.md section 11a).
+excluded_strings:
+  - image
+  - bilder
+  - picture
+  - fotografie
+  - photo
+  - foto
+  - imagegallery
+  - gallery
+  - video
+  - \bmedia\b
+  - audio
+  - podcasts
+  - podcast
+  - themen.*-az
+  - topics
+  - topic
+  - author
+  - sport
+  - shop
+  - security

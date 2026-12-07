@@ -1,0 +1,757 @@
+# config/user_agents.yaml: every User-Agent the scraper may send
+# Exported 2026-12-06 by tools/export_identity_config.R from the thesis code and data; edit by hand from now on.
+# Pools: articles = the 100 browser user agents of the thesis (old user_agents.rds, A-04; 10 are drawn per run);
+# links = the 5 user agents of the Phase 2 crawl, rotated per pass; links_retry = the 5 of the retry pass (L-21).
+# index = the old user_agent_id (keeps the old request logs comparable). Never reuse an index for a different string.
+
+user_agents:
+  - pool: articles
+    index: 1
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6313.110 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 2
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) Gecko/20100101 Firefox/123.0
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 3
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6312.122 Safari/537.36 Edg/123.0.6315.122
+    browser: edge
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 4
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) Gecko/20100101 Firefox/123.2
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 5
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6316.105 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 6
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Gecko/20100101 Firefox/124.2
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 7
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) Gecko/20100101 Firefox/120.3
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 8
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6312.122 Safari/537.36 Edg/123.0.6304.100
+    browser: edge
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 9
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6312.122 Safari/537.36 Edg/123.0.6313.112
+    browser: edge
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 10
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6302.117 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 11
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6308.112 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 12
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6312.122 Safari/537.36 Edg/123.0.6308.125
+    browser: edge
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 13
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6316.120 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 14
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Gecko/20100101 Firefox/123.0
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 15
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6310.127 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 16
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6312.122 Safari/537.36 Edg/123.0.6318.119
+    browser: edge
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 17
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Gecko/20100101 Firefox/124.3
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 18
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6303.100 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 19
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) Gecko/20100101 Firefox/125.1
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 20
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6309.124 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 21
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6304.124 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 22
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6300.128 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 23
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) Gecko/20100101 Firefox/124.3
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 24
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6306.120 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 25
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6303.130 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 26
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6311.116 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 27
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6314.116 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 28
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6319.106 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 29
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) Gecko/20100101 Firefox/120.1
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 30
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6317.106 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 31
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) Gecko/20100101 Firefox/127.1
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 32
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6308.113 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 33
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Gecko/20100101 Firefox/120.3
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 34
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6320.113 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 35
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6300.105 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 36
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6312.122 Safari/537.36 Edg/123.0.6317.117
+    browser: edge
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 37
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) Gecko/20100101 Firefox/125.2
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 38
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) Gecko/20100101 Firefox/122.2
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 39
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6313.103 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 40
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6305.112 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 41
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6308.110 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 42
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6312.122 Safari/537.36 Edg/123.0.6306.130
+    browser: edge
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 43
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6312.122 Safari/537.36 Edg/123.0.6303.124
+    browser: edge
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 44
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6304.129 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 45
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) Gecko/20100101 Firefox/121.3
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 46
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6309.108 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 47
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6311.103 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 48
+    user_agent: Mozilla/5.0 (Windows NT 11.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6308.100 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 49
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6306.128 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 50
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) Gecko/20100101 Firefox/122.1
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: articles
+    index: 51
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 12_0) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6306.101 Safari/537.36
+    browser: chrome
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 52
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 13_0) Gecko/20100101 Firefox/124.3
+    browser: firefox
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 53
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_6) AppleWebKit/537.36
+      (KHTML, like Gecko) Version/17.3.1 Safari/537.35
+    browser: safari
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 54
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36
+      (KHTML, like Gecko) Version/17.4.1 Safari/537.36
+    browser: safari
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 55
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 13_0) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6319.113 Safari/537.36
+    browser: chrome
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 56
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6302.110 Safari/537.36
+    browser: chrome
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 57
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36
+      (KHTML, like Gecko) Version/17.5 Safari/537.35
+    browser: safari
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 58
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 12_0) AppleWebKit/537.36 (KHTML,
+      like Gecko) Version/17.4.1 Safari/537.36
+    browser: safari
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 59
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_6) AppleWebKit/537.36
+      (KHTML, like Gecko) Version/17.5 Safari/537.36
+    browser: safari
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 60
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 11_0) AppleWebKit/537.36 (KHTML,
+      like Gecko) Version/17.3.1 Safari/537.35
+    browser: safari
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 61
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36
+      (KHTML, like Gecko) Version/17.3.1 Safari/537.36
+    browser: safari
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 62
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 11_1) AppleWebKit/537.36 (KHTML,
+      like Gecko) Version/17.4 Safari/537.35
+    browser: safari
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 63
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 13_0) Gecko/20100101 Firefox/122.3
+    browser: firefox
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 64
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_5) AppleWebKit/537.36
+      (KHTML, like Gecko) Version/17.3.1 Safari/537.36
+    browser: safari
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 65
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 12_0) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6317.101 Safari/537.36
+    browser: chrome
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 66
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 13_0) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6311.122 Safari/537.36
+    browser: chrome
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 67
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 12_0) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6307.119 Safari/537.36
+    browser: chrome
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 68
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_6) Gecko/20100101 Firefox/121.2
+    browser: firefox
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 69
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 11_0) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6314.100 Safari/537.36
+    browser: chrome
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 70
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML,
+      like Gecko) Version/17.3.1 Safari/537.36
+    browser: safari
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 71
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 12_0) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6308.108 Safari/537.36
+    browser: chrome
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 72
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML,
+      like Gecko) Version/17.5 Safari/537.36
+    browser: safari
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 73
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 11_0) Gecko/20100101 Firefox/123.2
+    browser: firefox
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 74
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 12_0) AppleWebKit/537.36 (KHTML,
+      like Gecko) Version/17.3.1 Safari/537.35
+    browser: safari
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 75
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 12_0) AppleWebKit/537.36 (KHTML,
+      like Gecko) Version/17.5 Safari/537.35
+    browser: safari
+    os: macos
+    is_mobile: no
+  - pool: articles
+    index: 76
+    user_agent: Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/537.36
+      (KHTML, like Gecko) Mobile/15E148 Version/17.5 Safari/537.35
+    browser: safari
+    os: iphone
+    is_mobile: yes
+  - pool: articles
+    index: 77
+    user_agent: Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/537.36
+      (KHTML, like Gecko) Mobile/15E148 Version/17.4 Safari/537.36
+    browser: safari
+    os: iphone
+    is_mobile: yes
+  - pool: articles
+    index: 78
+    user_agent: Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/537.36
+      (KHTML, like Gecko) Mobile/15E148 Version/17.4 Safari/537.35
+    browser: safari
+    os: iphone
+    is_mobile: yes
+  - pool: articles
+    index: 79
+    user_agent: Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/537.36
+      (KHTML, like Gecko) Mobile/15E148 Version/17.3.1 Safari/537.35
+    browser: safari
+    os: iphone
+    is_mobile: yes
+  - pool: articles
+    index: 80
+    user_agent: Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/537.36
+      (KHTML, like Gecko) Mobile/15E148 Version/17.4.1 Safari/537.36
+    browser: safari
+    os: iphone
+    is_mobile: yes
+  - pool: articles
+    index: 81
+    user_agent: Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/537.36
+      (KHTML, like Gecko) Mobile/15E148 Version/17.3 Safari/537.35
+    browser: safari
+    os: iphone
+    is_mobile: yes
+  - pool: articles
+    index: 82
+    user_agent: Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/537.36
+      (KHTML, like Gecko) Mobile/15E148 Version/17.3 Safari/537.36
+    browser: safari
+    os: iphone
+    is_mobile: yes
+  - pool: articles
+    index: 83
+    user_agent: Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/537.36
+      (KHTML, like Gecko) Mobile/15E148 Version/17.5 Safari/537.36
+    browser: safari
+    os: iphone
+    is_mobile: yes
+  - pool: articles
+    index: 84
+    user_agent: Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/537.36
+      (KHTML, like Gecko) Mobile/15E148 Version/17.3.1 Safari/537.36
+    browser: safari
+    os: iphone
+    is_mobile: yes
+  - pool: articles
+    index: 85
+    user_agent: Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/537.36
+      (KHTML, like Gecko) Mobile/15E148 Version/17.4.1 Safari/537.35
+    browser: safari
+    os: iphone
+    is_mobile: yes
+  - pool: articles
+    index: 86
+    user_agent: Mozilla/5.0 (Linux; Android 14; SM-S918N) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6304.106 Safari/537.36
+    browser: chrome
+    os: android
+    is_mobile: yes
+  - pool: articles
+    index: 87
+    user_agent: Mozilla/5.0 (Linux; Android 14; SM-S905B) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6309.129 Safari/537.36
+    browser: chrome
+    os: android
+    is_mobile: yes
+  - pool: articles
+    index: 88
+    user_agent: Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6317.106 Safari/537.36
+    browser: chrome
+    os: android
+    is_mobile: yes
+  - pool: articles
+    index: 89
+    user_agent: Mozilla/5.0 (Linux; Android 14; SM-S920U) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6310.108 Safari/537.36
+    browser: chrome
+    os: android
+    is_mobile: yes
+  - pool: articles
+    index: 90
+    user_agent: Mozilla/5.0 (Linux; Android 14; SM-S927U) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6315.102 Safari/537.36
+    browser: chrome
+    os: android
+    is_mobile: yes
+  - pool: articles
+    index: 91
+    user_agent: Mozilla/5.0 (Linux; Android 14; SM-S926U) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6305.115 Safari/537.36
+    browser: chrome
+    os: android
+    is_mobile: yes
+  - pool: articles
+    index: 92
+    user_agent: Mozilla/5.0 (Linux; Android 14; Pixel 8) Gecko/20100101 Firefox/120.0
+    browser: firefox
+    os: android
+    is_mobile: yes
+  - pool: articles
+    index: 93
+    user_agent: Mozilla/5.0 (Linux; Android 14; SM-S929N) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6311.109 Safari/537.36
+    browser: chrome
+    os: android
+    is_mobile: yes
+  - pool: articles
+    index: 94
+    user_agent: Mozilla/5.0 (Linux; Android 14; Pixel 6) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6314.104 Safari/537.36
+    browser: chrome
+    os: android
+    is_mobile: yes
+  - pool: articles
+    index: 95
+    user_agent: Mozilla/5.0 (Linux; Android 14; SM-S913U) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/123.0.6302.115 Safari/537.36
+    browser: chrome
+    os: android
+    is_mobile: yes
+  - pool: articles
+    index: 96
+    user_agent: Mozilla/5.0 (iPad; CPU iPad OS 17_0 like Mac OS X) AppleWebKit/537.36
+      (KHTML, like Gecko) Mobile/15E148 Version/17.5 Safari/537.35
+    browser: safari
+    os: ipad
+    is_mobile: yes
+  - pool: articles
+    index: 97
+    user_agent: Mozilla/5.0 (iPad; CPU iPad OS 17_0 like Mac OS X) AppleWebKit/537.36
+      (KHTML, like Gecko) Mobile/15E148 Version/17.5 Safari/537.36
+    browser: safari
+    os: ipad
+    is_mobile: yes
+  - pool: articles
+    index: 98
+    user_agent: Mozilla/5.0 (iPad; CPU iPad OS 17_0 like Mac OS X) AppleWebKit/537.36
+      (KHTML, like Gecko) Mobile/15E148 Version/17.3.1 Safari/537.36
+    browser: safari
+    os: ipad
+    is_mobile: yes
+  - pool: articles
+    index: 99
+    user_agent: Mozilla/5.0 (iPad; CPU iPad OS 17_0 like Mac OS X) AppleWebKit/537.36
+      (KHTML, like Gecko) Mobile/15E148 Version/17.3 Safari/537.35
+    browser: safari
+    os: ipad
+    is_mobile: yes
+  - pool: articles
+    index: 100
+    user_agent: Mozilla/5.0 (iPad; CPU iPad OS 17_0 like Mac OS X) AppleWebKit/537.36
+      (KHTML, like Gecko) Mobile/15E148 Version/17.3 Safari/537.36
+    browser: safari
+    os: ipad
+    is_mobile: yes
+  - pool: links
+    index: 1
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 13_3_1) AppleWebKit/605.1.15
+      (KHTML, like Gecko) Version/17.4 Safari/605.1.15
+    browser: safari
+    os: macos
+    is_mobile: no
+  - pool: links
+    index: 2
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 12_6_8) AppleWebKit/537.36
+      (KHTML, like Gecko) Chrome/120.0.6099.129 Safari/537.36
+    browser: chrome
+    os: macos
+    is_mobile: no
+  - pool: links
+    index: 3
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/122.0.6261.94 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: links
+    index: 4
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/117.0.5938.92 Safari/537.36
+    browser: chrome
+    os: windows
+    is_mobile: no
+  - pool: links
+    index: 5
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:109.0) Gecko/20100101
+      Firefox/117.0
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: links_retry
+    index: 1
+    user_agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko)
+      Chrome/125.0.6378.0 Safari/537.36
+    browser: chrome
+    os: linux
+    is_mobile: no
+  - pool: links_retry
+    index: 2
+    user_agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:120.0) Gecko/20100101
+      Firefox/120.0
+    browser: firefox
+    os: windows
+    is_mobile: no
+  - pool: links_retry
+    index: 3
+    user_agent: Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15
+      (KHTML, like Gecko) Version/17.5 Mobile/15E148 Safari/604.1
+    browser: safari
+    os: iphone
+    is_mobile: yes
+  - pool: links_retry
+    index: 4
+    user_agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML,
+      like Gecko) Chrome/125.0.0.0 Safari/537.36
+    browser: chrome
+    os: macos
+    is_mobile: no
+  - pool: links_retry
+    index: 5
+    user_agent: Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:122.0) Gecko/20100101 Firefox/122.0
+    browser: firefox
+    os: linux
+    is_mobile: no
+

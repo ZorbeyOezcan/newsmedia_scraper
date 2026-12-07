@@ -1,0 +1,456 @@
+# config/rules/paywall.yaml: paywall detection per outlet (A-29, A-51)
+# Exported 2026-12-06 by tools/export_rules.R from the thesis RDS (unchanged). Edit by hand from now on;
+# a change is a methodological change (note it in CLAUDE.md section 8).
+# has_paywall: true = check the markers; false = never paywalled; missing = unknown (paywall NA).
+# A page with date and text is an article either way (paywall flag set); without them, paywall true or
+# unknown routes it to error, false to parse_failure (A-30). special_detection text_length: paywalled
+# if the text has 300 to 500 characters (volksstimme). Only css_selectors and meta_tags are checked; other
+# marker types (faz.net: text_keywords) are ignored, as in the thesis code (Q-27, kept until ART-8).
+
+rules:
+  - domain: abendzeitung-muenchen.de
+    legacy_key: abendzeitung-muenchen
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - article.art-perm--azplus
+        - section.artdetail_paywall
+        - div.paywall-container
+        - div.paywall_headline
+        - span.badge-meine_azplus
+        - div.paywall_text
+        - div.paywall_fineprint
+        - div.paywall_login
+        - img[src*="paywall"]
+        - div[data-fcms-title*="az\+?"]
+        - a[data-fcms-title*="az\+?"]
+  - domain: augsburger-allgemeine.de
+    legacy_key: augsburger-allgemeine
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - span[data-variant*="plus"]
+        - div.piano-inline-paywall
+        - div#taboola-below-paywall
+        - div.piano-sticky-paywall
+  - domain: badische-zeitung.de
+    legacy_key: badische-zeitung
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - meta[content*="abo"]
+        - link[href*="abo"]
+        - meta[content*="plus"]
+        - button[data-copy*="abo"]
+        - a[href*="plus"]
+        - div[data-src*="abo"]
+        - meta[content*="subscription"]
+        - div#aboWallBox01
+        - a[href*="registrierung"]
+        - a[href*="zugang"]
+        - img[alt*="zugang"]
+        - meta[content*="konto"]
+      meta_tags:
+        - meta[name="cXenseParse:walltype"]
+  - domain: berliner-kurier.de
+    legacy_key: berliner-kurier
+    has_paywall: no
+  - domain: berliner-zeitung.de
+    legacy_key: berliner-zeitung
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - p.article_paywall__VMTL2
+        - div.soft-paywall_wrapper__vfn8o
+        - img[src*="paywall"]
+        - div.soft-paywall_content__CO9En
+        - h2.soft-paywall_title__Cl66N
+        - ul.soft-paywall_benefits__fJsU7
+        - span.soft-paywall_checkmark__ueDNh
+        - div.soft-paywall_primaryLinkContainer__0kNNJ
+        - a.soft-paywall_subscribeLink__OJh7n
+        - hr.soft-paywall_separator__5TKdx
+        - div.soft-paywall_footer__2LnGL
+        - a[data-ga_dlv_name*="paywall"]
+        - meta[content*="registrieren"]
+  - domain: bild.de
+    legacy_key: bild
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - div.offer-module
+        - div.offer-module__ps
+  - domain: bnn.de
+    legacy_key: bnn
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - section.paywall
+        - div.paywall__content
+        - h2.paywall__heading
+        - svg.paywall__icon
+        - div.paywall__content-header
+        - div.paywall__offers
+        - div.product-teaser--paywall
+        - ul.check-list--paywall
+        - a[href*="paywall"]
+        - source[srcset*="zugang"]
+        - img[src*="zugang"]
+  - domain: br.de
+    legacy_key: br
+    has_paywall: no
+  - domain: businessinsider.de
+    legacy_key: businessinsider
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - div.piano-article__paywall
+  - domain: derwesten.de
+    legacy_key: derwesten
+    has_paywall: no
+  - domain: echo24.de
+    legacy_key: echo24
+    has_paywall: no
+  - domain: epochtimes.de
+    legacy_key: epochtimes
+    has_paywall: ~
+  - domain: faz.net
+    legacy_key: faz
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - meta[content*='plus']
+        - div.paywall
+        - div#faz-paywall
+        - path.f-plus-white
+        - p[data-external-selector*='paywall']
+        - span.paywall__old-price
+        - ul[data-external-selector*='paywall']
+        - a.faz-paywall-CTA
+        - div.payment_amazonpay
+        - button[data-external-selector*='paywall']
+        - div.wall.regwall
+        - div.reg-wall__discription
+        - div.wall__wrapper
+        - div.faz-regwall
+        - div[data-external-selector='paywall-icon']
+        - h3.paywall__label
+        - h3[data-external-selector='paywall-label']
+        - div[data-external-selector='paywall-description']
+        - div[data-external-selector*='paywall-buttons']
+        - button.faz-regwall-CTA
+        - a.faz-regwall-CTA
+        - path.f-plus-blue
+        - div.wall.regwall h3[data-external-selector='paywall-label']
+        - div.wall.regwall div[data-external-selector='paywall-icon']
+        - div.wall.regwall div[data-external-selector*='paywall-buttons']
+        - div.wall.regwall .faz-regwall-CTA
+        - script#__NUXT_DATA__
+      text_keywords:
+        - Ohne Abo weiterlesen
+        - wall-service/api/regwall
+        - '"Regwall"'
+        - '"accessType"'
+  - domain: fnp.de
+    legacy_key: fnp
+    has_paywall: no
+  - domain: fr.de
+    legacy_key: fr
+    has_paywall: no
+  - domain: frankenpost.de
+    legacy_key: frankenpost
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - div.article-plus
+        - div.paywall-delimiter
+        - div#article-plus-upsc-plus
+        - div[data-b-title*="plus"]
+  - domain: freiepresse.de
+    legacy_key: freiepresse
+    has_paywall: yes
+    all_paywall: yes
+  - domain: heidelberg24.de
+    legacy_key: heidelberg24
+    has_paywall: no
+  - domain: heise.de
+    legacy_key: heise
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - article[is*="paid-content"]
+        - div[data-show-no-gift-no-access*="access"]
+        - div.js-upscore-article-content-for-paywall
+        - div.paywall-delimiter
+        - div[data-teaser-tracking-id*="plus"]
+        - aside.curtain__purchase-container
+        - div.heiseplus-slogan
+        - div.heiseplus-slogan__kicker
+        - div.heiseplus-benefits
+        - ul.heiseplus-benefits__benefits
+        - a[href*="paywall"]
+        - div.curtain__login-title
+        - a.curtain__login-link
+        - meta[content*="plus"]
+        - body[ad-targeting*="plus"]
+  - domain: karlsruhe-insider.de
+    legacy_key: karlsruhe-insider
+    has_paywall: no
+  - domain: kreiszeitung.de
+    legacy_key: kreiszeitung
+    has_paywall: no
+  - domain: manager-magazin.de
+    legacy_key: manager-magazin
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - div[data-has-paid-access-hidden*="access"]
+        - svg#mmo-manager-magazin-plus-mobile
+        - div[data-area*="paywall"]
+        - div[x-data*="plus"]
+        - svg#mmo-manager-plus-paywall-mobile
+        - input#fieldset-testabo
+        - label[for*="abo"]
+        - input[name*="subscription"]
+        - a[data-area*="paywall"]
+        - svg#mmo-manager-plus-paywall
+        - button[data-sara-cta*="login"]
+        - span[x-data*="abo"]
+        - div[data-is-unsupported-subscription-plans-hidden*="subscription"]
+        - button[data-area*="paywall"]
+  - domain: mdr.de
+    legacy_key: mdr
+    has_paywall: no
+  - domain: mopo.de
+    legacy_key: mopo
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - div.paywall-fade
+        - div#paywall
+        - div.pn-boilerplate-login
+        - div.pn-boilerplate-login__action
+        - button[data-plenigo-login*="login"]
+        - svg.pn-boilerplate-login__icon
+        - a[href*="register"]
+        - span[ng-if*="trial"]
+        - div#plenigo_bottom_login
+        - a[href*="login"]
+        - div#paywall-article
+  - domain: n-tv.de
+    legacy_key: n-tv
+    has_paywall: no
+  - domain: ndr.de
+    legacy_key: ndr
+    has_paywall: no
+  - domain: news.de
+    legacy_key: news
+    has_paywall: no
+  - domain: newsflash24.de
+    legacy_key: newsflash24
+    has_paywall: no
+  - domain: nordkurier.de
+    legacy_key: nordkurier
+    has_paywall: no
+  - domain: noz.de
+    legacy_key: noz
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - span.paid-content
+      meta_tags:
+        - meta[name="cXenseParse:qgw-access"][content~="Paid"]
+  - domain: presseportal.de
+    legacy_key: presseportal
+    has_paywall: no
+  - domain: rollingstone.de
+    legacy_key: rollingstone
+    has_paywall: no
+  - domain: rp-online.de
+    legacy_key: rp-online
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - button[data-tooltip-text-not-allowed*="plus"]
+        - div.paid-content
+        - div[data-cy*="paywall"]
+        - div.park-paywall-content
+  - domain: rtl.de
+    legacy_key: rtl
+    has_paywall: no
+  - domain: ruhr24.de
+    legacy_key: ruhr24
+    has_paywall: no
+  - domain: schwaebische.de
+    legacy_key: schwaebische
+    has_paywall: no
+  - domain: shz.de
+    legacy_key: shz
+    has_paywall: no
+  - domain: spiegel.de
+    legacy_key: spiegel
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - g#l-splus-flag-87a7c12f-42de-4494-8584-9ac6e707a360
+        - div[data-has-paid-access-hidden*="access"]
+        - svg#spon-spiegel-plus-mobile
+        - div[data-area*="paywall"]
+        - svg#spon-spplus-flag-xl
+        - svg#spon-spiegel-plus-paywall-mobile
+        - g#spiegel-plus-mobile-a58e5fc2-74f2-4249-9006-0838901a7a4d
+        - g#spiegel-plus-tablet-desktop-a58e5fc2-74f2-4249-9006-0838901a7a4d
+        - input[name*="subscription"]
+        - a[data-area*="paywall"]
+        - div[x-data*="plus"]
+        - button[title*="login"]
+        - span[x-data*="abo"]
+        - button[data-area*="paywall"]
+        - div[data-is-unsupported-subscription-plans-hidden*="subscription"]
+        - aside[x-data*="paywall"]
+        - g#l-splus-flag-5cdd02f8-202a-44cc-9a2e-f3a17dbf18c3
+        - g#spiegel-plus-mobile-3dd537ce-6976-4c55-bda5-1222cc5eb10c
+        - g#spiegel-plus-tablet-desktop-3dd537ce-6976-4c55-bda5-1222cc5eb10c
+        - svg#spon-s-magazin-xl
+        - svg#spon-s-magazin-l
+        - g#l-splus-flag-3a7a75df-aa16-4adb-b34c-6b8917a8683b
+        - g#spiegel-plus-mobile-a36740c7-85e6-4db5-8608-fc610d1bba17
+        - g#spiegel-plus-tablet-desktop-a36740c7-85e6-4db5-8608-fc610d1bba17
+        - div[x-data*="register"]
+        - p.font-extrabold
+        - g#l-splus-flag-668a0fe0-7931-48c1-b214-2efa90670a96
+        - g#spiegel-plus-mobile-ce714a48-13cd-4911-869a-a4f8932c7297
+        - g#spiegel-plus-tablet-desktop-ce714a48-13cd-4911-869a-a4f8932c7297
+        - g#l-splus-flag-95f59342-1036-4099-8f5a-4023996c7703
+        - g#spiegel-plus-mobile-20684aa6-2d90-45ff-9d01-fbf75341cafe
+        - g#spiegel-plus-tablet-desktop-20684aa6-2d90-45ff-9d01-fbf75341cafe
+  - domain: stuttgarter-zeitung.de
+    legacy_key: stuttgarter-zeitung
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - div[data-container*="abo"]
+  - domain: swp.de
+    legacy_key: swp
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - section.u-paywall
+        - link[href*="paywall"]
+        - div#paywall-container
+        - div.ms-swpPayWall
+        - div.paywall_dropdown
+        - div[data-parent*="abo"]
+        - div#abo_1
+        - a.btn-paywall-register
+        - span[data-target*="abo"]
+        - div#abo_1_mehr
+        - div#abo_2
+        - div#abo_2_mehr
+        - div.ms-aboCompare
+        - a[href*="plus"]
+        - div.ms-loginArea
+        - a.btn-paywall-login
+        - section[title*="newsletter"]
+        - div.u-article-newsletter__content
+        - meta[content*="zugang"]
+        - img[alt*="zugang"]
+  - domain: swr.de
+    legacy_key: swr
+    has_paywall: no
+  - domain: swr3.de
+    legacy_key: swr3
+    has_paywall: no
+  - domain: t3n.de
+    legacy_key: t3n
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - div.paywall-blur
+        - div.c-paywall__wrapper
+        - div.c-paywall__content
+        - li.c-paywall__li
+        - div.c-paywall-pricing
+        - a.t-paywall-cta
+        - div.c-paywall-login-hint
+        - script[src*="paywall"]
+        - meta[content*="angebot"]
+        - img[alt*="angebot"]
+        - a[href*="angebot"]
+        - button[data-share-text*="angebot"]
+  - domain: tag24.de
+    legacy_key: tag24
+    has_paywall: no
+  - domain: tagesspiegel.de
+    legacy_key: tagesspiegel
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - span[data-ob*="plus"]
+        - div#paywall
+  - domain: taz.de
+    legacy_key: taz
+    has_paywall: no
+  - domain: volksstimme.de
+    legacy_key: volksstimme
+    has_paywall: yes
+    special_detection: text_length
+  - domain: wa.de
+    legacy_key: wa
+    has_paywall: no
+  - domain: watson.de
+    legacy_key: watson
+    has_paywall: no
+  - domain: welt.de
+    legacy_key: welt
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - link[href*="plus"]
+        - meta[content*="plus"]
+        - a.c-article-header__premium
+        - svg.c-article-header__premium-icon
+        - div.c-external-article-likes-placeholder--is-only-visible-for-logged-in-plus-users
+        - script[data-internal-ref*="paywall"]
+        - div[data-component*="paywall"]
+        - div.c-article-paywall
+        - div.c-article-paywall__skeleton
+        - div.c-skeleton--paywall
+        - div.c-article-paywall__placeholder-skeleton
+        - div.c-article-paywall__placeholder
+        - div.c-article-paywall__placeholder-header
+        - div.c-article-paywall__placeholder-content
+        - div.c-article-paywall__placeholder-footer
+        - div.c-article-paywall__content
+        - div.c-article-paywall__lefty
+        - div[data-src*="plus"]
+  - domain: wiwo.de
+    legacy_key: wiwo
+    has_paywall: ~
+  - domain: wz.de
+    legacy_key: wz
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - button[data-tooltip-text-allowed*="abo"]
+        - div.paid-content
+        - div[data-cy*="paywall"]
+        - div.park-paywall-content
+        - div#taboola-subscription-page-feed
+        - img[src*="az\+?"]
+  - domain: zeit.de
+    legacy_key: zeit
+    has_paywall: yes
+    markers:
+      css_selectors:
+        - meta[content*="abo"]
+        - div[data-accepted_entitlements*="plus"]
+        - aside#paywall
+        - link[imagesrcset*="az\+?"]
+        - link[href*="az\+?"]
+        - body[data-unique-id*="az\+?"]
+        - svg[aria-label*="az\+?"]
+        - source[srcset*="az\+?"]
+        - img[src*="az\+?"]
+        - script[src*="az\+?"]
+

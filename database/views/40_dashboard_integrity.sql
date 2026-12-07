@@ -105,8 +105,9 @@ SELECT 'link_host_not_outlet_domain', 'warning', 'links.links', l.link_id,
        l.url || ' is listed under ' || o.domain
 FROM links.links l
 JOIN config.outlets o ON o.outlet_id = l.outlet_id
-WHERE NOT (lower(substring(l.url FROM '^https?://([^/:?#]+)')) = o.domain
-           OR lower(substring(l.url FROM '^https?://([^/:?#]+)')) LIKE '%.' || o.domain)
+CROSS JOIN LATERAL (SELECT regexp_replace(lower(substring(l.url FROM '^https?://([^/:?#]+)')), '^www[.]', '') AS host) h
+WHERE NOT EXISTS (SELECT 1 FROM unnest(o.domain || o.extra_hosts) AS ok(d)
+                  WHERE h.host = ok.d OR h.host LIKE '%.' || ok.d)
 
 UNION ALL
 SELECT 'sighting_run_differs_from_crawl_run', 'error', 'links.link_sightings', s.sighting_id,
@@ -135,7 +136,8 @@ UNION ALL
 SELECT 'request_without_identity', 'warning', 'ops.requests', q.request_id,
        'no identity recorded for a ' || q.stage || ' request'
 FROM ops.requests q
-WHERE q.identity_id IS NULL AND q.legacy_chunk IS NULL AND q.stage IN ('links', 'articles')
+JOIN ops.runs r ON r.run_id = q.run_id
+WHERE q.identity_id IS NULL AND q.stage IN ('links', 'articles') AND r.started_by <> 'import'
 
 -- Runs, claims and buffers (CORE-1...CORE-3) ---------------------------------
 UNION ALL

@@ -31,8 +31,8 @@ if (length(unknown) > 0) stop("Unknown option(s): ", paste(unknown, collapse = "
 target  <- parse_db_arg(args)
 dry_run <- "--dry-run" %in% args
 
-source(here::here("core", "db.R"))
-source(here::here("core", "db_migrate.R"))
+source(here::here("core", "load.R"))
+project_load()
 
 run_migrations <- function(target, dry_run) {
   con <- db_connect("owner", target)

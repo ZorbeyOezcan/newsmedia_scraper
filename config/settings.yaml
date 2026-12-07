@@ -1,0 +1,81 @@
+# config/settings.yaml: run defaults of every job (TODO ARCH-7)
+# Hand-written. Every number here is part of the method (docs/context/old_codebase_logic.md §0 rule 3):
+# the values below reproduce the thesis code unless marked "new". Changing one is a methodological
+# change (CLAUDE.md §11a): ask Zorbey and note it in the change log at the bottom.
+
+articles:                          # stage 2 (old run_scraper.Rmd + 02/04/08)
+  aggressiveness_default: 4        # last value used in the thesis
+  aggressiveness_levels:           # error_limit: consecutive identical retry errors -> rotate session (A-18)
+    "1": {error_limit: 3,  kill_limit: 3}     # kill_limit: killed sessions -> outlet stopped for the run (A-19)
+    "2": {error_limit: 5,  kill_limit: 5}
+    "3": {error_limit: 10, kill_limit: 10}
+    "4": {error_limit: 20, kill_limit: 15}    # 15 is never reached with 10 sessions (Q-20, kept)
+    "5": {error_limit: 30, kill_limit: null}  # null = never
+  aggressiveness_fallback: {error_limit: 5, kill_limit: 5}   # invalid level (old 04)
+  early_stop_kills: 5              # run stops when every outlet of the chunk has this many kills (levels < 5; Q-20, kept)
+  early_stop_kills_level_1: 3
+  sessions_per_outlet: 10          # A-09
+  user_agents_per_run: 10          # drawn from the articles pool; every outlet uses the same 10 in the same order
+  connection_close_probability: 0.05     # A-10
+  referer_homepage_probability: 0.20     # after a session's first request: homepage 20 %, else another URL of the outlet from the chunk
+  sleep_seconds: null              # A-15: null, a number, or [min, max] (uniform); last used: null
+  chunk:
+    default_size: 200              # last value used (absolute_links = 200)
+    default_proportion: 0.1        # used when no size is given
+    include_retry: true            # retry links come back automatically (A-12)
+    include_parse_failures: false  # wait for offline repair (A-12)
+  http_timeout_seconds: 30         # new (Q-21, G-04): the thesis requests had no timeout; 30 s as in Phase 2
+
+links:                             # stage 1 (old 02_urlset_scraper.Rmd / 03_…post_processing.Rmd)
+  requests_per_pass: 20            # L-17
+  requests_per_pass_softblock: 15  # L-22
+  softblock_sleep_seconds: 3       # L-22
+  consecutive_error_stop: 5        # L-18
+  block_escalation_after: 10       # L-23: more than 10 consecutive soft / hard / other errors
+  http_timeout_seconds: 30         # L-20
+  pagination:
+    min_group_size: 5              # L-14 (the comment in the old code says 10, the code says 5)
+    validation_tolerance_days: 2   # L-14
+    abort_after_before_window: 3   # L-15
+  wayback:
+    base_url: https://web.archive.org   # the old code used http://, which redirects here
+    cdx_pause_seconds: 4           # L-29: pause after every CDX call of the sitemapindex backfill (Step 12)
+    recheck_cdx_pause_seconds: 0   # Step 13 (re-check of out-of-range urlsets) had no pause in the thesis code
+    window_end_extra_days: 36      # thesis: window 2025-01-01..2025-02-23, Wayback window to 2025-03-31
+    timeout_seconds: 30
+  first_user_agent: 2              # old P2.8: an unset UA id starts at 2, then (id mod 5) + 1 per pass
+
+discovery:                         # Phase 1 (old 01_sitemap_scraper.Rmd)
+  head_timeout_seconds: 5          # L-03, L-05
+  sitemap_timeout_seconds: 120     # L-06
+  robots_timeout_seconds: 30       # new: the thesis GET of robots.txt had no timeout (Q-21, G-04)
+
+buffer:                            # CORE-2 (new; replaces the 1,000-URL checkpoints, A-36)
+  spool_dir: data/spool
+  upload_batch_size: 300
+  keep_days: 7
+
+raw_files:                         # ARCH-3: Zorbey 2026-12-06: keep every fetched page and urlset
+  root: data/raw
+  compression: gzip
+
+identity:                          # CORE-4 (new hard VPN gate, G-01/G-02)
+  lookup_service: https://ipinfo.io/json
+  lookup_timeout_seconds: 10
+  recheck_before_every_chunk: true
+  recheck_every_requests: 500     # new: re-check the IP during a run (a VPN drop is noticed, G-02)
+  warn_if_blocked_within_days: 7   # warn when this IP was blocked by an outlet of the run recently (CORE-6)
+
+backup:                            # DB-5 (new): jobs/run_backup.R, core/backup.R. No schedule (Zorbey 2026-12-07):
+  after_scrape_runs: true          # a backup starts after every links/articles run on main that sent requests
+  dir: data/backups/db             # pg_dump files (custom format) + .json manifest with the row count of every table
+  keep_last: 7                     # the newest 7 backups ...
+  keep_weekly: 4                   # ... plus the newest of each of the last 4 weeks (labelled backups are never removed)
+  restore_check: true              # restore every new backup into NEWS_DB_RESTORE_NAME and compare (then emptied again)
+  restore_jobs: 4                  # parallel pg_restore workers
+  mirror_dir: null                 # second place (external disk / Google Drive folder): Zorbey decides; null = none
+  pg_bin: null                     # folder of pg_dump/pg_restore; null = found automatically (matching the server version)
+
+# Change log
+# 2026-12-06 cc-2026-12-06-migration: created from the thesis code (values unchanged; new: http timeout 30 s, buffer, raw files, identity).
+# 2026-12-07 cc-2026-12-07-migration: backup section added (DB-5; no change to the method).

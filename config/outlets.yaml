@@ -53,11 +53,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.abendzeitung-muenchen.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: abendzeitung_muenchen_de
       paperboy_file: deliver_abendzeitung_muenchen_de.R
       paperboy_readme_status: gold
       thesis_rule: abendzeitung-muenchen.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     source: paperboy_readme
     notes: paperboy's README listed it as abendzeitung-muenchen.de.de (typo, fixed
       in Phase 1).
@@ -172,11 +174,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.augsburger-allgemeine.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: augsburger_allgemeine_de
       paperboy_file: deliver_augsburger_allgemeine.R
       paperboy_readme_status: gold
       thesis_rule: augsburger-allgemeine.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: augsburger-allgemeine.de
       publisher: Presse-Druck- und Verlags-GmbH
@@ -197,11 +201,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.badische-zeitung.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: badische_zeitung_de
       paperboy_file: deliver_badische_zeitung_de.R
       paperboy_readme_status: gold
       thesis_rule: badische-zeitung.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: badische-zeitung.de
       publisher: Badischer Verlag GmbH & Co. KG
@@ -238,11 +244,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.berliner-kurier.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: berliner_kurier_de
       paperboy_file: deliver_berliner_kurier_de.R
       paperboy_readme_status: gold
       thesis_rule: berliner-kurier.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: Berliner-Kurier.de
       publisher: Berliner Verlag GmbH
@@ -264,11 +272,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.berliner-zeitung.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: berliner_zeitung_de
       paperboy_file: deliver_berliner_zeitung_de.R
       paperboy_readme_status: gold
       thesis_rule: berliner-zeitung.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: Berliner-Zeitung.de
       publisher: Berliner Verlag GmbH
@@ -307,11 +317,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://bild.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: bild_de
       paperboy_file: deliver_bild_de.R
       paperboy_readme_status: gold
       thesis_rule: bild.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: Bild.de
       publisher: Axel Springer SE
@@ -348,11 +360,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://bnn.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: bnn_de
       paperboy_file: deliver_bnn_de.R
       paperboy_readme_status: gold
       thesis_rule: bnn.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: bnn.de (BADISCHE NEUESTE NACHRICHTEN)
       publisher: Badische Neueste Nachrichten Badendruck GmbH
@@ -411,11 +425,13 @@ outlets:
       ''All Trash, can be deleted''); 2 rows in discarded.rds.'
     homepage_url: https://www.br.de/index.html
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: br_de
       paperboy_file: deliver_br_de.R
       paperboy_readme_status: gold
       thesis_rule: br.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     source: paperboy_readme
   - domain: breakingnews.ie
     status: excluded
@@ -477,11 +493,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.businessinsider.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: businessinsider_de
       paperboy_file: deliver_businessinsider_de.R
       paperboy_readme_status: gold
       thesis_rule: businessinsider.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: BUSINESS INSIDER (Deutschland)
       publisher: Business Insider Deutschland GmbH
@@ -756,11 +774,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.derwesten.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: derwesten_de
       paperboy_file: deliver_derwesten_de.R
       paperboy_readme_status: gold
       thesis_rule: derwesten.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: derwesten.de (Nordrhein-Westfalen)
       publisher: FUNKE Services GmbH
@@ -849,11 +869,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.echo24.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: echo24_de
       paperboy_file: deliver_echo24_de.R
       paperboy_readme_status: gold
       thesis_rule: echo24.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     source: paperboy_readme
   - domain: epochtimes.de
     status: active
@@ -864,11 +886,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.epochtimes.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: epochtimes_de
       paperboy_file: deliver_epochtimes_de.R
       paperboy_readme_status: gold
       thesis_rule: epochtimes.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       state: National/Überregional
       political_spectrum: right
@@ -928,10 +952,9 @@ outlets:
       paperboy_readme_status: gold
     source: paperboy_readme
   - domain: faz.net
-    status: removed
-    status_reason: Removed from the thesis corpus in December 2025 (see thesis_note).
-    scrape_links: no
-    scrape_articles: no
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
     available_for_scraping: yes
     availability_source: phase1_2025-06-01
     in_thesis: no
@@ -940,14 +963,16 @@ outlets:
       the thesis parser fails with an error (''a character vector argument expected'')
       on all 10 stored sample pages, free ones included, while today''s paperboy parser
       finds date and text on all 10; the ''all paywalled'' finding may come from the
-      broken parser.'
+      broken parser. Zorbey 2026-12-06: scrape again (with today''s paperboy parser).'
     homepage_url: https://www.faz.net/aktuell/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: faz_net
       paperboy_file: deliver_faz_net.R
       paperboy_readme_status: gold
       thesis_rule: faz.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     source: paperboy_readme
   - domain: finanzen.net
     status: excluded
@@ -975,11 +1000,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.fnp.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: fnp_de
       paperboy_file: deliver_fnp_de.R
       paperboy_readme_status: gold
       thesis_rule: fnp.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: fnp.de (Frankfurter Neue Presse)
       publisher: Frankfurter Societäts-Medien GmbH
@@ -1086,11 +1113,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.fr.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: fr_de
       paperboy_file: deliver_fr_de.R
       paperboy_readme_status: gold
       thesis_rule: fr.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: fr.de (Frankfurter Rundschau)
       publisher: Frankfurter Rundschau GmbH
@@ -1115,17 +1144,18 @@ outlets:
       of the paper.
     homepage_url: https://www.frankenpost.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: frankenpost_de
       paperboy_file: deliver_frankenpost_de.R
       paperboy_readme_status: gold
       thesis_rule: frankenpost.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     source: paperboy_readme
   - domain: freiepresse.de
-    status: removed
-    status_reason: Removed from the thesis corpus in December 2025 (see thesis_note).
-    scrape_links: no
-    scrape_articles: no
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
     available_for_scraping: yes
     availability_source: phase1_2025-06-01
     in_thesis: no
@@ -1133,14 +1163,17 @@ outlets:
       parse_error_analysis_freiepresse.R); recorded reason: ''all paywalled''. Parser
       check 2026-12-05: the thesis parser fails with a JSON error on all 10 stored
       sample pages, free ones included, while today''s paperboy parser finds date
-      and text on all 10; the ''all paywalled'' finding may come from the broken parser.'
+      and text on all 10; the ''all paywalled'' finding may come from the broken parser.
+      Zorbey 2026-12-06: scrape again (with today''s paperboy parser).'
     homepage_url: https://www.freiepresse.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: freiepresse_de
       paperboy_file: deliver_freiepresse_de.R
       paperboy_readme_status: gold
       thesis_rule: freiepresse.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     source: paperboy_readme
   - domain: ftw.usatoday.com
     status: excluded
@@ -1220,13 +1253,17 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.heidelberg24.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: heidelberg24_de
       paperboy_file: deliver_heidelberg24_de.R
       paperboy_readme_status: gold
       thesis_rule: heidelberg24.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     source: paperboy_readme
   - domain: heise.de
+    extra_hosts:
+      - telepolis.de
     status: active
     scrape_links: yes
     scrape_articles: yes
@@ -1235,11 +1272,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.heise.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: heise_de
       paperboy_file: deliver_heise_de.R
       paperboy_readme_status: gold
       thesis_rule: heise.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: heise.de/plus
       publisher: Heise Medien GmbH & Co. KG
@@ -1517,11 +1556,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.karlsruhe-insider.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: karlsruhe_insider_de
       paperboy_file: deliver_karlsruhe_insider_de.R
       paperboy_readme_status: gold
       thesis_rule: karlsruhe-insider.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       political_spectrum: unclassified
       quality: tabloid
@@ -1536,11 +1577,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.kreiszeitung.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: kreiszeitung_de
       paperboy_file: deliver_kreiszeitung_de.R
       paperboy_readme_status: gold
       thesis_rule: kreiszeitung.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: kreiszeitung.de (Syke)
       publisher: KREISZEITUNG Verlagsgesellschaft mbH & Co. KG
@@ -1698,11 +1741,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.manager-magazin.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: manager_magazin_de
       paperboy_file: deliver_manager_magazin_de.R
       paperboy_readme_status: gold
       thesis_rule: manager-magazin.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: manager-magazin.de
       publisher: manager magazin new media GmbH & Co. KG
@@ -1760,11 +1805,13 @@ outlets:
       11 rows in discarded.rds.
     homepage_url: https://www.mdr.de/nachrichten/index.html
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: mdr_de
       paperboy_file: deliver_mdr_de.R
       paperboy_readme_status: gold
       thesis_rule: mdr.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     source: paperboy_readme
   - domain: mediacourant.nl
     status: excluded
@@ -1827,11 +1874,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.mopo.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: mopo_de
       paperboy_file: deliver_mopo_de.R
       paperboy_readme_status: gold
       thesis_rule: mopo.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: mopo.de (Hamburger Morgenpost)
       publisher: Morgenpost Verlag GmbH
@@ -1885,11 +1934,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.n-tv.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: n_tv_de
       paperboy_file: deliver_n-tv_de.R
       paperboy_readme_status: gold
       thesis_rule: n-tv.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       state: National/Überregional
       political_spectrum: center
@@ -1905,11 +1956,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.ndr.de:443/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: ndr_de
       paperboy_file: deliver_ndr_de.R
       paperboy_readme_status: gold
       thesis_rule: ndr.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       political_spectrum: center
       quality: quality
@@ -1941,11 +1994,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.news.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: news_de
       paperboy_file: deliver_news_de.R
       paperboy_readme_status: gold
       thesis_rule: news.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: news.de
       publisher: MM New Media GmbH
@@ -1965,11 +2020,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://newsflash24.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: newsflash24_de
       paperboy_file: deliver_newsflash24_de.R
       paperboy_readme_status: gold
       thesis_rule: newsflash24.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       state: National/Überregional
       political_spectrum: unclassified
@@ -2024,6 +2081,8 @@ outlets:
       paperboy_file: deliver_nordkurier_de.R
       paperboy_readme_status: gold
       thesis_rule: nordkurier.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): custom thesis parser kept; paperboy
+        did not change this outlet.'
     profile:
       publication: nordkurier.de
       publisher: Nordkurier Mediengruppe GmbH & Co. KG
@@ -2078,11 +2137,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.noz.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: noz_de
       paperboy_file: deliver_noz_de.R
       paperboy_readme_status: gold
       thesis_rule: noz.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: noz.de (Neue Osnabrücker Zeitung)
       publisher: Neue Osnabrücker Zeitung GmbH & Co. KG
@@ -2292,11 +2353,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.presseportal.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: presseportal_de
       paperboy_file: deliver_presseportal_de.R
       paperboy_readme_status: gold
       thesis_rule: presseportal.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       state: National/Überregional
       political_spectrum: unclassified
@@ -2398,11 +2461,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.rollingstone.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: rollingstone_de
       paperboy_file: deliver_rollingstone_de.R
       paperboy_readme_status: gold
       thesis_rule: rollingstone.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: rollingstone.de
       publisher: Axel Springer Mediahouse Berlin GmbH
@@ -2422,11 +2487,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://rp-online.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: rp_online_de
       paperboy_file: deliver_rp_online_de.R
       paperboy_readme_status: gold
       thesis_rule: rp-online.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: rp-online.de (Rheinische Post)
       publisher: RP Digital GmbH
@@ -2464,11 +2531,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.rtl.de:443/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: rtl_de
       paperboy_file: deliver_rtl_de.R
       paperboy_readme_status: gold
       thesis_rule: rtl.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       state: National/Überregional
       political_spectrum: center
@@ -2518,11 +2587,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.ruhr24.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: ruhr24_de
       paperboy_file: deliver_ruhr24_de.R
       paperboy_readme_status: gold
       thesis_rule: ruhr24.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       political_spectrum: unclassified
       quality: tabloid
@@ -2573,11 +2644,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.schwaebische.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: schwaebische_de
       paperboy_file: deliver_schwaebische_de.R
       paperboy_readme_status: gold
       thesis_rule: schwaebische.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: schwäbische.de (Schwäbische Zeitung)
       publisher: Schwäbisch Media Digital GmbH & Co. KG
@@ -2631,11 +2704,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.shz.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: shz_de
       paperboy_file: deliver_shz_de.R
       paperboy_readme_status: gold
       thesis_rule: shz.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: shz.de (Schleswig-Holsteinischer Zeitungsverlag)
       publisher: sh:z Schleswig-Holsteinischer Zeitungsverlag GmbH & Co. KG
@@ -2689,11 +2764,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.spiegel.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: spiegel_de
       paperboy_file: deliver_spiegel_de.R
       paperboy_readme_status: gold
       thesis_rule: spiegel.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: Spiegel.de
       publisher: DER SPIEGEL GmbH & Co. KG
@@ -2751,11 +2828,13 @@ outlets:
       of the paper.
     homepage_url: https://www.stuttgarter-zeitung.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: stuttgarter_zeitung_de
       paperboy_file: deliver_stuttgarter_zeitung_de.R
       paperboy_readme_status: gold
       thesis_rule: stuttgarter-zeitung.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     source: paperboy_readme
   - domain: sueddeutsche.de
     status: excluded
@@ -2801,11 +2880,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.swp.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: swp_de
       paperboy_file: deliver_swp_de.R
       paperboy_readme_status: gold
       thesis_rule: swp.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: swp.de
       publisher: NPG Digital GmbH
@@ -2825,11 +2906,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.swr.de:443/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: swr_de
       paperboy_file: deliver_swr_de.R
       paperboy_readme_status: gold
       thesis_rule: swr.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       political_spectrum: center
       quality: quality
@@ -2848,11 +2931,13 @@ outlets:
       of the paper.
     homepage_url: https://www.swr3.de:443/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: swr3_de
       paperboy_file: deliver_swr3_de.R
       paperboy_readme_status: gold
       thesis_rule: swr3.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     source: paperboy_readme
   - domain: swrfernsehen.de
     status: excluded
@@ -2902,6 +2987,8 @@ outlets:
       paperboy_file: deliver_t3n_de.R
       paperboy_readme_status: gold
       thesis_rule: t3n.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): custom thesis parser kept; paperboy
+        did not change this outlet.'
     profile:
       publication: t3n.de (t3n digital pioneers)
       publisher: yeebase media GmbH
@@ -2921,11 +3008,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.tag24.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: tag24_de
       paperboy_file: deliver_tag24_de.R
       paperboy_readme_status: gold
       thesis_rule: tag24.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: tag24.de
       publisher: DDV Sachsen GmbH
@@ -2979,11 +3068,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.tagesspiegel.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: tagesspiegel_de
       paperboy_file: deliver_tagesspiegel_de.R
       paperboy_readme_status: gold
       thesis_rule: tagesspiegel.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: tagesspiegel.de
       publisher: Verlag Der Tagesspiegel GmbH
@@ -3004,11 +3095,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://taz.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: taz_de
       paperboy_file: deliver_taz_de.R
       paperboy_readme_status: gold
       thesis_rule: taz.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: taz.de
       publisher: taz Verlags- und Vertriebs GmbH
@@ -3313,11 +3406,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.volksstimme.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: volksstimme_de
       paperboy_file: deliver_volksstimme_de.R
       paperboy_readme_status: gold
       thesis_rule: volksstimme.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: volksstimme.de (Magdeburger Volksstimme)
       publisher: Mitteldeutsche Verlags- und Druckhaus GmbH
@@ -3355,11 +3450,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.wa.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: wa_de
       paperboy_file: deliver_wa_de.R
       paperboy_readme_status: gold
       thesis_rule: wa.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: wa.de (Westfälischer Anzeiger)
       publisher: Westfälischer Anzeiger Verlagsgesellschaft mbH & Co. KG
@@ -3414,11 +3511,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.watson.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: watson_de
       paperboy_file: deliver_watson_de.R
       paperboy_readme_status: gold
       thesis_rule: watson.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     source: paperboy_readme
   - domain: waz.de
     status: paused
@@ -3464,11 +3563,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.welt.de:443/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: welt_de
       paperboy_file: deliver_welt_de.R
       paperboy_readme_status: gold
       thesis_rule: welt.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: Welt.de
       publisher: WeltN24 GmbH
@@ -3480,22 +3581,24 @@ outlets:
       source: domains_overview.csv (Zorbey, 2026-04-02)
     source: paperboy_readme
   - domain: wiwo.de
-    status: removed
-    status_reason: Removed from the thesis corpus in December 2025 (see thesis_note).
-    scrape_links: no
-    scrape_articles: no
+    status: active
+    scrape_links: yes
+    scrape_articles: yes
     available_for_scraping: yes
     availability_source: phase1_2025-06-01
     in_thesis: no
     thesis_note: 'Removed in December 2025; 29 rows in discarded.rds. The old code
-      does not record why (Zorbey: please fill in).'
+      does not record why (Zorbey: please fill in). Zorbey 2026-12-06: scrape again
+      (with today''s paperboy parser).'
     homepage_url: https://www.wiwo.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: wiwo_de
       paperboy_file: deliver_wiwo_de.R
       paperboy_readme_status: gold
       thesis_rule: wiwo.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     source: paperboy_readme
   - domain: wsj.com
     status: excluded
@@ -3523,11 +3626,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.wz.de/
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: wz_de
       paperboy_file: deliver_wz_de.R
       paperboy_readme_status: gold
       thesis_rule: wz.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: Westdeutsche Zeitung Online
       publisher: Westdeutsche Zeitung GmbH & Co. KG
@@ -3582,11 +3687,13 @@ outlets:
     in_thesis: yes
     homepage_url: https://www.zeit.de/index
     parser:
-      choice: thesis_2025
+      choice: paperboy
       paperboy_class: zeit_de
       paperboy_file: deliver_zeit_de.R
       paperboy_readme_status: gold
       thesis_rule: zeit.R
+      choice_note: 'Zorbey 2026-12-06 (ART-7): today''s paperboy parser (repaired
+        or identical); the thesis used thesis_rule.'
     profile:
       publication: ZEIT ONLINE
       publisher: Zeit Online GmbH

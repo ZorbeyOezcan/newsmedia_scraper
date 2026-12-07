@@ -2,8 +2,8 @@
 -- database/admin/bootstrap.sql: logins and databases (run once per server)
 -- =============================================================================
 --
--- Purpose:  Creates the three project logins and the two databases if they
---           are missing. Idempotent: never changes or drops anything that
+-- Purpose:  Creates the three project logins and the three databases (main,
+--           test, restore check) if they are missing. Idempotent: never changes or drops anything that
 --           already exists (no password resets, no ownership changes).
 -- Run as:   a PostgreSQL superuser, through tools/db_bootstrap.sh, which
 --           reads the values below from the project .Renviron. Locally that
@@ -26,6 +26,7 @@
 \getenv writer_password   NEWS_DB_WRITER_PASSWORD
 \getenv db_main           NEWS_DB_NAME
 \getenv db_test           NEWS_DB_TEST_NAME
+\getenv db_restore        NEWS_DB_RESTORE_NAME
 
 \if :{?owner_user}
 \else
@@ -67,6 +68,11 @@
   \echo 'NEWS_DB_TEST_NAME is not set'
   \quit 3
 \endif
+\if :{?db_restore}
+\else
+  \echo 'NEWS_DB_RESTORE_NAME is not set'
+  \quit 3
+\endif
 
 -- 1. Logins ------------------------------------------------------------------
 -- owner:  owns both databases and every table; used by migrations and by
@@ -83,19 +89,21 @@ WHERE NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = :'writer_user') \gexec
 
 -- 2. Databases ---------------------------------------------------------------
 -- main: the real data. test: disposable, emptied and refilled by the tests.
+-- restore: scratch database of the backup restore check (DB-5, core/backup.R);
+-- a backup is restored into it, compared and the database emptied again.
 -- UTF8 with the builtin C.UTF-8 provider: Unicode-aware (umlauts) and the
 -- same on macOS and Linux.
 SELECT format(
   'CREATE DATABASE %I OWNER %I TEMPLATE template0 ENCODING %L LOCALE_PROVIDER builtin BUILTIN_LOCALE %L',
   d, :'owner_user', 'UTF8', 'C.UTF-8')
-FROM unnest(ARRAY[:'db_main', :'db_test']) AS d
+FROM unnest(ARRAY[:'db_main', :'db_test', :'db_restore']) AS d
 WHERE NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = d) \gexec
 
 -- 3. Who may connect ---------------------------------------------------------
 -- Nobody by default; the three logins explicitly. TEMPORARY lets the owner
 -- and the writer use temporary tables for batch uploads.
 SELECT format('REVOKE CONNECT, TEMPORARY ON DATABASE %I FROM PUBLIC', d)
-FROM unnest(ARRAY[:'db_main', :'db_test']) AS d \gexec
+FROM unnest(ARRAY[:'db_main', :'db_test', :'db_restore']) AS d \gexec
 SELECT format('GRANT CONNECT, TEMPORARY ON DATABASE %I TO %I, %I', d, :'owner_user', :'writer_user')
 FROM unnest(ARRAY[:'db_main', :'db_test']) AS d \gexec
 SELECT format('GRANT CONNECT ON DATABASE %I TO %I', d, :'reader_user')
@@ -109,5 +117,5 @@ ORDER BY 1;
 SELECT datname AS database, pg_get_userbyid(datdba) AS owner,
        datlocprovider AS provider, datlocale AS locale
 FROM pg_database
-WHERE datname IN (:'db_main', :'db_test')
+WHERE datname IN (:'db_main', :'db_test', :'db_restore')
 ORDER BY 1;
