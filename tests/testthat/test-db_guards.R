@@ -241,6 +241,34 @@ test_that("the window population keeps undated links (fail-open, L-34) and eligi
                   WHERE run_id = $1 AND link_id = $2", base$articles_run, undated)
 })
 
+test_that("retry links back off after enough attempts and come back after the wait (G-10)", {
+  fresh <- fixture_link(con, base, "https://www.spiegel.de/b/fresh-retry", lastmod = "2025-02-02")
+  tired <- fixture_link(con, base, "https://www.spiegel.de/b/tired-retry", lastmod = "2025-02-02")
+  old   <- fixture_link(con, base, "https://www.spiegel.de/b/old-retry",   lastmod = "2025-02-02")
+  test_exec(con, "UPDATE links.links SET status = 'retry', status_reason = 'http_error_403', attempts = 2,
+                  last_attempt_at = now() - interval '1 day' WHERE link_id = $1", fresh)
+  test_exec(con, "UPDATE links.links SET status = 'retry', status_reason = 'http_error_403', attempts = 5,
+                  last_attempt_at = now() - interval '1 day' WHERE link_id = $1", tired)
+  test_exec(con, "UPDATE links.links SET status = 'retry', status_reason = 'http_error_403', attempts = 9,
+                  last_attempt_at = now() - interval '8 days' WHERE link_id = $1", old)
+  ids <- c(fresh, tired, old)
+  with_backoff <- test_query(con, "SELECT link_id FROM links.eligible_links('2025-01-01', '2025-02-23', NULL, false, 5, 7)")$link_id
+  expect_true(fresh %in% with_backoff)     # below the attempt threshold
+  expect_false(tired %in% with_backoff)    # 5 attempts, last one a day ago: waits
+  expect_true(old %in% with_backoff)       # waited longer than 7 days: back, never given up
+  thesis_rule <- test_query(con, "SELECT link_id FROM links.eligible_links('2025-01-01', '2025-02-23')")$link_id
+  expect_true(all(ids %in% thesis_rule))   # no back-off arguments = old rule
+  waiting <- articles_count_backoff(con, "2025-01-01", "2025-02-23", NA, list(after_attempts = 5L, wait_days = 7L))
+  expect_equal(waiting, 1L)
+  expect_equal(articles_backoff_settings(config_read_settings()), list(after_attempts = 5L, wait_days = 7L))
+  expect_equal(articles_backoff_settings(list()), list(after_attempts = NA_integer_, wait_days = NA_integer_))
+  # these retry links have no request rows: back to pending, or the integrity check below would flag them
+  db_with_override(con, "test: undo the back-off fixtures", {
+    test_exec(con, "UPDATE links.links SET status = 'pending', status_reason = NULL, attempts = 0, last_attempt_at = NULL
+                    WHERE link_id = ANY($1::bigint[])", paste0("{", paste(ids, collapse = ","), "}"))
+  })
+})
+
 test_that("the integrity view catches drift that constraints allow", {
   link <- fixture_link(con, base, "https://www.spiegel.de/politik/a-13")
   test_exec(con, "UPDATE links.links SET status = 'done', status_reason = 'valid', attempts = 1 WHERE link_id = $1", link)

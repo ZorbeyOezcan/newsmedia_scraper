@@ -10,11 +10,15 @@
 #              "ns" (old xml_ns_rename(d1 = "ns")); NULL when the document
 #              declares none (the old code stopped with an error there and
 #              retried the sitemap forever: treated as an XML error now).
-#            - links_extract_urlset: old 03 Step 6 (L-34) exactly: fixed
-#              namespaces (sitemaps 0.9 and news 0.9, Q-11), <loc>, <lastmod>,
-#              <news:publication_date> as three separate lists, dates aligned
-#              by position (Q-12), dates "YYYY-MM-DD" only, only links that
-#              start with http(s):// as written in the file.
+#            - links_extract_urlset: old 03 Step 6 (L-34) with Q-11 and Q-12
+#              fixed (Zorbey 2026-12-11): every <url> entry is read on its own
+#              (its <loc>, <lastmod> and news <publication_date>), whatever
+#              namespace the file uses. The thesis used fixed namespaces (files
+#              with another or no namespace gave zero links, silently) and
+#              aligned the three lists by position (one missing <lastmod> shifted
+#              every later date onto the wrong link). Unchanged: dates
+#              "YYYY-MM-DD" only, only links that start with http(s):// as
+#              written in the file.
 # Inputs:    raw response bodies, XML documents.
 # Outputs:   xml documents; data.frame of extracted links.
 # Side effects: none.
@@ -57,13 +61,20 @@ links_doc_values <- function(doc, ns, what = c("loc", "lastmod")) {
   xml2::xml_text(xml2::xml_find_all(doc, paste0(".//ns:", what), ns = ns))
 }
 
-#' Every article link of a urlset, as old 03 Step 6 extracted it (L-34, Q-11, Q-12)
+#' Every article link of a urlset: one row per <url> entry (L-34; Q-11, Q-12 fixed 2026-12-11)
 #' @return data.frame(url_as_found, url, lastmod_raw, lastmod_date, publication_raw, publication_date)
 links_extract_urlset <- function(doc) {
-  ns <- c(ns = "http://www.sitemaps.org/schemas/sitemap/0.9", news = "http://www.google.com/schemas/sitemap-news/0.9")
-  locs <- xml2::xml_text(xml2::xml_find_all(doc, ".//ns:loc", ns = ns))
-  mods <- xml2::xml_text(xml2::xml_find_all(doc, ".//ns:lastmod", ns = ns))
-  pubs <- xml2::xml_text(xml2::xml_find_all(doc, ".//news:publication_date", ns = ns))
+  entries <- xml2::xml_find_all(doc, ".//*[local-name()='url']")
+  first <- function(xpath) {                                 # one value per entry, NA when it lacks the element
+    v <- xml2::xml_text(xml2::xml_find_first(entries, xpath))
+    v[is.na(v)] <- NA_character_
+    v
+  }
+  locs <- first("./*[local-name()='loc']")
+  mods <- first("./*[local-name()='lastmod']")
+  pubs <- first(".//*[local-name()='publication_date']")
+  keep <- !is.na(locs)
+  locs <- locs[keep]; mods <- mods[keep]; pubs <- pubs[keep]
   as_day <- function(x) {
     x <- gsub("T.*", "", x)
     x[!grepl("^\\d{4}-\\d{2}-\\d{2}$", x, perl = TRUE)] <- NA
@@ -73,11 +84,8 @@ links_extract_urlset <- function(doc) {
   empty <- data.frame(url_as_found = character(), url = character(), lastmod_raw = character(), lastmod_date = as.Date(character()),
                       publication_raw = character(), publication_date = as.Date(character()))
   if (n == 0) return(empty)
-  out <- data.frame(url_as_found = locs,
-                    lastmod_raw = rep(if (length(mods)) mods else NA_character_, length.out = n),
-                    lastmod_date = rep(as_day(mods), length.out = n),
-                    publication_raw = rep(if (length(pubs)) pubs else NA_character_, length.out = n),
-                    publication_date = rep(as_day(pubs), length.out = n))
+  out <- data.frame(url_as_found = locs, lastmod_raw = mods, lastmod_date = as_day(mods),
+                    publication_raw = pubs, publication_date = as_day(pubs))
   out <- out[grepl("^https?://", out$url_as_found), , drop = FALSE]
   if (!nrow(out)) return(empty)
   out$url <- sub("/$", "", trimws(out$url_as_found))         # = links.normalize_url()

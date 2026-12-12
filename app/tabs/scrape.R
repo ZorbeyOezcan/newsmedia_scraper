@@ -3,7 +3,7 @@
 # Three pages in one tab, switched without a reload:
 #   "choose"   two big boxes: links from sitemaps / articles from links
 #   "links"    form for a links job       (app/tabs/scrape_links.R)
-#   "articles" form for an articles job   (not designed yet)
+#   "articles" form for an articles job   (app/tabs/scrape_articles.R)
 # Opening the Scrape tab always shows "choose" (Zorbey, 2026-12-05); the forms keep
 # what was entered.
 
@@ -16,7 +16,10 @@ scrape_ui <- function(id) {
       "links",
       scrape_links_ui(ns("links"), breadcrumb = scrape_breadcrumb(ns("back_from_links"), "Links from Sitemaps"))
     ),
-    bslib::nav_panel_hidden("articles", scrape_articles_ui(ns))
+    bslib::nav_panel_hidden(
+      "articles",
+      scrape_articles_ui(ns("articles"), breadcrumb = scrape_breadcrumb(ns("back_from_articles"), "Articles from Links"))
+    )
   )
 }
 
@@ -34,6 +37,7 @@ scrape_server <- function(id, main_tab) {
     }, ignoreInit = TRUE)
 
     scrape_links_server("links")
+    scrape_articles_server("articles")
   })
 }
 
@@ -66,6 +70,8 @@ scrape_choose_ui <- function(ns) {
   links <- app_link_collection_summary()
   collected <- if (is.na(links$last)) "No links collected yet" else
     paste("Links collected:", app_fmt_date(links$first), "–", app_fmt_date(links$last))
+  fig <- app_overview_figures()
+  waiting <- if (is.null(fig)) "Links waiting: –" else paste("Links waiting:", app_fmt_int(fig$links_open))
 
   app_page(
     app_page_header(
@@ -84,29 +90,7 @@ scrape_choose_ui <- function(ns) {
         ns("open_articles"), "newspaper", "Step 2",
         "Scrape Articles from Links",
         "Download and parse links that are collected but not scraped yet: text, headline, author, date and paywall flag.",
-        tags$span("Links waiting: –")
-      )
-    )
-  )
-}
-
-# Articles form: not designed yet. Lists what it will ask for (CLAUDE.md §2.1).
-scrape_articles_ui <- function(ns) {
-  app_page(
-    app_page_header(
-      "Scrape Articles from Links",
-      "Download and parse collected links in chunks.",
-      breadcrumb = scrape_breadcrumb(ns("back_from_articles"), "Articles from Links")
-    ),
-    app_placeholder(
-      "newspaper",
-      tags$strong("This form comes next."), tags$br(),
-      "It will ask for:",
-      tags$ul(
-        tags$li("Outlets"),
-        tags$li("How many links in total, and the chunk size"),
-        tags$li("Aggressiveness level (1–5)"),
-        tags$li("Which links: never attempted, retries, or both")
+        tags$span(waiting)
       )
     )
   )

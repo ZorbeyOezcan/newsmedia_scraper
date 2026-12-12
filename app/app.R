@@ -3,14 +3,20 @@
 # Start it from the project root, with renv active (so not with --vanilla):
 #   Rscript -e 'shiny::runApp("app", port = 3838, launch.browser = TRUE)'
 #
-# Layout: one row of tabs at the top, a thin status strip under it (notes, database
-# and VPN state); the app opens on Overview.
+#   NEWS_DASHBOARD_DB=test Rscript -e 'shiny::runApp("app", port = 3838)'   # on the test database
+#
+# Layout: one row of tabs at the top, a thin status strip under it (running jobs on
+# the left, database and VPN state on the right); the app opens on Overview.
 # Rules (CLAUDE.md §5.1): the dashboard only reads data and starts jobs. Everything
-# it reads or starts goes through app/data_access.R. Visual style:
-# VISUAL_STYLING_GUIDE.md, implemented in assets/css/ (no colours in R code).
+# it reads or starts goes through app/data_access.R, which uses core/ (database
+# login "reader", core/launch.R for job starts). Visual style:
+# VISUAL_STYLING_GUIDE.md, implemented in assets/css/ and assets/r/nm_style.R
+# (no colours in R code outside assets/).
 #
 # Files: components.R (shared UI pieces), data_access.R (data and job starts),
-# tabs/<tab>.R (one file per tab), www/dashboard.js (small display helpers).
+# job_watch.R (follows a started job), run_progress.R (live progress of a run, opened
+# from the status strip), tabs/<tab>.R (one file per tab or page), www/dashboard.js
+# (small display helpers).
 
 library(shiny)
 library(bslib)
@@ -39,14 +45,23 @@ app_load_files <- function(files, envir) {
   }
 }
 
+# core/ (database connection, settings, job launcher; never pipeline/: the app
+# starts jobs, it does not run stages), the style code from assets/, then the app.
+core_files <- sort(list.files(file.path(project_root, "core"), pattern = "[.]R$", full.names = TRUE))
 app_load_files(
-  file.path(app_dir, c(
-    "components.R",
-    "data_access.R",
-    "tabs/overview.R",
-    "tabs/scrape_links.R",
-    "tabs/scrape.R"
-  )),
+  c(core_files[basename(core_files) != "load.R"],
+    file.path(project_root, "assets", "r", "nm_style.R"),
+    file.path(app_dir, c(
+      "components.R",
+      "data_access.R",
+      "job_watch.R",
+      "run_progress.R",
+      "tabs/overview.R",
+      "tabs/scrape_links.R",
+      "tabs/scrape_articles.R",
+      "tabs/scrape.R",
+      "tabs/analytics.R"
+    ))),
   envir = environment()
 )
 
@@ -61,7 +76,7 @@ app_ui <- function(request) {
     theme = bs_theme(version = 5),
     header = tagList(
       app_dependencies(project_root, app_dir),
-      app_status_bar(note = app_preview_note(), status = uiOutput("system_status"))
+      app_status_bar(note = uiOutput("running_jobs"), status = uiOutput("system_status"))
     ),
 
     nav_panel("Overview", value = "overview", icon = icon("house"), overview_ui("overview")),
@@ -76,12 +91,7 @@ app_ui <- function(request) {
       "Topics", value = "topics", icon = icon("tags"),
       app_placeholder_tab("Topics", "What the articles are about: topic classification per outlet and day.", "tags")
     ),
-    nav_panel(
-      "Analytics", value = "analytics", icon = icon("chart-line"),
-      app_placeholder_tab("Analytics",
-                          "How the pipeline is doing: error rates per outlet, parse failures, blocks per VPN identity, run history and alerts.",
-                          "chart-line")
-    ),
+    nav_panel("Analytics", value = "analytics", icon = icon("chart-line"), analytics_ui("analytics")),
     nav_panel(
       "Settings", value = "settings", icon = icon("gear"),
       app_placeholder_tab("Settings", "Outlets, run defaults and connections.", "gear")
@@ -90,9 +100,18 @@ app_ui <- function(request) {
 }
 
 app_server <- function(input, output, session) {
-  output$system_status <- renderUI(app_system_status_ui(app_system_status()))
-  overview_server("overview")
+  output$system_status <- renderUI({
+    invalidateLater(60000)
+    app_system_status_ui(app_system_status())
+  })
+  output$running_jobs <- renderUI({
+    invalidateLater(10000)
+    app_running_jobs_ui(app_running_runs())
+  })
+  app_run_progress_watcher(input, output, session)   # a run chip opens its live progress (APP-8)
+  overview_server("overview", main_tab = reactive(input$main_tab))
   scrape_server("scrape", main_tab = reactive(input$main_tab))
+  analytics_server("analytics", main_tab = reactive(input$main_tab))
 }
 
 shinyApp(app_ui, app_server)

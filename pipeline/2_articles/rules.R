@@ -73,7 +73,10 @@ articles_detect_paywall <- function(doc, text, rule) {
   }
   if (is.null(rule$has_paywall)) return(NA)
   if (!isTRUE(rule$has_paywall)) return(FALSE)
+  if (isTRUE(rule$all_paywall)) return(TRUE)                         # Q-27 fixed: every article is paywalled (freiepresse)
   markers <- rule$markers
+  checkable <- c(unlist(markers$css_selectors), unlist(markers$meta_tags), unlist(markers$script_blocks))
+  if (!length(checkable)) return(NA)                                 # Q-27 fixed: a paywall without markers is unknown, not free
   for (sel in unlist(markers$css_selectors)) {
     hit <- tryCatch(length(rvest::html_elements(doc, gsub(":", "\\\\:", sel))) > 0, error = function(e) FALSE)
     if (hit) return(TRUE)
@@ -82,5 +85,9 @@ articles_detect_paywall <- function(doc, text, rule) {
     hit <- tryCatch(length(rvest::html_elements(doc, sel)) > 0, error = function(e) FALSE)
     if (hit) return(TRUE)
   }
-  FALSE   # has_paywall TRUE without a matching marker (Q-27, kept)
+  if (length(unlist(markers$script_blocks))) {                       # Q-27 fixed: script markers were never checked
+    code <- paste(rvest::html_text(rvest::html_elements(doc, "script")), collapse = "\n")
+    for (pt in unlist(markers$script_blocks)) if (isTRUE(grepl(pt, code, ignore.case = TRUE))) return(TRUE)
+  }
+  FALSE   # markers to check, none on this page: free
 }

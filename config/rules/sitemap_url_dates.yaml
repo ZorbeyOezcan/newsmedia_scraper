@@ -1,0 +1,26 @@
+# config/rules/sitemap_url_dates.yaml: date formats in sitemap URLs that only one outlet uses (TODO LINKS-15)
+# Hand-written. The links stage dates every sitemap file by its URL (old Step 5.2, L-10: links_url_date_patterns()
+# in pipeline/1_links/dates.R) and skips, without fetching it, a file whose URL date lies outside the window.
+# Some outlets write dates those general patterns cannot read, or read wrongly. The rules below are tried FIRST for
+# the sitemap files of their outlet (links_date_check_url_outlet() in pipeline/1_links/url_dates.R):
+# - a rule whose pattern matches decides the URL's date range; if the number it finds is no real date (e.g. week 53
+#   of a year with 52 ISO weeks), the file counts as undated and is fetched (fail-open, as the general check);
+# - a URL that none of its outlet's rules match goes to the general patterns, as before.
+# Each rule:
+#   pattern: regular expression (ICU, as the general patterns), applied to the lower-cased URL; two capture
+#            groups: (1) the year, (2) the number the unit names
+#   unit:    iso_week = ISO 8601 week 01-53 of that year (Monday to Sunday; week 1 holds the year's first Thursday)
+#   why:     what the outlet writes and what the general patterns made of it
+# Changing this list changes which sitemap files are fetched: a methodological change (CLAUDE.md section 11a).
+#
+# Change log
+# 2026-12-11 cc-2026-12-11-links-walkthrough: created with watson.de (LINKS-15, Zorbey 2026-12-11: "just fix that").
+
+outlets:
+  watson.de:
+    - pattern: '[?&]date=((?:19|20)\d{2})(0[1-9]|[1-4][0-9]|5[0-3])(?![0-9])'
+      unit: iso_week
+      why: >-
+        sitemap.xml?date=YYYYWW (year + ISO week; 202503 = 13-19 Jan 2025). The general pattern ym_compact read
+        weeks 01-12 as months 01-12, so a window in January-March skipped those weeks unfetched (the thesis link set
+        has watson.de links only for weeks 1-2 of 2025); weeks 13-53 matched nothing and were fetched in every run.

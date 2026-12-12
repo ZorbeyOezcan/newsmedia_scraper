@@ -1,0 +1,434 @@
+# config/rules/paywall_samples.yaml: sample article pages per outlet for learning paywall markers (TODO ART-10, A-51)
+# Converted unchanged by cc-2026-12-11-week-checks (2026-12-11) from the thesis input
+# data/get_articles_data/input/paywall_domains.csv (Zorbey's hand-picked pairs: one paywalled and one free article).
+# Per outlet: paywalled / free = sample URLs; no_paywall: true = the outlet has no paywall (rule has_paywall false);
+# manual: true = its rule is written by hand, the learner leaves it alone. Add an outlet: a few paywalled and a few
+# free article URLs, then Rscript jobs/run_paywall_learn.R --outlets <domain> (VPN on) and review the proposal.
+
+samples:
+  - domain: abendzeitung-muenchen.de
+    paywalled:
+      - https://www.abendzeitung-muenchen.de/bayern/bei-grundsteuer-getrickst-bayerns-geheimniskraemerei-sorgt-fuer-misstrauen-art-1059777
+      - https://www.abendzeitung-muenchen.de/kultur/musik/kein-gezicke-um-neue-toene-simon-rattle-dirigiert-boulez-art-1059792
+      - https://www.abendzeitung-muenchen.de/sport/tsv1860/teil-fuenf-der-az-zeugnisse-die-1860-steuermaenner-giannikis-gloeckner-und-werner-art-1059787
+      - https://www.abendzeitung-muenchen.de/kultur/buehne/nicht-verpassen-romy-im-deutschen-theater-art-1059799
+      - https://www.abendzeitung-muenchen.de/bayern/bei-grundsteuer-getrickst-bayerns-geheimniskraemerei-sorgt-fuer-misstrauen-art-1059777
+    free:
+      - https://www.abendzeitung-muenchen.de/promis/schlag-den-star-luna-und-lilli-schweiger-treten-als-schwestern-duo-an-art-1059838
+      - https://www.abendzeitung-muenchen.de/promis/paerchen-comeback-von-lisa-und-thomas-mueller-expertin-analysiert-koerpersprache-art-1059771
+      - https://www.abendzeitung-muenchen.de/muenchen/streifenwagen-mit-blaulicht-kollidiert-in-muenchner-innenstadt-mit-bmw-zwei-verletzte-art-1059821
+      - https://www.abendzeitung-muenchen.de/muenchen/gegen-den-trend-in-bayern-in-muenchen-wird-wieder-mehr-geheiratet-art-1065278
+      - https://www.abendzeitung-muenchen.de/bayern/nach-173-jahren-endgueltiges-aus-fuer-traditionsbrauerei-aus-bayern-art-1059743
+  - domain: augsburger-allgemeine.de
+    paywalled:
+      - https://www.augsburger-allgemeine.de/augsburg/mordfall-nina-h-augsburger-kripo-hatte-den-tatverdaechtigen-schon-seit-tagen-im-blick-109146693
+      - https://www.augsburger-allgemeine.de/illertissen/hochwasser-in-babenhausen-ein-jahr-nach-der-flut-so-leben-die-betroffenen-heute-109136634
+      - https://www.augsburger-allgemeine.de/kultur/deutsche-musikfest-2025-in-ulm-und-neu-ulm-das-ist-geboten-109146559
+      - https://www.augsburger-allgemeine.de/noerdlingen/mangel-an-schulplaetzen-was-kinder-an-der-hermann-kessler-schule-lernen-koennen-109142276
+      - https://www.augsburger-allgemeine.de/krumbach/hochwasser-in-deisenhausen-buergermeister-langbauer-verteidigt-seine-entscheidungen-und-kommunikation-109104408
+    free:
+      - https://www.augsburger-allgemeine.de/bayern/hochwasser-2024-in-schwaben-chronologie-der-flut-katastrophe-109097787
+      - https://www.augsburger-allgemeine.de/bayern/gewitter-starkregen-sturm-wo-in-bayern-am-wochenende-schweres-unwetter-droht-109146524
+      - https://www.augsburger-allgemeine.de/augsburg/das-theaterviertelfest-2025-begeistert-am-ersten-abend-augsburg-wird-froehlicher-109150666
+      - https://www.augsburger-allgemeine.de/sport/aev/bill-peters-wird-trainer-der-augsburger-panthern-neuer-aufschwung-109146888
+      - https://www.augsburger-allgemeine.de/politik/elon-musk-warum-sein-einsatz-fuer-trump-fuer-ihn-selbst-zum-risiko-wurde-109145910
+  - domain: badische-zeitung.de
+    paywalled:
+      - https://www.badische-zeitung.de/stromausfall-in-freiburg-und-dreisamtal-nicht-nur-den-badegaesten-verdirbt-fehlender-strom-den-warme
+      - https://www.badische-zeitung.de/wie-kommen-aeltere-menschen-ohne-online-banking-in-bad-krozingen-an-auszuege-ihrer-postbank-konten
+      - https://www.badische-zeitung.de/nach-dem-gletschersturz-stehen-die-menschen-im-schweizer-blatten-vor-einer-ungewissen-zukunft
+      - https://www.badische-zeitung.de/abor-und-tynna-erobern-mit-ihrem-esc-song-baller-europaweit-die-charts
+      - https://www.badische-zeitung.de/yannick-haeringer-wechselt-als-spielenden-co-trainer-zum-vfr-hausen
+    free:
+      - https://www.badische-zeitung.de/schwere-unwetter-in-teilen-baden-wuerttembergs-am-samstag-erwartet
+      - https://www.badische-zeitung.de/auf-dem-freiburger-mundenhof-sind-freiwillige-helfer-gefragt-die-buddeln-wollen-wie-die-erdmaennchen
+      - https://www.badische-zeitung.de/arbeitsmarkt-in-der-region-loerrach-zeigt-sich-im-mai-unerwartet-stabil
+      - https://www.badische-zeitung.de/regierung-bringt-erste-migrationsverschaerfungen-auf-den-weg
+      - https://www.badische-zeitung.de/deutsche-unternehmen-bei-mitarbeiterraedern-ganz-vorne-x1x
+  - domain: berliner-kurier.de
+    no_paywall: yes
+  - domain: berliner-zeitung.de
+    paywalled:
+      - https://www.berliner-zeitung.de/politik-gesellschaft/geopolitik/praesidentschaftswahlen-in-polen-mit-karol-nawrocki-wuerde-die-ukraine-kein-nato-staat-werden-li.2329247
+      - https://www.berliner-zeitung.de/kultur-vergnuegen/nadya-tolokonnikova-von-pussy-riot-maenner-sind-einfach-besser-herumzukommandieren-li.2328356
+      - https://www.berliner-zeitung.de/kultur-vergnuegen/tv-medien/boris-palmer-wir-haben-ein-repressionsklima-gegenueber-abweichenden-meinungen-geschaffen-li.2328833
+      - https://www.berliner-zeitung.de/politik-gesellschaft/neues-buch-friedrich-merz-entspricht-nicht-dem-klischee-vom-macho-li.2328900
+      - https://www.berliner-zeitung.de/politik-gesellschaft/was-die-wahlen-in-polen-fuer-deutschland-bedeuten-der-zeitgeist-wendet-sich-dem-nationalen-zu-li.2329351
+    free:
+      - https://www.berliner-zeitung.de/politik-gesellschaft/geopolitik/israels-ehrgeiziges-streben-nach-regionaler-hegemonie-li.2335887
+      - https://www.berliner-zeitung.de/kultur-vergnuegen/deniz-yuecel-vom-pen-berlin-zur-loeschung-von-maxim-biller-text-in-der-zeit-das-ist-hilflos-li.2337194
+      - https://www.berliner-zeitung.de/politik-gesellschaft/geopolitik/die-neuen-schlafwandler-ruesten-wir-uns-in-den-weltkrieg-ex-cia-experte-hat-angst-um-deutschland-li.2337156
+      - https://www.berliner-zeitung.de/open-source/skandaloese-umstaende-deshalb-fordert-ein-verrenteter-polizeibeamter-eine-rentenform-li.2326363
+      - https://www.berliner-zeitung.de/mensch-metropole/alice-weidel-ruehrt-ungarn-zu-traenen-li.2329422
+  - domain: bild.de
+    manual: yes
+    note: 'thesis rule written by hand (old 06_html_parser.R:588-626): the learner
+      proposes nothing; the samples are still checked against the rule'
+    paywalled:
+      - https://www.bild.de/politik/inland/familiennachzug-30-jahre-warten-auf-ein-visum-nach-deutschland-685174f85cc1ca15643dfcb7
+      - https://www.bild.de/unterhaltung/stars-und-leute/robert-und-carmen-geiss-security-experte-analysiert-video-vom-ueberfall-6855189f0c59a634e87d362b
+      - https://www.bild.de/unterhaltung/stars-und-leute/robert-und-carmen-geiss-security-experte-analysiert-video-vom-ueberfall-6855189f0c59a634e87d362b
+      - https://www.bild.de/leben-wissen/schnarchen-gibt-es-bald-eine-pille-die-hilft-685501095cc1ca15643e2e3e
+      - https://www.bild.de/sport/fussball/sv-elversberg-welche-spieler-jetzt-unter-beobachtung-stehen-684fe4369057b30c1b89bae7
+    free:
+      - https://www.bild.de/regional/berlin/riesen-ansturm-auf-mary-jane-berlin-box-legende-mike-tyson-auf-groesster-kiffer-messe-685581dc39a11c6e7bb08444
+      - https://www.bild.de/sport/fussball/bayer-leverkusen-florian-wirtz-erklaert-darum-gehe-ich-wirklich-zum-fc-liverpool-6855ade79725c2004ffc1c81
+      - https://www.bild.de/news/ausland/radfahrer-stuerzt-fast-100-meter-tief-in-gardasee-6855b0bc5cc1ca15643e3bd2
+      - https://www.bild.de/regional/sachsen-anhalt/fahndung-andy-b-soll-auf-ex-schwiegermutter-56-eingestochen-haben-6855adf03aeb3a0d5ea97221
+      - https://www.bild.de/unterhaltung/tv-fernsehformate/daniela-katzenberger-die-katze-war-beim-beauty-doc-6855bb695cc1ca15643e3c76
+  - domain: bnn.de
+    paywalled:
+      - https://bnn.de/pforzheim/pforzheim-stadt/grosser-erfolg-fuer-pforzheim-zahl-der-csd-teilnehmer-macht-hoffnung
+      - https://bnn.de/karlsruhe/karlsruhe-stadt/weststadt/kult-geschaeft-kehrt-in-die-karlsruher-weststadt-zurueck
+      - https://bnn.de/kraichgau/bruchsal/sollte-ich-bettlern-geld-geben-das-raet-die-bruchsaler-caritas
+      - https://bnn.de/karlsruhe/ettlingen/bad-herrenalb/bad-herrenalber-pflege-app-soll-anderen-das-leben-erleichtern
+      - https://bnn.de/karlsruhe/karlsruher-haar-stylistin-gepflegte-graue-haare-koennen-toll-aussehen
+    free:
+      - https://bnn.de/karlsruhe/karlsruhe-stadt/rintheim/wohnmobil-brennt-in-karlsruhe-rintheim-vollstaendig-aus-zwei-personen-schwer-verletzt
+      - https://bnn.de/mittelbaden/baden-baden/mamma-lina-feiert-meistertitel-des-ssc-neapel-mit-tausend-gratis-pizzas
+      - https://bnn.de/karlsruhe/karlsruher-norden/eggenstein-leopoldshafen/motorradfahrer-bei-unfall-bei-eggenstein-leopoldshafen-schwer-verletzt
+      - https://bnn.de/karlsruhe/badeseen-in-der-region-mit-gastronomie-angebot
+      - https://bnn.de/kraichgau/bretten/brettener-firma-lindoerfer-steiner-stellt-seit-30-jahren-nachhaltige-transportloesungen-her
+  - domain: br.de
+    no_paywall: yes
+  - domain: businessinsider.de
+    paywalled:
+      - https://www.businessinsider.de/wirtschaft/gold-etfs-anleihen-so-schuetzt-ihr-euer-geld-nach-der-nahost-eskalation/
+      - https://www.businessinsider.de/wirtschaft/mobility/vw-ohne-werk-in-wolfsburg-was-autobauer-bereits-pruefen/
+      - https://www.businessinsider.de/wirtschaft/dedalus-und-charite-so-hat-das-kammergericht-entschieden/
+      - https://www.businessinsider.de/gruenderszene/business/dieser-deal-ist-tot-warum-fuer-mcmakler-ein-interner-streit-gefaehrlich-werden-kann/
+      - https://www.businessinsider.de/wirtschaft/ceo-von-goldman-sachs-im-interview-ueber-trumps-politik/
+    free:
+      - https://www.businessinsider.de/wirtschaft/so-wirkt-sich-die-lage-in-den-usa-auf-das-lufthansa-geschaeft-aus/
+      - https://www.businessinsider.de/wirtschaft/ifo-institut-oekonomen-korrigieren-konjunktur-prognose/
+      - https://www.businessinsider.de/wirtschaft/die-generation-z-nutzt-google-fuers-shoppen-amazon-unter-druck/
+      - https://www.businessinsider.de/politik/deutschland/causa-gelbhaar-gruenen-bericht-weist-auf-politische-intrige/
+      - https://www.businessinsider.de/politik/wir-stehen-erst-am-anfang-warum-der-krieg-zwischen-iran-und-israel-einen-flaechenbrand-ausloesen-koennte/
+  - domain: derwesten.de
+    no_paywall: yes
+  - domain: echo24.de
+    no_paywall: yes
+  - domain: epochtimes.de
+    manual: yes
+    note: 'thesis rule written by hand (old 06_html_parser.R:588-626): the learner
+      proposes nothing; the samples are still checked against the rule'
+    paywalled:
+      - https://www.epochtimes.de/vital/gesundheit/wenn-die-zellkraftwerke-streiken-so-helfen-sie-ihren-mitochondrien-a5160846.html?ea_src=frontpage&ea_pos=col-middle&ea_elmt=main-articles&ea_cnt=1
+      - https://www.epochtimes.de/politik/deutschland/kippt-die-oerr-beitragspflicht-klaegerseite-sieht-gute-chancen-auf-erfolg-a5157471.html?ea_src=frontpage&ea_pos=col-middle&ea_elmt=main-articles&ea_cnt=4
+      - https://www.epochtimes.de/wirtschaft/gold-koennte-zur-gefahr-werden-ezb-warnt-vor-globalem-finanzbeben-a5159929.html?ea_src=frontpage&ea_pos=col-middle&ea_elmt=main-articles&ea_cnt=5
+      - https://www.epochtimes.de/politik/deutschland/verfassungsschutzbericht-2024-welche-auslaendischen-nachrichtendienste-gefaehrden-deutschlands-interessen-a5160129.html?ea_src=frontpage&ea_pos=col-middle&ea_elmt=main-articles&ea_cnt=6
+      - https://www.epochtimes.de/politik/deutschland/berlin-senat-will-waelder-fuer-windkraftanlagen-lichten-a5159862.html?ea_src=frontpage&ea_pos=col-middle&ea_elmt=main-articles&ea_cnt=7
+    free:
+      - https://www.epochtimes.de/politik/ausland/die-macht-der-wahrheit-haelt-amerika-eine-geheimwaffe-gegen-das-kommunistische-china-in-der-hand-a5153708.html?ea_src=frontpage&ea_pos=col-middle&ea_elmt=top-article&ea_cnt=1
+      - https://www.epochtimes.de/politik/deutschland/winterurlaub-hauptsaison-beginnt-skipaesse-sind-teuer-geworden-a5335459.html?ea_src=category&ea_pos=col-middle&ea_elmt=feed&ea_cnt=2
+      - https://www.epochtimes.de/china/wie-sich-falun-gong-in-den-90er-jahren-verbreitete-und-china-veraenderte-a5132209.html?ea_src=frontpage&ea_pos=col-middle&ea_elmt=top-article&ea_cnt=3
+      - https://www.epochtimes.de/politik/ausland/ticker-nahost-eskalation-china-sagte-iran-unterstuetzung-zu-london-verlegt-kampfflugzeuge-a5159585.html?ea_src=frontpage&ea_pos=col-middle&ea_elmt=hot-topic&ea_cnt=1
+      - https://www.epochtimes.de/politik/deutschland/wachsende-regionale-unterschiede-in-der-bevoelkerungsentwicklung-a5335707.html?ea_src=category&ea_pos=col-middle&ea_elmt=feed&ea_cnt=1
+  - domain: faz.net
+    manual: true
+    note: 'learned in the thesis, then edited by hand (text_keywords, 21 selectors that the learner does not produce; checked 2026-12-11 by reproducing the thesis rules from the stored samples): the learner proposes nothing; the samples are still checked against the rule'
+    paywalled:
+      - https://www.faz.net/aktuell/politik/usa-unter-trump/proteste-in-l-a-die-militarisierung-der-amerikanischen-politik-110535011.html
+      - https://www.faz.net/aktuell/politik/ausland/wie-reagiert-iran-khameneis-optionen-nach-israels-angriff-110536959.html
+      - https://www.faz.net/aktuell/politik/inland/warum-wurde-lars-klingbeil-so-abgestraft-und-was-heisst-das-fuer-die-koalition-110563991.html
+      - https://www.faz.net/aktuell/wirtschaft/aus-fuer-familienreservierung-deutsche-bahn-als-eierlegende-wollmilchsau-110535800.html
+      - https://www.faz.net/aktuell/politik/ausland/nach-israels-angriff-auf-iran-wie-die-bundesregierung-auf-die-lage-im-nahen-osten-regiert-110535706.html
+    free:
+      - https://www.faz.net/aktuell/politik/krieg-in-nahost/liveticker-iran-israel-israels-verteidigungsminister-teheran-brennt-19972506.html
+      - https://www.faz.net/aktuell/gesellschaft/tiere/vechta-alligator-loest-suchaktion-aus-110537229.html
+      - https://www.faz.net/aktuell/wirtschaft/immobilien-wohnen/wie-vonovia-mit-seriellem-bauen-die-kaltmiete-senken-will-110793491.html
+      - https://www.faz.net/aktuell/finanzen/millennials-muessen-fuer-immobilienkauf-im-schnitt-14-jahre-sparen-accg-200365564.html
+      - https://www.faz.net/aktuell/politik/ausland/eu-generalstaatsanwaeltin-auch-die-klassische-mafia-verlagert-ihr-geschaeft-accg-110803954.html
+  - domain: fnp.de
+    no_paywall: yes
+  - domain: fr.de
+    no_paywall: yes
+  - domain: frankenpost.de
+    paywalled:
+      - https://www.frankenpost.de/inhalt.bei-thurnau-auto-brennt-auf-der-a-70-lichterloh.c1b61788-f47b-478f-aa52-3dc78b268922.html
+      - https://www.frankenpost.de/inhalt.bischofsgruen-naturerlebnis-auch-fuer-sehbeeintraechtigte.3b49d1d2-092c-4c04-b643-2a0b112efc6c.html
+      - https://www.frankenpost.de/inhalt.aerger-wegen-baustelle-anwohner-beklagt-schildbuergerstreich.942c6cb1-c923-4c9e-a49b-167fe78c545e.html
+      - https://www.frankenpost.de/inhalt.ehemaliges-fernweh-diner-so-fallen-die-reaktionen-auf-den-neuen-paechter-aus.96da7182-e9bd-44c3-b7ad-ca48f064cf58.html
+      - https://www.frankenpost.de/inhalt.neues-lokal-in-arzberg-nu-oins-geht-in-der-alten-villa.7a372da0-5141-464d-b7ed-fc8ee5e203b5.html
+    free:
+      - https://www.frankenpost.de/inhalt.muechberg-verletzte-bei-motorradunfaellen.8cc2dbce-79d9-4f26-ae33-f70681a08553.html
+      - https://www.frankenpost.de/inhalt.ohne-helm-unterwegs-radfahrer-lebensgefaehrlich-verletzt.ce533182-a2e4-4b18-97e3-40ad00eb66cb.html
+      - https://www.frankenpost.de/inhalt.muechberg-verletzte-bei-motorradunfaellen.8cc2dbce-79d9-4f26-ae33-f70681a08553.html
+      - https://www.frankenpost.de/inhalt.parade-und-proteste-no-kings-landesweite-proteste-gegen-trump-kommen-in-gang.da8a9184-613c-4aa2-aab9-67efbb7e1b2e.html
+  - domain: freiepresse.de
+    manual: yes
+    note: 'thesis rule written by hand (old 06_html_parser.R:588-626): the learner
+      proposes nothing; the samples are still checked against the rule'
+    paywalled:
+      - https://www.freiepresse.de/vogtland/plauen/nazi-schmiererei-in-elsterberger-parkanlage-entdeckt-artikel14070320
+      - https://www.freiepresse.de/vogtland/reichenbach/85-jaehriger-autofahrer-verursacht-in-reichenbach-groesseren-auffahrunfall-artikel14070331
+      - https://www.freiepresse.de/vogtland/reichenbach/last-minute-geschenke-welche-geheimtipps-reichenbacher-haendler-auf-lager-haben-artikel14069531
+      - https://www.freiepresse.de/chemnitz/ehemaliger-ferioli-betreiber-in-chemnitz-meldet-insolvenz-an-artikel14068928
+      - https://www.freiepresse.de/erzgebirge/marienberg/zwischen-zypern-und-erzgebirge-eine-auswanderer-familie-kommt-jedes-jahr-auf-den-marienberger-weihnachtsmarkt-artikel14069592
+    free:
+      - https://www.freiepresse.de/sport/basketball/niners-chemnitz/auswaertssieg-auf-der-radrennbahn-niners-chemnitz-gewinnen-nach-zaghafter-leistungssteigerung-in-litauen-artikel14069756
+      - https://www.freiepresse.de/erzgebirge/marienberg/erstes-weihnachten-ohne-mutter-kameraden-der-jugendfeuerwehr-zoeblitz-verlieren-mutti-an-nikolaustag-artikel14068371
+      - https://www.freiepresse.de/zwickau/glauchau/leser-helfen-in-glauchau-wie-zwei-baeckereien-den-lebensfrohen-toni-und-seine-familie-unterstuetzen-artikel14069140
+      - https://www.freiepresse.de/zwickau/werdau/eispiraten-crimmitschau-und-das-erste-weihnachtsliedersingen-welche-musiker-am-sonntag-ins-kunsteisstadion-im-sahnpark-kommen-artikel14070090
+      - https://www.freiepresse.de/nachrichten/sachsen/es-ging-nicht-anders-krebskranke-dresdner-influencerin-patrice-aminati-trennt-sich-von-ihrem-mann-artikel14070081
+  - domain: heidelberg24.de
+    no_paywall: yes
+  - domain: heise.de
+    paywalled:
+      - https://www.heise.de/ratgeber/Lipsync-Videos-selber-machen-kostenlos-und-ohne-Cloud-10290980.html
+      - https://www.heise.de/ratgeber/Photovoltaik-Ueberblick-fuer-Einsteiger-Von-Balkonkraftwerk-bis-Zukunftstrends-10452281.html
+      - https://www.heise.de/hintergrund/Gehaelter-2025-Das-verdienen-Softwareentwickler-in-Deutschland-10359655.html
+      - https://www.heise.de/ratgeber/Web-Notizbuch-ohne-Cloud-Mit-TiddlyWiki-Wissen-in-einer-HTML-Datei-organisieren-10451570.html
+      - https://www.heise.de/ratgeber/Waermepumpe-selbst-kaufen-und-anschliessen-10385208.html
+    free:
+      - https://www.heise.de/news/Oakley-Meta-HSTN-Erste-KI-Sportbrille-vorgestellt-10453218.html
+      - https://www.heise.de/news/16-Milliarden-Zugangsdaten-Kein-neuer-Leak-viele-alte-Daten-10453723.html
+      - https://www.heise.de/news/Milliardenprojekt-einer-KI-Gigafabrik-deutscher-Tech-Firmen-vorerst-gescheitert-10453677.html
+      - https://www.heise.de/hintergrund/Was-sich-bei-den-VMware-Alternativen-gerade-tut-10452540.html
+      - https://www.heise.de/news/Garantierte-Updates-und-Reparierbarkeit-fuer-Smartphones-in-der-EU-ab-20-Juni-10447689.html
+  - domain: karlsruhe-insider.de
+    no_paywall: yes
+  - domain: kreiszeitung.de
+    no_paywall: yes
+  - domain: manager-magazin.de
+    paywalled:
+      - https://www.manager-magazin.de/unternehmen/handel/orthomol-neuer-verkaufsversuch-bei-hoehle-der-loewen-juror-nils-glagau-a-33ca13f4-aa3c-489f-87d5-7d67f40f188d
+      - https://www.manager-magazin.de/unternehmen/autoindustrie/elon-musk-schafft-tesla-mit-den-robotaxis-den-turnaround-a-5fef4e75-10b7-47c9-a907-573f49a64dcb
+      - https://www.manager-magazin.de/unternehmen/handel/orthomol-neuer-verkaufsversuch-bei-hoehle-der-loewen-juror-nils-glagau-a-33ca13f4-aa3c-489f-87d5-7d67f40f188d
+      - https://www.manager-magazin.de/unternehmen/industrie/e-bike-hersteller-gebrochene-rahmen-unzufriedene-kunden-hohe-verluste-a-bc7a42aa-6a19-4ad7-b1b0-52ac429bb702
+      - https://www.manager-magazin.de/finanzen/geldanlage/lars-windhorst-wie-der-hochrisikoinvestor-seine-glaeubiger-weiter-narrt-a-902ea5b6-47de-49ee-b7bc-c76033e3a291
+    free:
+      - https://www.manager-magazin.de/unternehmen/industrie/thyssenkrupp-ceo-miguel-lopez-erhaelt-neuen-vertrag-bis-2031-a-1eeed719-74b2-493f-9cc1-c4a57465084e
+      - https://www.manager-magazin.de/unternehmen/tech/start-ups-eu-plant-milliarden-investitionen-gegen-abwanderung-von-unicorns-a-221a2069-87b1-48bc-b1f5-f58953d19198
+      - https://www.manager-magazin.de/ueber-uns/tesla-orthomol-stellantis-sap-celonis-das-war-freitag-20-6-2025-a-0babd85e-6e28-41b2-9474-f9a492751931
+      - https://www.manager-magazin.de/unternehmen/autoindustrie/maserati-stellantis-erwaegt-offenbar-verkauf-der-luxusmarke-a-83b951c0-2389-4a0d-b11e-d6f4ea1e761c
+      - https://www.manager-magazin.de/unternehmen/lego-groesstes-legoland-der-welt-oeffnet-offiziell-am-5-juli-in-shanghai-a-80cc527d-7bac-4665-b03d-4d316fcd8f43
+  - domain: mdr.de
+    no_paywall: yes
+  - domain: mopo.de
+    paywalled:
+      - https://www.mopo.de/hamburg/gericht/sonst-kommen-boese-jungs-wurde-chef-von-traditions-italiener-in-hamburg-erpresst/
+      - https://www.mopo.de/im-norden/schleswig-holstein/ehemalige-goering-villa-auf-sylt-schon-verkauft-das-sagt-sothebys/
+      - https://www.mopo.de/hamburg/exklusiv-der-sadist-aus-dem-kinderzimmer-jetzt-spricht-der-vater-von-white-tiger/
+      - https://www.mopo.de/hamburg/eimsbuetteler-nachrichten/beiersdorf-campus-waechst-neues-zentrum-soll-kraefte-buendeln/
+      - https://www.mopo.de/hamburg/nach-endlosen-baustellen-es-geht-voran-am-jungfernstieg/
+    free:
+      - https://www.mopo.de/hamburg/polizei/nach-sexualdelikt-in-hamburg-fotos-aus-ueberwachungskamera-verrieten-ihn/
+      - https://www.mopo.de/im-norden/schleswig-holstein/ploetzlich-brennt-der-trecker-feuerwehr-grosseinsatz-im-norden/
+      - https://www.mopo.de/hamburg/umstrittene-neue-oper-architekturwettbewerb-beginnt/
+      - https://www.mopo.de/sport/fussball/skandaloese-szenen-bei-der-klub-wm-trump-droht-fussball-fans/
+      - https://www.mopo.de/im-norden/schleswig-holstein/fahrzeug-brennt-auf-autobahn-bei-hamburg-ein-verletzter-und-sperrung/
+  - domain: n-tv.de
+    no_paywall: yes
+  - domain: ndr.de
+    no_paywall: yes
+  - domain: news.de
+    no_paywall: yes
+  - domain: newsflash24.de
+    no_paywall: yes
+  - domain: nordkurier.de
+    no_paywall: yes
+  - domain: noz.de
+    manual: yes
+    note: 'thesis rule written by hand (old 06_html_parser.R:588-626): the learner
+      proposes nothing; the samples are still checked against the rule'
+    paywalled:
+      - https://www.noz.de/lokales/osnabrueck/artikel/osnabrueck-sorge-um-gerechten-zugang-zur-privaten-medizin-uni-48878159
+      - https://www.noz.de/lokales/lingen/artikel/lingen-kritik-an-behoerden-kommunikation-nach-grossbrand-bei-rosen-48876645
+      - https://meine.noz.de/angebote/nozplus-probemonat99?itm_source=website&itm_medium=button&itm_campaign=plusabo&abt=24072204
+      - https://www.noz.de/deutschland-welt/politik/artikel/white-tiger-und-gruppe-764-kind-stirbt-nach-online-terror-48872028
+      - https://www.noz.de/lokales/osnabrueck/artikel/osnabrueck-abitur-am-abendgymnasium-drei-wege-zum-abschluss-48868155
+    free:
+      - https://www.noz.de/lokales/osnabrueck/artikel/erdbeeren-zum-selbsternten-2025-glandorf-bad-iburg-belm-melle-47017586
+      - https://www.noz.de/lokales/polizeimeldungen-osnabrueck/artikel/toedlicher-unfall-bei-festival-in-stemwede-kind-unter-radlader-48878199
+      - https://www.noz.de/deutschland-welt/niedersachsen/artikel/rueckreise-vom-schulausflug-maedchen-geraten-in-schlaegerei-48875922
+      - https://www.noz.de/deutschland-welt/niedersachsen/artikel/so-wird-das-wetter-am-wochenende-20-bis-226-in-niedersachsen-48872566
+      - https://www.noz.de/deutschland-welt/niedersachsen/artikel/axel-von-der-ohe-will-oberbuergermeister-von-hannover-werden-48879973
+  - domain: presseportal.de
+    no_paywall: yes
+  - domain: rollingstone.de
+    no_paywall: yes
+  - domain: rp-online.de
+    paywalled:
+      - https://rp-online.de/nrw/staedte/toenisvorst/toenisvorst-beeren-und-aprikosen-selber-pfluecken_aid-129455641
+      - https://rp-online.de/nrw/staedte/duesseldorf/kultur/guns-n-roses-in-duesseldorf-38000-fans-feiern-bei-drei-stunden-hardrock_aid-129523755
+      - https://rp-online.de/nrw/staedte/duesseldorf/volksbank-duesseldorf-neuss-riskante-finanzierung-von-immobilien-projekten_aid-128463579
+      - https://rp-online.de/nrw/staedte/grevenbroich/grevenbroich-hype-figur-labubu-in-innenstadt-erhaeltlich_aid-129467805
+      - https://rp-online.de/nrw/staedte/goch/gerichtsprozess-angeklagter-soll-frau-in-ehemaliger-kirche-in-goch-vergewaltigt-haben_aid-129268601
+    free:
+      - https://rp-online.de/politik/ausland/nahostkonflikt/nahost-konflikt-die-angst-vor-einem-zweiten-gaza_aid-129576227
+      - https://rp-online.de/kultur/hamburg-ballett-streicht-stuecke-von-demis-volpi-vom-spielplan_aid-129522085
+      - https://rp-online.de/sport/fussball/bayer-04/fc-liverpool-florian-wirtz-wechselt-fuer-rekordsumme-von-bayer-04-leverkusen-nach-england_aid-128982091
+      - https://rp-online.de/nrw/staedte/meerbusch/meerbusch-unbekannte-entsorgen-illegal-abgerissenes-gartenhaus_aid-129626811
+      - https://rp-online.de/nrw/freizeit/hitze-sommer-2025-in-nrw-15-orte-die-fuer-abkuehlung-sorgen_bid-9542159#0
+  - domain: rtl.de
+    no_paywall: yes
+  - domain: ruhr24.de
+    no_paywall: yes
+  - domain: schwaebische.de
+    no_paywall: yes
+  - domain: shz.de
+    manual: yes
+    note: 'thesis rule written by hand (old 06_html_parser.R:588-626): the learner
+      proposes nothing; the samples are still checked against the rule'
+    paywalled:
+      - https://www.shz.de/lokales/neumuenster/artikel/eigenes-caf-nach-flucht-aus-der-ukraine-48872324
+      - https://www.shz.de/deutschland-welt/schleswig-holstein/artikel/sicherheitskonferenz-in-kiel-warum-die-ostsee-gefaehrlicher-wird-48856156
+      - https://www.shz.de/lokales/flensburg/artikel/skurriler-sch-job-flensburg-sucht-einen-klo-ingenieur-48862208
+      - https://www.shz.de/lokales/elmshorn-barmstedt/artikel/experte-goldschakal-ist-auch-im-kreis-pinneberg-angekommen-48857110
+      - https://www.shz.de/lokales/bredstedt/artikel/haubarg-thiessenhof-sanierung-des-reetdachs-als-familienprojekt-48861554
+    free:
+      - https://www.shz.de/lokales/bargteheide-ahrensburg/artikel/ottilie-reimers-aelteste-frau-aus-sh-in-grosshansdorf-gestorben-48880939
+      - https://www.shz.de/lokales/rendsburg/artikel/buedelsdorf-zwei-braende-an-einer-nacht-polizei-sucht-zeugen-48876895
+      - https://www.shz.de/lokales/elmshorn-barmstedt/artikel/elmshorn-steakhaus-muss-verkauf-von-fleisch-und-fisch-stoppen-48877365
+      - https://www.shz.de/sport/hsv/artikel/der-countdown-fuer-den-hsv-und-selke-laeuft-48877220
+      - https://www.shz.de/deutschland-welt/schleswig-holstein/artikel/goldschakal-auf-sylt-gericht-verbietet-abschuss-erneut-48880482
+  - domain: spiegel.de
+    paywalled:
+      - https://www.spiegel.de/sport/fussball/florian-wirtz-darum-geht-er-zum-fc-liverpool-und-nicht-zum-fc-bayern-muenchen-a-47678893-9a12-4d51-be31-d6b9611e50a8
+      - https://www.spiegel.de/politik/deutschland/krieg-in-nahost-so-versucht-europa-das-comeback-in-der-iran-diplomatie-a-d3e93f9f-a89b-44c9-8714-42b211d621f2
+      - https://www.spiegel.de/ausland/israel-und-iran-was-trumps-zoegern-fuer-den-kriegsverlauf-bedeutet-a-99e2bf40-7548-417e-b27c-6835404f42cd
+      - https://www.spiegel.de/politik/deutschland/nato-gipfel-in-den-haag-feind-im-innern-a-435cb651-031c-4f88-8a08-ae857eb2d3dd
+      - https://www.spiegel.de/wissenschaft/corona-neue-variante-nb-1-8-1-impfung-long-covid-experte-von-der-charite-klaert-auf-a-b7ae8a7a-087a-460e-8af6-c35da1944999
+    free:
+      - https://www.spiegel.de/auto/elektroauto-kaufen-schweizer-bundesamt-hielt-heikle-studie-zur-oekobilanz-von-e-autos-zurueck-a-c465d53c-7f77-4751-a152-f91f77daf336
+      - https://www.spiegel.de/ausland/los-angeles-kein-ice-in-l-a-proteste-nach-vorfall-am-dodgers-stadion-a-a8ad94f0-1b86-4e82-9606-0ec06f9c9987
+      - https://www.spiegel.de/sport/fussball/florian-wirtz-und-kai-havertz-die-teuersten-deutschen-spieler-a-07a8de13-db2d-4e07-89e4-89732a6406a1
+      - https://www.spiegel.de/ausland/israel-gaza-konflikt-eu-bericht-sieht-vertragsbruch-durch-israel-in-gaza-a-1e7eb153-4058-4096-8aa4-aebfbff9b246
+      - https://www.spiegel.de/ausland/ukraine-krieg-wladimir-putin-bekraeftigt-seine-kriegsdoktrin-fuer-die-ukraine-a-84576bd2-8176-40e9-a89e-1030b688b002
+  - domain: stuttgarter-zeitung.de
+    paywalled:
+      - https://www.stuttgarter-zeitung.de/inhalt.krawallnacht-stuttgart-2020-studentin-5-jahre-danach.7596be51-b4b3-4349-8193-eefe7712e758.html
+      - https://www.stuttgarter-zeitung.de/inhalt.urteil-in-stuttgart-wegen-eines-blickes-zugestochen-haft-fuer-drei-brueder.f8d47e7e-6b40-470b-9327-6e3ab934656b.html
+      - https://www.stuttgarter-zeitung.de/inhalt.mode-kennt-kein-alter-in-diesem-esslinger-laden-arbeitet-eine-shopping-queen-mit-80-jahren.1f696f61-e81f-4825-a6ca-cc4f3f1f3eb3.html
+      - https://www.stuttgarter-zeitung.de/inhalt.vogeltod-in-gaisburg-kraehen-und-falken-auf-taubenjagd.5d70534c-794c-406d-83cb-171cbd08d50c.html
+      - https://www.stuttgarter-zeitung.de/inhalt.ob-wahl-in-leonberg-bayerische-aristokratin-gegen-buergerlichen-vom-rhein.f314b8aa-3c86-4ca3-88e7-38389b98b74f.html#cxrecs_s
+    free:
+      - https://www.stuttgarter-zeitung.de/inhalt.wegen-drecksarbeit-aussage-didi-hallervorden-erstattet-strafanzeige-gegen-kanzler-merz.997b0eb3-6b7f-4610-a1d8-ff5994ceb8c2.html
+      - https://www.stuttgarter-zeitung.de/inhalt.konflikt-mit-dem-iran-luftwaffe-fliegt-deutsche-aus-israel-aus.16f4ffa5-0499-4287-8bd9-36d2095be51d.html
+      - https://www.stuttgarter-zeitung.de/inhalt.marktfuehrer-aus-kirchheim-n-camping-spezialist-herzog-ist-insolvent.1904a557-d322-4b4b-8b63-6a5b6eade8a0.html
+      - https://www.stuttgarter-zeitung.de/inhalt.seltener-nachwuchs-in-der-wilhelma-schneeleopard-in-stuttgart-geboren.00043330-856a-41d6-8344-7ed4e88361d2.html#cxrecs_s
+      - https://www.stuttgarter-zeitung.de/inhalt.einbruch-in-leonberg-bewohner-werden-im-schlaf-ausgeraubt.a1e04abd-a496-4615-b6ec-11632e6283e1.html#cxrecs_s
+  - domain: swp.de
+    paywalled:
+      - https://www.swp.de/wirtschaft/milchbaeuerin-aus-altheimalb-es-gibt-keine-konstante-78110905.html
+      - https://www.swp.de/lokales/horb/mehrwertsteuer-auf-parkplaetze-boris-palmer-erzaehlt-von-absurdem-buerokratie-beispiel-bei-besuch-in-horb-78131071.html
+      - https://www.swp.de/sport/ssv-ulm/trainingsauftakt-des-ssv-ulm-spatzen-starten-in-die-drittliga-vorbereitung-78133172.html
+      - https://www.swp.de/sport/sport-ulm-alb-donau-kreis/ratiopharm-ulm-im-bbl-finale-doppeldecker-hype-selbstbewusste-ulmer-reisen-mit-hunderten-fans-nach-muenchen-78133778.html
+      - https://www.swp.de/lokales/ulm/illegale-schlachtung-in-blaustein-schaf-in-garage-ohne-betaeubung-getoetet-78134026.html
+    free:
+      - https://www.swp.de/baden-wuerttemberg/prozess-in-stuttgart-nach-messerattacke-langehaftstrafen-fuer-brueder-aus-grossfamilie-78134765.html
+      - https://www.swp.de/lokales/neu-ulm/eltern-in-alarmbereitschaft-mann-verfolgt-in-neu-ulm-maedchen-und-belaestigt-es-78134450.html
+      - https://www.swp.de/panorama/endlich-frei-jungbaer-wird-nach-zwei-jahren-von-plastik-kragen-befreit-78134558.html
+      - https://www.swp.de/lokales/reutlingen/sexuelle-belaestigung-maenner-begrabschen-vier-maedchen-im-freibad-78134542.html
+      - https://www.swp.de/unterhaltung/tv/gntm-2025-gewinner-78128621.html
+  - domain: swr.de
+    no_paywall: yes
+  - domain: swr3.de
+    no_paywall: yes
+  - domain: t3n.de
+    paywalled:
+      - https://t3n.de/news/karriereberater-verraet-wann-es-definitiv-zeit-ist-den-job-zu-verlassen-1691413/
+      - https://t3n.de/news/meta-ki-forscherin-warnt-vor-autonomen-agenten-1691190/
+      - https://t3n.de/news/selbststaendigkeit-stundenlohn-berechnen-mit-dieser-formel-1693156/
+      - https://t3n.de/news/payment-allianz-revolut-unzer-wero-1693448/
+      - https://t3n.de/news/sparen-kinder-juniordepot-1692577/
+    free:
+      - https://t3n.de/news/chatgpt-einfluss-sprache-delve-effekt-1693866/
+      - https://t3n.de/news/42-prozent-haben-im-flieger-schon-heimlich-den-flugmodus-deaktiviert-darum-solltest-du-das-nicht-machen-1693863/
+      - https://t3n.de/news/arbeitsmarkt-deutschland-jobsicherheit-immer-wichtiger-1693825/
+      - https://t3n.de/news/e-auto-urlaub-akku-schonen-1693858/
+      - https://t3n.de/news/neues-ki-tool-was-kann-der-videogenerator-von-midjourney-1693820/
+  - domain: tag24.de
+    no_paywall: yes
+  - domain: tagesspiegel.de
+    paywalled:
+      - https://www.tagesspiegel.de/internationales/israels-premier-und-sein-krieg-gegen-den-iran-die-unerbittliche-mission-des-benjamin-netanjahu-13883206.html
+      - https://www.tagesspiegel.de/kultur/ich-glaube-mama-konnen-wir-langer-verarschen-als-heidi-bill-und-tom-kaulitz-im-interview-13880722.html
+      - https://www.tagesspiegel.de/gesellschaft/wer-bin-ich-ohne-meine-arbeit-wie-ich-die-angst-vor-der-rente-verlor-13864096.html
+      - https://www.tagesspiegel.de/berlin/der-perfekte-sundowner-in-berlin-zwolf-lokale-vor-denen-sie-garantiert-abendsonne-abkriegen-13864783.html
+      - https://www.tagesspiegel.de/berlin/anstieg-um-27-prozent-diese-storungen-legten-den-berliner-s-bahn-verkehr-lahm-13881022.html
+    free:
+      - https://www.tagesspiegel.de/internationales/liveblog/komplexester-einsatz-unserer-geschichte-israels-armee-erwartet-kein-baldiges-ende-des-krieges-10586281.html
+      - https://www.tagesspiegel.de/wirtschaft/strompreis-ranking-deutschland-zahlt-weltweit-am-funftmeisten-fur-strom-13888486.html
+      - https://www.tagesspiegel.de/berlin/exzellente-voraussetzungen-fur-abkuhlung-berliner-und-brandenburger-gewasser-durchweg-ausgezeichnet--mit-zwei-ausnahmen-13886836.html
+      - https://www.tagesspiegel.de/berlin/ich-kann-unmoglich-urlaub-machen-wo-40-prozent-nazis-wahlen-so-reagiert-die-tagesspiegel-community-auf-beschwerden-brandenburger-gastwirte-13886266.html
+      - https://www.tagesspiegel.de/internationales/europaer-und-iraner-wollen-gesprache-fortsetzen-hat-diplomatie-im-festgefahrenen-konflikt-eine-chance-13889260.html
+  - domain: taz.de
+    no_paywall: yes
+  - domain: volksstimme.de
+    manual: yes
+    note: 'thesis rule written by hand (old 06_html_parser.R:588-626): the learner
+      proposes nothing; the samples are still checked against the rule'
+    paywalled:
+      - https://www.volksstimme.de/lokal/magdeburg/extreme-belastung-anwohner-schreiben-brandbrief-wegen-festival-4069999
+      - https://www.volksstimme.de/lokal/wolmirstedt/zahnarzt-verzoegerung-praxisumbau-baustelle-fachkraeftemangel-4069072
+      - https://www.volksstimme.de/lokal/magdeburg/mvb-baustelle-strassenbahn-autohaus-umzug-enteignung-4069441
+      - https://www.volksstimme.de/lokal/magdeburg/magdeburger-forderschule-hat-jetzt-mehr-platz-fur-berufsschuler-4069884
+      - https://www.volksstimme.de/lokal/magdeburg/flugplatz-ausbau-stadtrat-betreiber-fluglaerm-erweiterung-4069442
+    free:
+      - https://www.volksstimme.de/blaulicht/gardelegen/pferdeschaender-tierquaelerei-polizei-ermittlungen-sodomie-4069812
+      - https://www.volksstimme.de/lokal/magdeburg/grosses-finale-tiktok-koch-singh-laly-grillt-fur-bauarbeiter-auf-ringbrucke-4069461
+      - https://www.volksstimme.de/lokal/magdeburg/seit-uber-60-jahren-ein-paar-magdeburger-feiern-diamanthochzeit-4069683
+      - https://www.volksstimme.de/sachsen-anhalt/dwd-wetter-sommer-juni-sonne-gewitter-sturm-4004961
+      - https://www.volksstimme.de/blaulicht/magdeburg/unfall-kannenstieg-motorradfahrer-auto-polizei-krankenhaus-4069946
+  - domain: wa.de
+    no_paywall: yes
+  - domain: watson.de
+    no_paywall: yes
+  - domain: welt.de
+    paywalled:
+      - https://www.welt.de/sport/fussball/bundesliga/fc-bayern-muenchen/plus256278164/fc-bayern-karl-heinz-rummenigge-das-wahre-problem-haben-moeglicherweise-noch-nicht-alle-erkannt.html
+      - https://www.welt.de/politik/ausland/plus256283500/iran-mission-gabelstapler-israels-weg-in-die-atomanlage-fordo.html
+      - https://www.welt.de/debatte/plus256274686/angriff-auf-iran-israels-militaer-hat-geschafft-was-legionen-von-diplomaten-nicht-gelang.html
+      - https://www.welt.de/politik/deutschland/plus256279980/gesundheitskosten-wer-kuenftig-die-krankenversicherung-von-buergergeld-empfaengern-zahlen-soll.html?source=puerto-reco-2_ABC-V46.0.B_max_engage
+      - https://www.welt.de/wirtschaft/plus256282016/arcelormittal-das-stahl-aus-offenbart-den-deutschen-energie-irrweg.html?source=puerto-reco-2_ABC-V46.0.B_max_engage
+    free:
+      - https://www.welt.de/politik/deutschland/article256281268/haft-in-budapest-goering-eckardt-will-maja-t-in-ungarn-im-gefaengnis-besuchen.html?source=puerto-reco-2_ABC-V46.0.B_max_engage
+      - https://www.welt.de/politik/deutschland/article256279846/krieg-in-nahost-wagenknecht-fordert-weitgehenden-bruch-mit-israel.html?source=puerto-reco-2_ABC-V46.0.B_max_engage
+      - https://www.welt.de/wirtschaft/article256281800/nach-welt-bericht-eu-parlament-prueft-ngo-finanzierung.html?source=puerto-reco-2_ABC-V46.0.B_max_engage
+      - https://www.welt.de/vermischtes/article256283860/berlin-senatorin-wusste-schon-frueher-von-mobbing-gegen-homosexuellen-lehrer.html?source=puerto-reco-2_ABC-V46.0.B_max_engage
+      - https://www.welt.de/vermischtes/article256280506/pavel-durov-telegram-gruender-vererbt-sein-milliarden-vermoegen-gerecht-unter-seinen-106-kindern.html?source=puerto-reco-2_ABC-V46.0.B_max_engage
+  - domain: wiwo.de
+    manual: yes
+    note: 'thesis rule written by hand (old 06_html_parser.R:588-626): the learner
+      proposes nothing; the samples are still checked against the rule'
+    paywalled:
+      - https://www.wiwo.de/politik/deutschland/zeitenwende-eine-reise-durch-die-deutsche-ruestungspolitik/100134607.html
+      - https://www.wiwo.de/unternehmen/auto/tesla-jetzt-geht-es-fuer-den-e-autobauer-um-alles/100136243.html
+      - https://www.wiwo.de/politik/ausland/israel-iran-krieg-wie-die-eskalation-in-nahost-die-weltwirtschaft-bedroht/100135736.html
+      - https://www.wiwo.de/politik/konjunktur/wohlstand-messen-hat-das-bip-als-massstab-ausgedient/100129829.html
+      - https://www.wiwo.de/politik/ausland/ex-sicherheitsberater-john-bolton-friedrich-merz-hat-aus-meiner-sicht-einen-fehler-gemacht/100135891.html
+    free:
+      - https://www.wiwo.de/politik/ausland/irankonflikt-krieg-oder-frieden-auf-jeden-fall-trumps-geissel/100136282.html
+      - https://www.wiwo.de/politik/konjunktur/ifo-index-sinkt-jahr-endet-ohne-aufbruchstimmung/100184645.html
+      - https://www.wiwo.de/finanzen/geldanlage/onlinebroker-wie-ein-ig-anleger-mit-650000-euro-handelte-die-er-nie-hatte/100135459.html
+      - https://www.wiwo.de/finanzen/boerse/boerse-kurze-korrektur-und-chance-auf-sommerrally/100134901.html
+      - https://www.wiwo.de/politik/deutschland/e-autos-fuer-geringverdiener-wir-wollen-nicht-mit-grossem-aufwand-chinesisch-produzierte-fahrzeuge-foerdern/100136334.html
+  - domain: wz.de
+    paywalled:
+      - https://www.wz.de/nrw/wuppertal/offen-gesagt-mit-vereinten-kraeften_aid-129656707
+      - https://www.wz.de/nrw/krefeld/kultur/das-ist-zur-letzten-ausgabe-von-kultur-findet-stadt-geplant_aid-129645385
+      - https://www.wz.de/nrw/wuppertal/zweiter-kaiserwagen-waggon-trifft-in-werkstatt-ein-comeback-rueckt-naeher_aid-129656341
+      - https://www.wz.de/nrw/krefeld/krefelder-start-up-verknuepft-marken-mit-games-branche_aid-129646877
+      - https://www.wz.de/nrw/krefeld/missbrauchsfaelle-krefelder-muss-dauerhaft-in-psychiatrie_aid-129480833
+    free:
+      - https://www.wz.de/nrw/wuppertal/fleisch-und-gemuese-werden-teurer-der-doener-also-auch-so-reagieren-die-wuppertaler_aid-129646835
+      - https://www.wz.de/politik/ausland/europaeer-wollen-verhandlungen-mit-iran-fortsetzen_aid-129629761
+      - https://www.wz.de/panorama/prozess-um-weinlese-der-schande-startet-in-frankreich_aid-129557615
+      - https://www.wz.de/politik/inland/union-erhoeht-druck-bei-wehrpflicht-mehrheit-dafuer_aid-129635927
+      - https://www.wz.de/sport/fussball/bundesliga/effenberg-woltemade-auf-sicht-einer-fuer-bayern-nach-kane_aid-129613901
+  - domain: zeit.de
+    paywalled:
+      - https://www.zeit.de/2025/26/reid-hoffman-linkedin-donald-trump-tech-unternehmer-silicon-valley
+      - https://www.zeit.de/gesundheit/2025-06/adhs-sucht-risiko-drogen-psyche-gluecksspiele
+      - https://www.zeit.de/zeit-magazin/leben/2025-06/grenzen-beim-sex-frauen-maenner-uebergriffiges-verhalten-intimitaet
+      - https://www.zeit.de/wissen/2024-12/beziehung-eltern-kinder-parentifizierung-familie-trennung
+      - https://www.zeit.de/mobilitaet/2025-06/gebrauchte-elektroautos-batterie-modelle-preis
+    free:
+      - https://www.zeit.de/politik/ausland/2025-06/krieg-nahost-donald-trump-iran-usa
+      - https://www.zeit.de/politik/ausland/2025-06/iran-china-oel-beziehung-krieg
+      - https://www.zeit.de/politik/ausland/2025-06/israel-iran-krieg-nahost-liveblog
+      - https://www.zeit.de/politik/ausland/2025-06/europaeiusche-aussenminisetr-verhandlungen-gespraeche-iran-usa-israel
+      - https://www.zeit.de/politik/ausland/2025-06/wladimir-putin-ukraine-krieg-drohung-eroberung-wirtschaftsgipfel
+

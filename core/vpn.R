@@ -11,6 +11,12 @@
 #            recently (CORE-6). Every check is recorded (ops.identity_checks
 #            via the buffer) and the identity in ops.identities. Replaces the
 #            warning-only checks of old 03 (G-01, G-02, Q-16, Q-25).
+#            New (CORE-7, 2026-12-11): a change during a run to another IP of
+#            the same provider network (a VPN reconnect, e.g. after the Mac
+#            slept) is followed when identity.adopt_same_provider is on
+#            (result ok_changed); another provider or a home network still
+#            refuses. vpn_await_connection waits for a lost connection (links
+#            and articles runs).
 # Inputs:    settings$identity; NEWS_HOME_IP and NEWS_HOME_ORG from .Renviron
 #            (comma-separated lists of IPs and provider networks).
 # Outputs:   list(ok, result, ip, org, country).
@@ -37,7 +43,12 @@ vpn_lookup <- function(service = "https://ipinfo.io/json", timeout = 10) {
 }
 
 #' Split a comma-separated .Renviron list into its unique non-empty values
-vpn_split <- function(x) unique(setdiff(trimws(strsplit(paste(x, collapse = ","), ",", fixed = TRUE)[[1]]), ""))
+#' Missing values are dropped first (paste() would turn NA into the text "NA",
+#' which tools/register_home_network.R then rejected as an invalid --ip value).
+vpn_split <- function(x) {
+  x <- x[!is.na(x)]
+  unique(setdiff(trimws(unlist(strsplit(x, ",", fixed = TRUE))), ""))
+}
 
 #' The registered home networks (from .Renviron); NULL if none is registered
 #' @return list(ip = character vector, org = character vector of provider networks)
@@ -72,18 +83,24 @@ vpn_home_lines <- function(lines, ip, org) {
 #'
 #' @param buf the run's buffer (or NULL: nothing is recorded)
 #' @param expected_ip the IP the chunk started with (a different IP now = refused_changed)
+#' @param expected_org its provider network; with identity.adopt_same_provider, a new IP of the same
+#'   provider network is followed (ok_changed, changed = TRUE) instead of refused (CORE-7)
 #' @param con optional connection, for the recent-block warning
 #' @param outlet_ids outlets of the run (for the recent-block warning)
 #' @param lookup the lookup function (replaceable in tests)
-#' @return list(ok, result, ip, org, country, details)
-vpn_check <- function(buf, settings, expected_ip = NULL, con = NULL, outlet_ids = NULL, lookup = vpn_lookup) {
+#' @return list(ok, result, ip, org, country, details, changed)
+vpn_check <- function(buf, settings, expected_ip = NULL, expected_org = NULL, con = NULL, outlet_ids = NULL, lookup = vpn_lookup) {
   home <- vpn_home()
   if (is.null(home)) stop("The home network is not registered, so no VPN can be confirmed. ",
                           "Run once WITHOUT VPN: Rscript tools/register_home_network.R")
   l <- lookup(settings$identity$lookup_service, settings$identity$lookup_timeout_seconds)
+  changed <- isTRUE(l$ok) && !is.null(expected_ip) && !identical(l$ip, expected_ip)
+  same_provider <- changed && isTRUE(settings$identity$adopt_same_provider) && length(expected_org) == 1L &&
+    !is.na(expected_org) && !is.na(l$org) && identical(vpn_asn(l$org), vpn_asn(expected_org))
   result <- if (!isTRUE(l$ok)) "refused_lookup_failed"
     else if (vpn_is_home(home, l$ip, l$org)) "refused_home"
-    else if (!is.null(expected_ip) && !identical(l$ip, expected_ip)) "refused_changed"
+    else if (changed && !same_provider) "refused_changed"
+    else if (changed) "ok_changed"
     else "ok"
   details <- list(error = if (!is.na(l$error)) l$error else NULL)
   if (result == "ok" && !is.null(con) && length(outlet_ids)) {
@@ -101,6 +118,36 @@ vpn_check <- function(buf, settings, expected_ip = NULL, con = NULL, outlet_ids 
       org = l$org, country = l$country, result = result, latency_ms = l$latency_ms,
       details = as.character(jsonlite::toJSON(details, auto_unbox = TRUE, null = "null"))))
   }
-  list(ok = result %in% c("ok", "warn_recent_blocks"), result = result, ip = l$ip, org = l$org,
-       country = l$country, details = details)
+  list(ok = result %in% c("ok", "warn_recent_blocks", "ok_changed"), result = result, ip = l$ip, org = l$org,
+       country = l$country, details = details, changed = identical(result, "ok_changed"))
+}
+
+#' Wait for a lost connection to come back (links and articles runs; LINKS-8, CORE-7)
+#'
+#' Polls recheck() while it says refused_lookup_failed, for up to net$wait_minutes.
+#' @param recheck function() -> a vpn_check result for the run's current identity
+#' @param net list(wait_minutes, wait_poll_seconds)
+#' @param on_wait called after every poll (heartbeat)
+#' @param first the check that found the connection gone (NULL: check first)
+#' @return the last check, with waited_minutes (time spent polling) and away_minutes (wall-clock
+#'   time since the start; much more than waited_minutes means the Mac was asleep)
+vpn_await_connection <- function(recheck, net, on_wait = function() invisible(NULL), first = NULL) {
+  t0 <- Sys.time()
+  v <- first %||% recheck()
+  limit <- 60 * (net$wait_minutes %||% 30); poll <- net$wait_poll_seconds %||% 60; waited <- 0
+  while (identical(v$result, "refused_lookup_failed") && waited < limit) {
+    Sys.sleep(poll); waited <- waited + max(poll, 1)
+    on_wait()
+    v <- recheck()
+  }
+  v$waited_minutes <- round(waited / 60, 1)
+  v$away_minutes <- round(as.numeric(difftime(Sys.time(), t0, units = "mins")), 1)
+  v
+}
+
+#' A sentence on how long a connection was gone (and whether the Mac slept meanwhile)
+vpn_outage_text <- function(v) {
+  slept <- (v$away_minutes %||% 0) - (v$waited_minutes %||% 0)
+  sprintf("about %s minute(s)%s", round(v$away_minutes %||% 0),
+          if (slept >= 5) sprintf(" (the process waited %s of them: the Mac was probably asleep)", round(v$waited_minutes %||% 0)) else "")
 }

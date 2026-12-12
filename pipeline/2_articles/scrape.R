@@ -14,10 +14,21 @@
 #            5. tracker: a retry outcome with the same reason as before counts
 #               up, a different one starts at 1, anything else resets (A-16, Q-23 kept);
 #            6. after every URL, skipped ones included (as run_scraper.Rmd):
-#               early stop when every outlet of the chunk has enough kills
-#               (A-21, Q-20 kept), then the optional sleep (A-15);
+#               early stop when every outlet of the chunk is stopped (kill_limit
+#               reached) or has used up its sessions (A-21; Q-20 fixed, Zorbey
+#               2026-12-11: the thesis stopped at a hardcoded 5 kills, so the
+#               levels did not do what their labels said), then the optional
+#               sleep (A-15);
 #            7. upload + heartbeat every batch of requests; VPN re-check every
 #               N requests (CORE-4).
+#            8. new (CORE-7, 2026-12-11): after articles.network.check_after_failures
+#               requests in a row without any answer (at most the level's
+#               error_limit, so it comes before a session is killed) the
+#               connection is checked: gone -> wait up to wait_minutes for it,
+#               then the error counts of the outage are cleared (they were the
+#               connection, not the outlets); a VPN reconnect to another IP of
+#               the same provider is followed at every check; anything else
+#               stops the run as before.
 #            Every result goes to the buffer at once (CORE-2).
 # Inputs:    ctx (see articles_scrape()), the chunk, the outlets.
 # Outputs:   buffer rows; a summary list.
@@ -28,6 +39,30 @@
 articles_tracker <- function(outlet_ids) {
   setNames(lapply(outlet_ids, function(o) list(errors = 0L, last_reason = NA_character_, kills = 0L,
                                                stopped = FALSE, exhausted = FALSE)), as.character(outlet_ids))
+}
+
+#' Identity check of an articles run: periodic, or after requests without any answer (CORE-4, CORE-7)
+#'
+#' @param after_failures NULL for the periodic re-check (a failed lookup stops the run), or the
+#'   number of answerless requests in a row (a failed lookup means: wait for the connection)
+#' @param event,beat the run's event writer and heartbeat
+#' @return list(ok, result, outage, changed, ip, org)
+articles_identity_check <- function(ctx, event, beat, after_failures = NULL) {
+  net <- ctx$settings$articles$network %||% list()
+  recheck <- function() ctx$vpn_recheck(ctx$identity_ip, ctx$identity_org)
+  v <- recheck()
+  outage <- !is.null(after_failures) && identical(v$result, "refused_lookup_failed")
+  if (outage) {
+    event("network_lost", sprintf("no answer to %d requests in a row and the connection check failed: waiting up to %s minutes",
+                                  after_failures, net$wait_minutes %||% 30), "warning")
+    v <- vpn_await_connection(recheck, net, on_wait = beat, first = v)
+    if (isTRUE(v$ok)) event("network_back", sprintf("connection back after %s: the run goes on", vpn_outage_text(v)))
+  }
+  if (isTRUE(v$changed)) {
+    event("identity_changed", "the VPN came back with another address of the same provider (reconnect): the run goes on under the new address",
+          "warning")
+  }
+  list(ok = isTRUE(v$ok), result = v$result, outage = outage, changed = isTRUE(v$changed), ip = v$ip, org = v$org)
 }
 
 #' Update the tracker after a request (old func_08_update_domain_state)
@@ -44,7 +79,8 @@ articles_tracker_update <- function(t, route, reason) {
 #' @param outlets data.frame of config.outlets rows for the chunk (outlet_id, domain,
 #'   homepage_url, parser_choice, paperboy_file)
 #' @param ctx list(con, buf, run_id, settings, level, sleep, raw_root, identity_ip,
-#'   user_agents, headers_cfg, parsers, rules, vpn_recheck = function(expected_ip) -> list(ok, result, ip))
+#'   user_agents, headers_cfg, parsers, rules, vpn_recheck = function(expected_ip) -> list(ok, result, ip),
+#'   beat = optional time-based heartbeat, run_beat())
 #' @return summary list(requests, by_route, skipped, stopped_outlets, early_stop, vpn_stop)
 articles_scrape <- function(chunk, outlets, ctx) {
   s <- ctx$settings
@@ -68,6 +104,8 @@ articles_scrape <- function(chunk, outlets, ctx) {
                   stopped_outlets = character(), early_stop = FALSE, vpn_stop = NA_character_)
   batch <- s$buffer$upload_batch_size
   recheck <- s$identity$recheck_every_requests %||% 500L
+  check_after <- min(s$articles$network$check_after_failures %||% 5L, lim$error_limit)   # before a session would be killed
+  net_fails <- 0L
   event("chunk_start", sprintf("%d links of %d outlets, aggressiveness %d", nrow(chunk), nrow(outlets), ctx$level),
         details = list(error_limit = lim$error_limit, kill_limit = if (is.finite(lim$kill_limit)) lim$kill_limit else NULL))
   bs <- ctx$rules$broken_selectors
@@ -76,14 +114,14 @@ articles_scrape <- function(chunk, outlets, ctx) {
     event("rule_selector_broken", sprintf("%s rule for %s cannot be parsed and is skipped: %s", bs$kind[k], bs$domain[k], bs$selector[k]),
           "warning", details = as.list(bs[k, ]))
   }
+  beat <- ctx$beat %||% function(progress = NULL) invisible(FALSE)
   sleep_after <- function() {
+    beat(list(done = i, total = nrow(chunk), requests = summary$requests))   # at most once a minute (run_beat)
     sl <- if (!is.null(ctx$sleep)) ctx$sleep else s$articles$sleep_seconds
     if (length(sl) == 1 && !is.na(sl)) Sys.sleep(sl) else if (length(sl) == 2) Sys.sleep(stats::runif(1, sl[1], sl[2]))
   }
-  early_stop_reached <- function() {
-    kills <- vapply(tracker, `[[`, 1L, "kills")
-    (ctx$level < 5 && all(kills >= s$articles$early_stop_kills)) ||
-      (ctx$level == 1 && all(kills >= s$articles$early_stop_kills_level_1))
+  early_stop_reached <- function() {                                # Q-20 fixed: every outlet stopped or out of sessions
+    all(vapply(names(tracker), function(k) tracker[[k]]$kills >= lim$kill_limit || pool[[k]]$index > length(pool[[k]]$sessions), TRUE))
   }
 
   for (i in seq_len(nrow(chunk))) {
@@ -169,7 +207,7 @@ articles_scrape <- function(chunk, outlets, ctx) {
     summary$requests <- summary$requests + 1L
     summary$by_route[r$route] <- summary$by_route[r$route] + 1L
 
-    # early stop: every outlet of the chunk stopped (old rule, Q-20 kept)
+    # early stop: every outlet of the chunk stopped or out of sessions (Q-20 fixed)
     if (early_stop_reached()) {
       summary$early_stop <- TRUE
       event("early_stop", "every outlet of the chunk is blocked: run stopped early", "warning")
@@ -181,12 +219,22 @@ articles_scrape <- function(chunk, outlets, ctx) {
       else tryCatch(run_heartbeat(ctx$con, ctx$run_id, list(done = i, total = nrow(chunk), requests = summary$requests)),
                     error = function(e) NULL)
     }
-    if (summary$requests %% recheck == 0) {
-      v <- ctx$vpn_recheck(ctx$identity_ip)
-      if (!isTRUE(v$ok)) {
-        summary$vpn_stop <- v$result
-        event("vpn_stop", sprintf("identity check refused (%s): run stopped", v$result), "error")
+    net_fails <- if (is.na(resp$status_code)) net_fails + 1L else 0L
+    if (net_fails >= check_after || summary$requests %% recheck == 0) {
+      g <- articles_identity_check(ctx, event, function() beat(list(done = i, total = nrow(chunk), requests = summary$requests)),
+                                   after_failures = if (net_fails >= check_after) net_fails else NULL)
+      net_fails <- 0L
+      if (!g$ok) {
+        summary$vpn_stop <- g$result
+        event("vpn_stop", sprintf("identity check refused (%s): run stopped", g$result), "error")
         break
+      }
+      if (g$outage) {                                                  # the errors were the connection, not the outlets
+        for (k in names(tracker)) { tracker[[k]]$errors <- 0L; tracker[[k]]$last_reason <- NA_character_ }
+      }
+      if (g$changed) {                                                 # follow the reconnect (CORE-7)
+        ctx$identity_ip <- g$ip; ctx$identity_org <- g$org
+        buffer_upload(ctx$buf, ctx$con)                                # its identity row before requests refer to it
       }
     }
     sleep_after()

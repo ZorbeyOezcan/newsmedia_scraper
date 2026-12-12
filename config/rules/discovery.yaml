@@ -18,8 +18,11 @@ robots_variants:
 sitemap_directive: '(?i)sitemap:\s*(https?://[\w./~:-]+)'
 
 # L-05 (lines 376-477): for outlets without a declared sitemap, these paths are checked with HEAD
-# on https://{domain} (no www, as in the thesis); every status 200 is kept.
+# on https://{domain} (as in the thesis), then on https://www.{domain} if none answered (Q-03); every status 200 is kept.
 fallback_base: https://{domain}
+# Q-03 fixed (Zorbey 2026-12-11): when no path answers 200 on fallback_base, the same paths are tried here too
+# (sitemaps that exist only on the www. host were missed before).
+fallback_base_second: https://www.{domain}
 fallback_paths:
   - /sitemap.xml
   - /sitemap_index.xml

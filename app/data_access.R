@@ -1,113 +1,421 @@
 # Everything the dashboard reads or starts goes through the functions in this file.
 #
 # The tabs never query the database or call job scripts themselves (CLAUDE.md §5.1,
-# rule 4), so connecting the real data later means replacing the bodies below and
-# keeping the signatures.
+# rule 4). Reads use the read-only login (db_connect("reader")); every start goes
+# through core/launch.R launch_job(), which starts the job in jobs/ as its own
+# background process (wrapped in caffeinate) that records its own run. Closing the
+# dashboard never stops a job.
 #
-# STATUS 2026-12-05: PLACEHOLDER. No database or job exists yet, so these functions
-# return fixed data that reflects the real state of the thesis corpus (45 outlets,
-# links collected for 2025-01-01 to 2025-02-23). Each function says what will
-# replace it.
+# Which database: NEWS_DASHBOARD_DB ("main" by default, "test" to try the dashboard
+# on the disposable test database). Jobs started from here get the same --db.
 #
-# Side effects: none today. Later: database reads (read-only user) and, for
-# app_start_links_job(), starting a background process.
+# Side effects: database reads; app_start_*() start background processes and write
+# a log file in data/logs/jobs/.
 
-#' Outlets that the links job can collect, sorted by domain.
+# ---- plumbing --------------------------------------------------------------------
+
+#' The database the dashboard reads and its jobs write: "main" or "test".
+app_db <- function() {
+  db <- Sys.getenv("NEWS_DASHBOARD_DB", "main")
+  if (!db %in% c("main", "test")) stop("NEWS_DASHBOARD_DB must be main or test, not ", db)
+  db
+}
+
+#' Run one read query with the read-only login; returns a data.frame.
+#' Opens and closes its own connection (local database: a few milliseconds).
+app_query <- function(sql, params = NULL) {
+  con <- db_connect("reader", app_db())
+  on.exit(DBI::dbDisconnect(con), add = TRUE)
+  if (is.null(params)) DBI::dbGetQuery(con, sql) else DBI::dbGetQuery(con, sql, params = params)
+}
+
+#' Like app_query(), but returns NULL (and the error as attribute) when the database fails,
+#' so a page can show "not reachable" instead of crashing.
+app_try_query <- function(sql, params = NULL) {
+  tryCatch(app_query(sql, params), error = function(e) structure(NULL, error = conditionMessage(e)))
+}
+
+#' A Postgres array literal of ids, e.g. "{1,2,3}" (NULL stays NULL = no filter).
+app_pg_ids <- function(ids) if (is.null(ids)) NA_character_ else paste0("{", paste(as.numeric(ids), collapse = ","), "}")
+
+# ---- outlets and collected links (links form) ---------------------------------------
+
+#' Outlets a job can work on, sorted by domain.
 #'
-#' Later: active outlets from config/outlets.yaml (TODO ARCH-7), as synced into the
-#' database's outlet table (DB-2).
+#' Active outlets whose links (stage "links") or articles (stage "articles") are
+#' collected, from the database's copy of config/outlets.yaml. If the database
+#' cannot be reached, read config/outlets.yaml directly.
 #' @return character vector of full domains ("spiegel.de").
-app_outlets <- function() {
-  # PLACEHOLDER: the 45 outlets of the thesis corpus (CLAUDE.md §1).
-  sort(c(
-    "abendzeitung-muenchen.de", "augsburger-allgemeine.de", "badische-zeitung.de",
-    "berliner-kurier.de", "berliner-zeitung.de", "bild.de", "bnn.de",
-    "businessinsider.de", "derwesten.de", "echo24.de", "epochtimes.de", "fnp.de",
-    "fr.de", "heidelberg24.de", "heise.de", "karlsruhe-insider.de",
-    "kreiszeitung.de", "manager-magazin.de", "mopo.de", "n-tv.de", "ndr.de",
-    "news.de", "newsflash24.de", "nordkurier.de", "noz.de", "presseportal.de",
-    "rollingstone.de", "rp-online.de", "rtl.de", "ruhr24.de", "schwaebische.de",
-    "shz.de", "spiegel.de", "swp.de", "swr.de", "t3n.de", "tag24.de",
-    "tagesspiegel.de", "taz.de", "volksstimme.de", "wa.de", "watson.de", "welt.de",
-    "wz.de", "zeit.de"
-  ))
+app_outlets <- function(stage = c("links", "articles")) {
+  stage <- match.arg(stage)
+  col <- if (stage == "links") "scrape_links" else "scrape_articles"
+  res <- app_try_query(sprintf("SELECT domain FROM config.outlets WHERE status = 'active' AND %s ORDER BY domain", col))
+  if (!is.null(res)) return(res$domain)
+  cfg <- config_read_outlets()
+  sort(cfg$domain[cfg$status == "active" & cfg[[col]]])
 }
 
 #' Finished link-collection runs: which outlet was collected for which days.
-#'
-#' Later: a dashboard view over the runs and links tables (DB-6), one row per
-#' outlet and finished links run.
 #' @return data.frame(outlet, from, to) with Date columns.
 app_link_runs <- function() {
-  # PLACEHOLDER: the thesis crawl, one window for every outlet.
-  outlets <- app_outlets()
-  data.frame(
-    outlet = outlets,
-    from   = as.Date("2025-01-01"),
-    to     = as.Date("2025-02-23")
-  )
+  res <- app_try_query("SELECT domain AS outlet, window_from AS from, window_to AS to FROM dashboard.links_crawled_outlets")
+  if (is.null(res)) return(data.frame(outlet = character(), from = as.Date(character()), to = as.Date(character())))
+  res$from <- as.Date(res$from); res$to <- as.Date(res$to)
+  res
 }
 
 #' For each outlet, how many days of [from, to] already have collected links.
-#'
-#' Later: computed in the database from the same view as app_link_runs().
 #' @param from,to Date, inclusive calendar days (Europe/Berlin).
 #' @param outlets character vector of domains.
 #' @return data.frame(outlet, days_requested, days_collected).
-app_link_coverage <- function(from, to, outlets) {
+app_link_coverage <- function(from, to, outlets, runs = app_link_runs()) {
   wanted <- seq(from, to, by = "day")
-  runs <- app_link_runs()
   collected <- vapply(outlets, function(o) {
     r <- runs[runs$outlet == o, , drop = FALSE]
     if (nrow(r) == 0) return(0L)
     days <- unique(do.call(c, Map(function(a, b) seq(a, b, by = "day"), r$from, r$to)))
     sum(wanted %in% days)
   }, integer(1))
-  data.frame(
-    outlet = outlets,
-    days_requested = length(wanted),
-    days_collected = unname(collected)
-  )
+  data.frame(outlet = outlets, days_requested = length(wanted), days_collected = unname(collected))
 }
 
 #' First and last day that has collected links, over all outlets.
-#'
-#' Later: from the same view as app_link_runs().
 #' @return list(first = Date or NA, last = Date or NA, outlets = integer).
-app_link_collection_summary <- function() {
-  runs <- app_link_runs()
+app_link_collection_summary <- function(runs = app_link_runs()) {
   if (nrow(runs) == 0) return(list(first = as.Date(NA), last = as.Date(NA), outlets = 0L))
   list(first = min(runs$from), last = max(runs$to), outlets = length(unique(runs$outlet)))
 }
 
-#' Connection state shown in the tab bar.
+# ---- system state (status strip) -----------------------------------------------------
+
+#' Connection state shown in the status strip.
 #'
-#' Later: a database ping through core/ (ARCH-6) and the last VPN check (CORE-4).
+#' database: reachable or not. vpn: whether the VPN gate can work at all (home
+#' network registered, CORE-4) and the result of the latest identity check.
 #' @return list(database = list(state, label), vpn = list(state, label)); states
 #'   are the status names in app/components.R.
 app_system_status <- function() {
-  # PLACEHOLDER: nothing is connected in the design preview.
-  list(
-    database = list(state = "neutral", label = "Database not connected"),
-    vpn      = list(state = "neutral", label = "VPN not checked")
-  )
+  db <- app_try_query("SELECT 1 AS ok")
+  database <- if (is.null(db)) list(state = "error", label = "Database not reachable")
+              else list(state = "success", label = if (app_db() == "main") "Database connected" else "Test database")
+  home <- tryCatch(vpn_home(), error = function(e) NULL)
+  vpn <- if (is.null(home)) {
+    list(state = "warning_strong", label = "Home network not registered: no scraping possible")
+  } else {
+    last <- if (is.null(db)) NULL else app_try_query("
+      SELECT result, checked_at FROM ops.identity_checks ORDER BY checked_at DESC LIMIT 1")
+    if (is.null(last) || !nrow(last)) list(state = "neutral", label = "VPN checked when a run starts")
+    else if (last$result %in% c("ok", "warn_recent_blocks", "ok_changed"))     # ok_changed: a followed VPN reconnect (CORE-7)
+      list(state = "success", label = paste("Last VPN check passed", app_fmt_ago(last$checked_at)))
+    else list(state = "warning", label = paste("Last VPN check refused", app_fmt_ago(last$checked_at)))
+  }
+  list(database = database, vpn = vpn)
 }
 
-#' Start a links job.
-#'
-#' Later (TODO APP-4): record the run (CORE-1) and start `jobs/run_links.R` as a
-#' separate background process wrapped in `caffeinate`, so it keeps running when
-#' the dashboard closes; return the run id.
-#' @param from,to Date. @param outlets character vector of domains.
-#' @return list(started = logical, run_id = character or NA, command = character).
-app_start_links_job <- function(from, to, outlets) {
-  command <- paste(
-    "Rscript jobs/run_links.R",
-    "--from", app_fmt_date(from),
-    "--to", app_fmt_date(to),
-    if (setequal(outlets, app_outlets())) "--outlets all"
-    else paste("--outlets", paste(outlets, collapse = ","))
-  )
-  # PLACEHOLDER: nothing is started in the design preview.
-  list(started = FALSE, run_id = NA_character_, command = command)
+#' Runs that are running now, with their progress (for the status strip).
+#' @return data.frame(run_id, kind, label, started_at, heartbeat_at, progress) (progress = JSON text)
+app_running_runs <- function() {
+  res <- app_try_query("
+    SELECT run_id, kind, label, started_at, heartbeat_at, progress::text AS progress
+    FROM ops.runs WHERE status = 'running' ORDER BY run_id DESC")
+  if (is.null(res)) data.frame() else res
 }
+
+# ---- overview -----------------------------------------------------------------------
+
+#' Key figures of the Overview tiles.
+#' @return list(outlets, links, links_done, articles, teasers, last_run (data.frame row or NULL))
+app_overview_figures <- function() {
+  f <- app_try_query("
+    SELECT (SELECT count(*) FROM config.outlets WHERE status = 'active') AS outlets,
+           (SELECT count(*) FROM links.links) AS links,
+           (SELECT count(*) FROM links.links WHERE status = 'done') AS links_done,
+           (SELECT count(*) FROM links.links WHERE status IN ('pending', 'retry')) AS links_open,
+           (SELECT count(*) FROM articles.articles WHERE is_current) AS articles,
+           (SELECT count(*) FROM articles.articles WHERE is_current AND paywall) AS teasers")
+  last <- app_try_query("
+    SELECT run_id, kind, status, label, coalesce(finished_at, started_at) AS at
+    FROM ops.runs WHERE kind IN ('links', 'articles', 'cleaning', 'discovery', 'parser_check')
+    ORDER BY coalesce(finished_at, started_at) DESC LIMIT 1")
+  if (is.null(f)) return(NULL)
+  c(as.list(f), list(last_run = if (is.null(last) || !nrow(last)) NULL else last))
+}
+
+#' The default date window of the coverage views: the span of collected links, at most 62 days
+#' ending at the last collected day.
+app_default_window <- function() {
+  s <- app_link_collection_summary()
+  if (is.na(s$last)) return(list(from = app_today() - 61, to = app_today()))
+  list(from = max(s$first, s$last - 61), to = s$last)
+}
+
+#' Articles per outlet and day, with links per outlet and day (to tell "0 articles" from "no links").
+#' @return data.frame(domain, day, links, articles, paywalled)
+app_coverage_daily <- function(from, to) {
+  links <- app_try_query("SELECT domain, day, links - excluded AS links FROM dashboard.link_status_daily($1::date, $2::date)",
+                         list(as.character(from), as.character(to)))
+  arts <- app_try_query("SELECT domain, day, articles, paywalled FROM dashboard.articles_daily($1::date, $2::date)",
+                        list(as.character(from), as.character(to)))
+  if (is.null(links) || is.null(arts)) return(NULL)
+  out <- merge(links, arts, by = c("domain", "day"), all = TRUE)
+  out$links[is.na(out$links)] <- 0
+  out$articles[is.na(out$articles)] <- 0
+  out$paywalled[is.na(out$paywalled)] <- 0
+  out$day <- as.Date(out$day)
+  out
+}
+
+#' Progress per outlet for a window (links of the window by status).
+#' @return data.frame from dashboard.queue_for_window()
+app_queue <- function(from, to) {
+  app_try_query("SELECT * FROM dashboard.queue_for_window($1::date, $2::date) ORDER BY domain",
+                list(as.character(from), as.character(to)))
+}
+
+#' Latest runs (dashboard.run_history), optionally only some kinds.
+app_runs <- function(limit = 50, kinds = NULL) {
+  app_try_query("
+    SELECT run_id, kind, status, label, window_from, window_to, started_by, started_at, finished_at,
+           extract(epoch FROM duration)::bigint AS seconds, requests, articles, parse_failures, blocks, error_message
+    FROM dashboard.run_history
+    WHERE $2::text[] IS NULL OR kind = ANY($2::text[])
+    ORDER BY run_id DESC LIMIT $1::int",
+    list(as.integer(limit), if (is.null(kinds)) NA_character_ else paste0("{", paste(kinds, collapse = ","), "}")))
+}
+
+#' One run's report per outlet (dashboard.run_report).
+app_run_report <- function(run_id) {
+  app_try_query("SELECT * FROM dashboard.run_report($1::bigint) ORDER BY domain", list(as.numeric(run_id)))
+}
+
+# ---- analytics ---------------------------------------------------------------------
+
+#' Alerts that hold now (dashboard.alerts_current), most severe first.
+app_alerts <- function() {
+  app_try_query("
+    SELECT rule, severity, domain, run_id, ip_address, detected_at, message
+    FROM dashboard.alerts_current
+    ORDER BY CASE severity WHEN 'error' THEN 1 WHEN 'warning' THEN 2 ELSE 3 END, detected_at DESC")
+}
+
+#' Integrity problems (dashboard.integrity_checks): slow on the full database, so on demand only.
+app_integrity <- function() {
+  app_try_query("SELECT check_name, severity, table_name, row_id, details FROM dashboard.integrity_checks LIMIT 500")
+}
+
+#' Why links of a window failed, per outlet, status and reason.
+app_failure_reasons <- function(from, to) {
+  app_try_query("SELECT domain, status, reason, links FROM dashboard.failure_reasons($1::date, $2::date) ORDER BY links DESC",
+                list(as.character(from), as.character(to)))
+}
+
+#' Every open link of a window (for the CSV export of the missing view).
+app_missing_links <- function(from, to, outlets = NULL) {
+  ids <- if (is.null(outlets)) NULL else
+    app_query("SELECT outlet_id FROM config.outlets WHERE domain = ANY($1::text[])",
+              list(paste0("{", paste(outlets, collapse = ","), "}")))$outlet_id
+  app_query("SELECT * FROM dashboard.missing_links($1::date, $2::date, $3::bigint[]) ORDER BY domain, day, url",
+            list(as.character(from), as.character(to), app_pg_ids(ids)))
+}
+
+#' The latest parser check per outlet: offline and live results.
+app_parser_checks <- function() {
+  app_try_query("
+    SELECT DISTINCT ON (p.outlet_id) o.domain, o.status AS outlet_status, o.parser_choice, p.run_id, p.checked_at,
+           p.status AS upstream, p.thesis_rule_status, p.sample_pages, p.sample_ok_paperboy, p.sample_ok_thesis,
+           p.live_pages, p.live_fetched, p.live_ok_chosen, p.live_ok_paperboy, p.live_ok_thesis,
+           p.details->'live'->>'verdict' AS live_verdict
+    FROM ops.parser_checks p
+    JOIN ops.runs r ON r.run_id = p.run_id AND r.status = 'done'
+    JOIN config.outlets o ON o.outlet_id = p.outlet_id
+    WHERE o.status = 'active'
+    ORDER BY p.outlet_id, p.run_id DESC")
+}
+
+# ---- articles form ------------------------------------------------------------------
+
+#' What an articles run over this window would find: eligible links per outlet and
+#' kind (parse failures always counted; the form decides which kinds a run takes,
+#' ART-11), and the retry links waiting in the back-off (G-10).
+#' @return data.frame(domain, pending, retry, parse_failure, waiting_backoff) or NULL
+app_articles_plan <- function(from, to, outlets) {
+  if (!length(outlets)) return(data.frame(domain = character(), pending = numeric(), retry = numeric(),
+                                          parse_failure = numeric(), waiting_backoff = numeric()))
+  b <- config_read_settings()$articles$retry_backoff
+  num <- function(x) if (is.null(x)) NA_integer_ else as.integer(x)
+  # grouped once (a correlated count per outlet recomputed the window 48 times: 40 s)
+  app_try_query("
+    WITH o AS (SELECT outlet_id, domain FROM config.outlets WHERE domain = ANY($3::text[])),
+    e AS (SELECT e.outlet_id,
+                 count(*) FILTER (WHERE e.status = 'pending') AS pending,
+                 count(*) FILTER (WHERE e.status = 'retry') AS retry,
+                 count(*) FILTER (WHERE e.status = 'parse_failure') AS parse_failure
+          FROM links.eligible_links($1::date, $2::date, (SELECT array_agg(outlet_id) FROM o), $4::boolean, $5::int, $6::int) e
+          GROUP BY e.outlet_id),
+    w AS (SELECT l.outlet_id, count(*) AS waiting_backoff
+          FROM links.population($1::date, $2::date, (SELECT array_agg(outlet_id) FROM o)) p
+          JOIN links.links l ON l.link_id = p.link_id
+          WHERE l.status = 'retry' AND links.in_backoff(l.status, l.attempts, l.last_attempt_at, $5::int, $6::int)
+          GROUP BY l.outlet_id)
+    SELECT o.domain, coalesce(e.pending, 0) AS pending, coalesce(e.retry, 0) AS retry,
+           coalesce(e.parse_failure, 0) AS parse_failure, coalesce(w.waiting_backoff, 0) AS waiting_backoff
+    FROM o LEFT JOIN e ON e.outlet_id = o.outlet_id LEFT JOIN w ON w.outlet_id = o.outlet_id
+    ORDER BY o.domain",
+    list(as.character(from), as.character(to), paste0("{", paste(outlets, collapse = ","), "}"),
+         TRUE, num(b$after_attempts), num(b$wait_days)))
+}
+
+#' Run defaults from config/settings.yaml for the articles form.
+app_articles_defaults <- function() {
+  s <- config_read_settings()$articles
+  ch <- s$chunk
+  list(size = ch$default_size, aggressiveness = as.integer(s$aggressiveness_default),
+       spread = ch$spread_default %||% "proportional", order = ch$order_default %||% "random",
+       statuses = c("pending", if (isTRUE(ch$include_retry %||% TRUE)) "retry",
+                    if (isTRUE(ch$include_parse_failures)) "parse_failure"),
+       levels = s$aggressiveness_levels, sleep = s$sleep_seconds, sessions = as.integer(s$sessions_per_outlet))
+}
+
+# ---- job starts ---------------------------------------------------------------------
+
+#' Start a job in the background through core/launch.R.
+#' @return list(started, pid, log, command, error)
+app_launch <- function(job, options) {
+  options$db <- app_db()
+  res <- tryCatch(launch_job(job, options, started_by = "dashboard"), error = function(e) e)
+  if (inherits(res, "error")) return(list(started = FALSE, error = conditionMessage(res), command = NA_character_))
+  c(list(started = TRUE, error = NULL), res)
+}
+
+#' Start a links job (jobs/run_links.R). All active outlets = no --outlets option.
+app_start_links_job <- function(from, to, outlets, dry_run = FALSE) {
+  all <- setequal(outlets, app_outlets("links"))
+  app_launch("links", list(from = app_fmt_date(from), to = app_fmt_date(to),
+                           outlets = if (all) NULL else outlets, `dry-run` = isTRUE(dry_run)))
+}
+
+#' Start an articles job (jobs/run_articles.R).
+#' @param size links in the run (NULL with per_outlet)
+#' @param sleep NULL, one number, or c(min, max) seconds after every request
+#' @param statuses which open links: any of pending, retry, parse_failure
+#' @param spread proportional, equal or custom (ART-11)
+#' @param per_outlet custom spread: c("a.de=500", "b.de=200") (quota_format()); its domains are the run's outlets
+#' @param order which open links of a domain first: random, oldest, newest
+app_start_articles_job <- function(from, to, outlets, size, aggressiveness, sleep = NULL,
+                                   statuses = c("pending", "retry"), spread = "proportional", per_outlet = NULL,
+                                   order = "random", dry_run = FALSE) {
+  all <- setequal(outlets, app_outlets("articles"))
+  app_launch("articles", list(from = app_fmt_date(from), to = app_fmt_date(to),
+                              outlets = if (all || length(per_outlet)) NULL else outlets,
+                              size = if (length(per_outlet)) NULL else as.integer(size),
+                              aggressiveness = as.integer(aggressiveness), sleep = sleep,
+                              statuses = statuses, spread = spread, `per-outlet` = per_outlet, order = order,
+                              `dry-run` = isTRUE(dry_run)))
+}
+
+#' Start the parser check (jobs/run_parser_check.R); live = fetch current pages (needs the VPN).
+app_start_parser_check <- function(live = FALSE, outlets = NULL) {
+  app_launch("parser_check", if (live) list(live = TRUE, `no-upstream` = TRUE, `no-samples` = TRUE, outlets = outlets) else list())
+}
+
+#' Is a started job process still running?
+app_job_running <- function(pid) isTRUE(tryCatch(launch_running(pid), error = function(e) FALSE))
+
+#' The last lines of a job's log file.
+app_job_log <- function(path, n = 40) {
+  if (is.null(path) || !file.exists(path)) return(character())
+  utils::tail(readLines(path, warn = FALSE, encoding = "UTF-8"), n)
+}
+
+#' One run with its progress, for the live progress dialog (APP-8).
+#' @return list(run_id, kind, status, label, window_from, window_to, started_at, heartbeat_at, finished_at,
+#'   error_message, parameters (list), progress (list or NULL)), or NULL if unknown or unreachable
+app_run_progress <- function(run_id) {
+  res <- app_try_query("
+    SELECT run_id, kind, status, label, window_from, window_to, started_at, heartbeat_at, finished_at, error_message,
+           parameters::text AS parameters, progress::text AS progress
+    FROM ops.runs WHERE run_id = $1::bigint", list(as.numeric(run_id)))
+  if (is.null(res) || !nrow(res)) return(NULL)
+  r <- as.list(res[1, ])
+  r$parameters <- app_parse_json(r$parameters) %||% list()
+  r$progress <- app_parse_json(r$progress)
+  r
+}
+
+#' Completeness verdicts of a main links run (LINKS-8): the newest check per outlet, with the
+#' explanation; zero rows when the run has no check, NULL when the database is not reachable.
+app_links_completeness <- function(run_id) {
+  app_try_query("
+    SELECT domain, verdict, collected, links_window, links_dated, links_undated, links_edited, per_day, expected_per_day, share,
+           zero_days, low_weeks::text AS low_weeks, low_months::text AS low_months, wayback_lookups, wayback_failed,
+           explanation, checked_at
+    FROM dashboard.links_completeness WHERE run_id = $1::bigint ORDER BY collected, domain", list(as.numeric(run_id)))
+}
+
+#' JSON text from the database as a list; NULL when empty or unreadable.
+app_parse_json <- function(txt) {
+  if (is.null(txt) || length(txt) != 1 || is.na(txt) || !nzchar(txt)) return(NULL)
+  tryCatch(jsonlite::fromJSON(txt), error = function(e) NULL)
+}
+
+#' Per-outlet progress of a links run read from its crawl tables, for runs that do not
+#' store it themselves (started before APP-8). Same file definitions as
+#' pipeline/1_links/progress.R; clean links are not known here, links in the window are.
+#' @return data.frame(domain, sitemaps, sitemaps_done, statuses, requests, files, files_done,
+#'   files_failed, links_window) or NULL
+app_links_progress_db <- function(run_id, from, to) {
+  app_try_query("
+    WITH c AS (SELECT c.crawl_id, c.status, c.request_count, o.domain
+               FROM links.sitemap_crawls c JOIN config.sitemaps s USING (sitemap_id) JOIN config.outlets o USING (outlet_id)
+               WHERE c.run_id = $1::bigint),
+    n AS (SELECT c.domain, n.root_tag,
+                 coalesce(n.processing_status = 'excluded_by_string'
+                          OR (n.processing_status = 'excluded_by_date'
+                              AND n.excluded_by IN ('url_date', 'input_url_date', 'pagination_abort')), false) AS skip,
+                 n.processing_status IN ('response_error', 'xml_error', 'unsupported_root_tag') AS failed
+          FROM links.sitemap_nodes n JOIN c USING (crawl_id)),
+    f AS (SELECT domain, count(*) FILTER (WHERE NOT skip) AS files,
+                 count(*) FILTER (WHERE NOT skip AND (root_tag IN ('urlset', 'sitemapindex', 'other') OR failed)) AS files_done,
+                 count(*) FILTER (WHERE NOT skip AND failed) AS files_failed
+          FROM n GROUP BY domain),
+    k AS (SELECT domain, count(*) AS sitemaps, count(*) FILTER (WHERE status <> 'in_progress') AS sitemaps_done,
+                 string_agg(status, ',') AS statuses, sum(request_count) AS requests
+          FROM c GROUP BY domain),
+    w AS (SELECT l.outlet_id, count(DISTINCT s.link_id) AS links_window
+          FROM links.link_sightings s JOIN links.links l ON l.link_id = s.link_id
+          WHERE s.run_id = $1::bigint AND (s.sitemap_date IS NULL OR s.sitemap_date BETWEEN $2::date AND $3::date)
+          GROUP BY l.outlet_id)
+    SELECT k.domain, k.sitemaps, k.sitemaps_done, k.statuses, k.requests,
+           coalesce(f.files, 0) AS files, coalesce(f.files_done, 0) AS files_done, coalesce(f.files_failed, 0) AS files_failed,
+           coalesce(w.links_window, 0) AS links_window
+    FROM k LEFT JOIN f USING (domain)
+    LEFT JOIN config.outlets o ON o.domain = k.domain
+    LEFT JOIN w ON w.outlet_id = o.outlet_id
+    ORDER BY k.domain",
+    list(as.numeric(run_id), as.character(from), as.character(to)))
+}
+
+#' The run a started job recorded (the newest run started from the dashboard after `since`).
+app_run_started_since <- function(kind, since) {
+  res <- app_try_query("
+    SELECT run_id, status, error_message FROM ops.runs
+    WHERE kind = $1 AND started_by = 'dashboard' AND created_at >= $2::timestamptz
+    ORDER BY run_id DESC LIMIT 1", list(kind, format(since, "%Y-%m-%d %H:%M:%OS3%z")))
+  if (is.null(res) || !nrow(res)) NULL else res
+}
+
+# ---- small helpers ------------------------------------------------------------------
+
+#' Today in German time, so "today" matches the outlets' publication dates.
+app_today <- function() as.Date(format(Sys.time(), tz = "Europe/Berlin"))
+
+#' "5 min ago", "3 h ago", "2 days ago" for a time in the past.
+app_fmt_ago <- function(t) {
+  if (is.null(t) || length(t) == 0 || is.na(t)) return("")
+  s <- as.numeric(difftime(Sys.time(), as.POSIXct(t), units = "secs"))
+  if (s < 90) "just now" else if (s < 5400) sprintf("%d min ago", round(s / 60))
+  else if (s < 172800) sprintf("%d h ago", round(s / 3600)) else sprintf("%d days ago", round(s / 86400))
+}
+
+#' Time in Berlin as "YYYY-MM-DD HH:MM".
+app_fmt_time <- function(t) ifelse(is.na(t), "–", format(as.POSIXct(t), "%Y-%m-%d %H:%M", tz = "Europe/Berlin"))

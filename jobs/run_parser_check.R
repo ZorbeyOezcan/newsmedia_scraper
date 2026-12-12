@@ -1,5 +1,5 @@
 # ==============================================================================
-# jobs/run_parser_check.R: robustness check of the parsing rules (TODO ART-6)
+# jobs/run_parser_check.R: robustness check of the parsing rules (TODO ART-6, ART-9)
 # ==============================================================================
 #
 # Purpose:   Checks every parsing rule against its source, paperboy
@@ -11,17 +11,25 @@
 #                 or identical to today's paperboy?
 #              4. samples: on stored pages (no new requests), how often do the
 #                 thesis parser and today's paperboy parser find date and text?
+#            With --live (ART-9, pipeline/2_articles/parser_check_live.R) it
+#            also fetches a few current article pages per active outlet,
+#            through the VPN gate, and runs the parsers on today's HTML.
 #            Records the run in ops.runs and one row per outlet in
 #            ops.parser_checks; prints a report. Never changes a rule:
 #            re-vendoring is tools/paperboy_vendor.R, switching a thesis outlet
 #            to a newer parser is a decision (ART-7).
-#            Makes no request to a news site (only a git clone from GitHub), so
-#            it needs no VPN check.
+#            Without --live it makes no request to a news site (only a git
+#            clone from GitHub), so it needs no VPN; with --live the VPN gate
+#            must pass first (no request otherwise).
 # Inputs:    --db main|test (default main); --no-upstream (skip the GitHub
 #            fetch); --no-samples; --baseline <dir> (paperboy clone the thesis
-#            rules came from; default data/get_articles_data/config/paperboy_git).
-# Outputs:   ops.runs (kind parser_check), ops.parser_checks; console report.
+#            rules came from; default data/get_articles_data/config/paperboy_git);
+#            --live; --outlets a.de,b.de (live part; default every active
+#            outlet); --per-outlet N (default config/settings.yaml).
+# Outputs:   ops.runs (kind parser_check), ops.parser_checks, with --live also
+#            ops.requests (stage parser_check) and data/raw/; console report.
 # Run:       Rscript jobs/run_parser_check.R [--db test] [--no-upstream]
+#            caffeinate -i Rscript jobs/run_parser_check.R --live --no-upstream --no-samples
 # ==============================================================================
 
 source(here::here("core", "load.R"))
@@ -36,63 +44,17 @@ if (!dir.exists(file.path(baseline, "R"))) baseline <- NULL
 run_parser_check <- function() {
   con <- db_connect("writer", target)
   on.exit(DBI::dbDisconnect(con), add = TRUE)
-
-  sync <- config_sync(con)  # every job starts from the current git config/
-  cat(sprintf("Config synced: %d outlets, %d sitemaps, %d parsers changed.\n", sync$outlets, sync$sitemaps, sync$parsers))
-
-  git_commit <- tryCatch(system2("git", c("-C", shQuote(here::here()), "rev-parse", "HEAD"), stdout = TRUE), error = function(e) NA)
-  git_dirty  <- length(tryCatch(system2("git", c("-C", shQuote(here::here()), "status", "--porcelain"), stdout = TRUE), error = function(e) character())) > 0
-  params <- jsonlite::toJSON(list(upstream = !"--no-upstream" %in% args, samples = !"--no-samples" %in% args,
-                                  baseline = !is.null(baseline)), auto_unbox = TRUE)
-  # Run record (minimal; replace with the CORE-1 run helpers once they exist).
-  run_id <- DBI::dbGetQuery(con, "
-    INSERT INTO ops.runs (kind, status, label, parameters, git_commit, git_dirty, host, pid, r_version,
-                          started_by, started_at, heartbeat_at)
-    VALUES ('parser_check', 'running', 'Parser robustness check', $1::jsonb, $2, $3, $4, $5, $6, 'terminal', now(), now())
-    RETURNING run_id",
-    params = list(as.character(params), if (length(git_commit) == 1 && grepl("^[0-9a-f]{40}$", git_commit)) git_commit else NA,
-                  git_dirty, Sys.info()[["nodename"]], Sys.getpid(), R.version.string))$run_id
-
-  result <- tryCatch({
-    outlets <- DBI::dbGetQuery(con, "SELECT outlet_id, domain, status, paperboy_file FROM config.outlets ORDER BY domain")
-    tm <- config_read_yaml(here::here("config", "parsers", "thesis_2025", "MANIFEST.yaml"))$parsers
-    thesis_manifest <- data.frame(
-      clean_name = vapply(tm, `[[`, "", "clean_name"),
-      domain     = vapply(tm, `[[`, "", "domain"),
-      path       = here::here("config", "parsers", "thesis_2025", vapply(tm, `[[`, "", "file")),
-      stringsAsFactors = FALSE)
-    upstream <- if ("--no-upstream" %in% args) NULL else articles_fetch_paperboy()
-    samples <- if ("--no-samples" %in% args) NULL else
-      articles_load_sample_pages(outlets$domain[outlets$status %in% c("active", "paused", "removed")])
-    articles_run_parser_check(outlets, thesis_manifest, upstream, baseline, samples)
-  }, error = function(e) e)
-
-  if (inherits(result, "error")) {
-    DBI::dbExecute(con, "UPDATE ops.runs SET status = 'failed', finished_at = now(), error_message = $2 WHERE run_id = $1",
-                   params = list(run_id, conditionMessage(result)))
-    stop(result)
-  }
-
-  rows <- result$rows
-  rows$run_id <- run_id
-  DBI::dbWithTransaction(con, {
-    DBI::dbWriteTable(con, "check_rows", rows, temporary = TRUE, overwrite = TRUE)
-    DBI::dbExecute(con, "
-      INSERT INTO ops.parser_checks (run_id, outlet_id, checked_at, our_sha256, upstream_repo, upstream_commit,
-        upstream_file, upstream_sha256, status, thesis_rule_status, vendored_parses, static_issues,
-        sample_pages, sample_ok_paperboy, sample_ok_thesis, sample_same_text, details)
-      SELECT run_id, outlet_id, now(), our_sha256, upstream_repo, upstream_commit, upstream_file, upstream_sha256,
-             status, thesis_rule_status, vendored_parses, static_issues::text[], sample_pages, sample_ok_paperboy,
-             sample_ok_thesis, sample_same_text, details::jsonb
-      FROM check_rows")
-    DBI::dbExecute(con, "DROP TABLE check_rows")
-    DBI::dbExecute(con, "UPDATE ops.runs SET status = 'done', finished_at = now(), heartbeat_at = now(), counts = $2::jsonb
-                         WHERE run_id = $1",
-                   params = list(run_id, as.character(jsonlite::toJSON(c(list(ops.parser_checks = nrow(rows)), result$summary),
-                                                                    auto_unbox = TRUE, null = "null"))))
-  })
-  report_parser_check(result, run_id)
-  invisible(result)
+  outlets <- arg_value("--outlets")
+  per <- arg_value("--per-outlet")
+  res <- articles_parser_check_run(
+    con, live = "--live" %in% args,
+    outlets = if (is.na(outlets)) NULL else strsplit(outlets, ",")[[1]],
+    per_outlet = if (is.na(per)) NULL else as.integer(per),
+    upstream = !"--no-upstream" %in% args, samples = !"--no-samples" %in% args, baseline_dir = baseline)
+  if (res$status != "done") stop(sprintf("run %s failed: %s", res$run_id, res$error))
+  report_parser_check(res$result, res$run_id)
+  if (!is.null(res$live)) report_live_check(res$result$rows)
+  invisible(res)
 }
 
 #' Console report of one check
@@ -125,6 +87,23 @@ report_parser_check <- function(result, run_id) {
                   ifelse(is.na(sm$thesis_rule_status[i]), "-", sm$thesis_rule_status[i]), flag[i]))
     }
   }
+}
+
+#' Console report of the live part (ART-9)
+report_live_check <- function(rows) {
+  lv <- rows[!is.na(rows$live_pages), ]
+  if (!nrow(lv)) return(invisible())
+  lv$verdict <- articles_live_verdict(lv$live_fetched, lv$live_ok_chosen)
+  cat(sprintf("\nLive test: %d pages of %d outlets fetched today. 'chosen' = the parser the articles stage uses.\n",
+              sum(lv$live_pages), nrow(lv)))
+  cat(sprintf("  %-26s %5s %7s %7s %9s %7s  %s\n", "outlet", "pages", "fetched", "chosen", "paperboy", "thesis", "verdict"))
+  ord <- order(match(lv$verdict, c("broken", "partial", "not_fetched", "ok")), lv$domain)
+  na_dash <- function(x) ifelse(is.na(x), "-", x)
+  for (i in ord) {
+    cat(sprintf("  %-26s %5d %7d %7d %9s %7s  %s\n", lv$domain[i], lv$live_pages[i], lv$live_fetched[i], lv$live_ok_chosen[i],
+                na_dash(lv$live_ok_paperboy[i]), na_dash(lv$live_ok_thesis[i]), lv$verdict[i]))
+  }
+  cat(sprintf("\nVerdicts: %s\n", paste(names(table(lv$verdict)), table(lv$verdict), collapse = ", ")))
 }
 
 status <- tryCatch({ run_parser_check(); 0L },

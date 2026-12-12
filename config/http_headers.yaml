@@ -21,6 +21,13 @@ accept_language:
   chrome_german: de-DE,de;q=0.9,en;q=0.8
   firefox_german: de,en-US;q=0.7,en;q=0.3
   safari_german: de-DE,de;q=0.9
+# decodable: the content encodings this machine's libcurl can unpack (found 2026-12-11 by the live parser test, ART-9:
+# macOS's libcurl 8.7.1, which R's curl package uses, has no brotli or zstd; sites that answered a Chrome session's
+# "br" sent pages that could not be read, recorded as network errors). Every Accept-Encoding a session sends keeps
+# only these tokens. With an R curl built against a libcurl with brotli/zstd, add br and zstd here.
+decodable_encodings:
+  - gzip
+  - deflate
 accept_encoding:
   modern_full: gzip, deflate, br, zstd
   modern_standard: gzip, deflate, br

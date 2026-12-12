@@ -42,4 +42,10 @@
       }
     });
   });
+
+  // A running-job chip in the status strip opens the live progress of its run (APP-8):
+  // the server (app/run_progress.R) gets the run id as input$open_run.
+  $(document).on('click', '.nm-run-chip[data-run-id]', function () {
+    Shiny.setInputValue('open_run', Number(this.getAttribute('data-run-id')), { priority: 'event' });
+  });
 })();

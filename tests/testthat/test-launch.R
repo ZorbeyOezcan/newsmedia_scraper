@@ -8,6 +8,11 @@ test_that("only known jobs and options make a command line", {
   expect_true("--dry-run" %in% cmd)
   if (nzchar(Sys.which("caffeinate"))) expect_equal(cmd[1:2], c(unname(Sys.which("caffeinate")), "-i"))
   expect_false("--include-parse-failures" %in% launch_command("articles", list(`include-parse-failures` = FALSE)))
+  shaped <- launch_command("articles", list(spread = "custom", `per-outlet` = c("taz.de=500", "zeit.de=20"), order = "oldest",
+                                            statuses = c("pending", "retry")))                          # ART-11
+  expect_equal(shaped[match("--per-outlet", shaped) + 1], "taz.de=500,zeit.de=20")
+  expect_equal(shaped[match("--statuses", shaped) + 1], "pending,retry")
+  expect_equal(shaped[match("--order", shaped) + 1], "oldest")
   expect_error(launch_command("delete_everything"), "Unknown job")
   expect_error(launch_command("cleaning", list(from = "2025-01-01")), "not accepted")
   expect_error(launch_command("links", list(outlets = "taz.de; rm -rf ~")), "not allowed")

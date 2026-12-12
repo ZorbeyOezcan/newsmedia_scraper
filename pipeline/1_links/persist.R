@@ -104,7 +104,7 @@ links_persist <- function(con, ctx, st) {
     if (length(st$pending$requests)) {
       rq <- do.call(rbind, st$pending$requests)
       links_temp(con, "ln_req", rq, list(
-        local_seq = "integer", node_url = "text", url = "text", user_agent_id = "bigint", requested_at = "timestamptz",
+        local_seq = "integer", node_url = "text", url = "text", user_agent_id = "bigint", ip_address = "text", requested_at = "timestamptz",
         status_code = "integer", outcome = "text", route = "text", block_category = "text", action_taken = "text",
         error_message = "text", total_ms = "integer", response_bytes = "bigint", content_type = "text", server = "text",
         retry_after = "text", final_url = "text", response_headers = "jsonb", response_snippet = "text"))
@@ -118,8 +118,8 @@ links_persist <- function(con, ctx, st) {
                r.content_type, r.server, r.retry_after, r.final_url, r.response_headers::jsonb, r.response_snippet
         FROM ln_req r
         LEFT JOIN links.sitemap_nodes n ON n.crawl_id = $3 AND n.url = r.node_url
-        LEFT JOIN ops.identities i ON i.ip_address = $4::inet
-        ON CONFLICT (run_id, local_seq) DO NOTHING", params = list(ctx$run_id, st$crawl$outlet_id, crawl_id, ctx$identity_ip))
+        LEFT JOIN ops.identities i ON i.ip_address = r.ip_address::inet       -- the address of each request (CORE-7)
+        ON CONFLICT (run_id, local_seq) DO NOTHING", params = list(ctx$run_id, st$crawl$outlet_id, crawl_id))
     }
     if (length(st$pending$raw)) {
       rf <- do.call(rbind, st$pending$raw)

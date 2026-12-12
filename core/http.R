@@ -55,16 +55,25 @@ http_new_session <- function(outlet_id, domain, slot, ua, headers_cfg, homepage 
   browser <- ua$browser
   encodings <- unlist(headers_cfg$accept_encoding)
   enc <- if (browser %in% c("chrome", "edge")) encodings[grepl("br", encodings, fixed = TRUE)] else encodings
+  dec <- unlist(headers_cfg$decodable_encodings) %||% c("gzip", "deflate")
   list(
     outlet_id = outlet_id, domain = domain, slot = as.integer(slot),
     user_agent_id = ua$user_agent_id, user_agent = ua$user_agent, browser = browser, is_mobile = isTRUE(ua$is_mobile),
     accept = http_pick_for_browser(unlist(headers_cfg$accept), browser),
     accept_language = http_pick_for_browser(unlist(headers_cfg$accept_language), browser),
-    accept_encoding = enc[[sample.int(length(enc), 1)]],
+    accept_encoding = http_decodable_encoding(enc[[sample.int(length(enc), 1)]], dec),   # never one curl cannot unpack
     upgrade_insecure_requests = !isTRUE(ua$is_mobile) && browser %in% c("chrome", "safari", "edge"),
     homepage = if (is.na(homepage) || !nzchar(homepage)) paste0("https://www.", domain, "/") else homepage,
     cookie_jar = tempfile("cookies_", fileext = ".txt"),
     request_count = 0L, status = "active", created_at = Sys.time())
+}
+
+#' An Accept-Encoding value reduced to the encodings libcurl can decode ("gzip, deflate, br" -> "gzip, deflate")
+http_decodable_encoding <- function(value, decodable) {
+  tok <- trimws(strsplit(value, ",", fixed = TRUE)[[1]])
+  keep <- tok[tolower(sub(";.*$", "", tok)) %in% tolower(decodable)]
+  if (!length(keep)) keep <- decodable[1]
+  paste(unique(keep), collapse = ", ")
 }
 
 #' The session pool of a run (old func_04_initialize_session_pool)

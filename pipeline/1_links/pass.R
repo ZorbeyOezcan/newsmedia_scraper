@@ -16,7 +16,14 @@
 #              forever, Q-07); no default namespace -> xml_error (the old code
 #              stopped with an error on every pass);
 #            - urlset -> links_process_urlset (old step_7_4, L-11, L-15, L-36);
-#              sitemapindex -> links_sort_children.
+#              sitemapindex -> links_sort_children. New (Zorbey 2026-12-11,
+#              LINKS-11): a urlset whose URL date lies in the window but whose
+#              lastmods all lie after it (articles edited later) is kept too.
+#            - numbered pages (LINKS-12, pages.R): when no node is left to fetch
+#              and the crawl's sitemap has numbered pages, the next page is
+#              fetched; 404/410 there is the end (a request without a node),
+#              any other answer makes it a node of the crawl; after every page
+#              that is a urlset, links_pages_after plans the next one.
 #            Every request is recorded (ops.requests, stage links), every fetched
 #            sitemap is stored as a file (ARCH-3), links of kept urlsets are
 #            extracted (L-34) and written with the next persist.
@@ -35,6 +42,7 @@ links_record_request <- function(st, ctx, node_url, url, resp, outcome, route, u
   else if (non200 && !is.na(resp$body %||% NA)) snippet <- substr(resp$body, 1, 2000)
   st$pending$requests[[length(st$pending$requests) + 1L]] <- data.frame(
     local_seq = ctx$seq$n, node_url = node_url, url = url, user_agent_id = user_agent_id,
+    ip_address = ctx$identity_ip %||% NA_character_,                   # the address it was sent from (CORE-7)
     requested_at = resp$requested_at, status_code = resp$status_code, outcome = outcome, route = route,
     block_category = block_category, action_taken = action_taken, error_message = resp$error_message,
     total_ms = resp$total_ms,
@@ -43,7 +51,65 @@ links_record_request <- function(st, ctx, node_url, url, resp, outcome, route, u
     retry_after = resp$retry_after %||% NA_character_, final_url = resp$final_url %||% NA_character_,
     response_headers = if (non200 && length(resp$headers)) as.character(jsonlite::toJSON(resp$headers, auto_unbox = TRUE)) else NA_character_,
     response_snippet = snippet, stringsAsFactors = FALSE)
+  links_network_guard(ctx, resp)                                       # may wait for the connection or stop the run
   ctx$seq$n
+}
+
+#' Notice a lost connection instead of ticking off steps without answers (LINKS-8)
+#'
+#' Run 157 lost its connection during the Wayback steps and recorded 1,962 lookups that never
+#' reached a server as done. Every request of the links stage passes here: answers without any
+#' HTTP status (DNS, connection, timeout) are counted in a row across the run. At
+#' links.network.check_after_failures in a row the connection is checked with the VPN lookup:
+#' it works -> one host is down, go on; the lookup fails -> wait up to links.network.wait_minutes
+#' for the connection to come back (vpn_await_connection). Back with the same IP, or (CORE-7,
+#' 2026-12-11) with another IP of the same provider network (a VPN reconnect, e.g. after the Mac
+#' slept: followed, links_identity_follow) -> go on. Anything else (another provider, home
+#' network, still no connection) -> the run stops with a links_stop condition, which no
+#' per-sitemap error handler swallows.
+links_network_guard <- function(ctx, resp) {
+  if (!is.na(resp$status_code %||% NA_integer_)) {
+    ctx$net_fails <- 0L
+    return(invisible(TRUE))
+  }
+  ctx$net_fails <- (ctx$net_fails %||% 0L) + 1L
+  n <- ctx$settings$links$network %||% list()
+  if (is.null(ctx$vpn_recheck) || ctx$net_fails < (n$check_after_failures %||% 5L)) return(invisible(TRUE))
+  ctx$net_fails <- 0L
+  v <- ctx$vpn_recheck(ctx$identity_ip)
+  if (isTRUE(v$ok)) return(links_identity_follow(ctx, v))
+  if (identical(v$result, "refused_lookup_failed")) {
+    links_run_event(ctx, "warning", "network_lost", sprintf("no answer to %d requests in a row and the connection check said %s: waiting up to %s minutes",
+                                                           n$check_after_failures %||% 5L, v$result, n$wait_minutes %||% 30))
+    v <- vpn_await_connection(function() ctx$vpn_recheck(ctx$identity_ip), n, on_wait = function() links_beat(ctx), first = v)
+    if (isTRUE(v$ok)) {
+      links_run_event(ctx, "info", "network_back", sprintf("connection back after %s: the run goes on", vpn_outage_text(v)))
+      return(links_identity_follow(ctx, v))
+    }
+  }
+  stop(structure(class = c("links_stop", "error", "condition"),
+                 list(message = sprintf("connection lost (%s): the run stopped instead of recording requests that got no answer", v$result),
+                      call = NULL)))
+}
+
+#' After a check that passed: follow a new IP of the same provider network (CORE-7)
+#'
+#' The run goes on under the new IP: requests and blocks from now on are recorded with it, and its
+#' identity row is uploaded at once so that the next requests can refer to it.
+links_identity_follow <- function(ctx, v) {
+  if (!isTRUE(v$changed)) return(invisible(TRUE))
+  ctx$identity_ip <- v$ip; ctx$identity_org <- v$org
+  links_run_event(ctx, "warning", "identity_changed",
+                  "the VPN came back with another address of the same provider (reconnect): the run goes on under the new address")
+  if (!is.null(ctx$con) && !is.null(ctx$buf)) buffer_upload(ctx$buf, ctx$con)
+  invisible(TRUE)
+}
+
+#' A run event that belongs to no single crawl (written through the run's buffer)
+links_run_event <- function(ctx, level, kind, message) {
+  if (is.null(ctx$buf)) return(invisible(NULL))
+  buffer_write(ctx$buf, "run_events", data.frame(at = buffer_time(Sys.time()), level = level, kind = kind, message = message))
+  invisible(NULL)
 }
 
 #' Outcome label of a response (same vocabulary as the articles stage)
@@ -73,7 +139,9 @@ links_classify_failure <- function(st, status_code) {
   other <- if (cat == "other_error") prev("other_error", "other") + 1L else 0L
   action <- if (soft > 10L) "soft_block_handling" else if (hard > 10L || other > 10L) "hard_block" else "logged"
   st$log <- list(category = cat, soft = soft, hard = hard, other = other, last_action = action)
-  retry <- cat != "other_error"                                      # Q-09: other errors are not retried
+  # Q-09 fixed (Zorbey 2026-12-11): a server error (5xx) of the main pass gets one more try in the retry
+  # pass; 404/410 and other client errors stay final (the file is gone or moved)
+  retry <- cat != "other_error" || (!is.na(status_code) && status_code >= 500L && identical(st$crawl$pass, "main"))
   if (retry) st$retry_any <- TRUE
   list(category = cat, action = action, retry = retry, counts = c(soft = soft, hard = hard, other = other))
 }
@@ -99,14 +167,24 @@ links_process_urlset <- function(st, ctx, r, doc, ns, xml_sha256, seen_at = Sys.
   }
   inside <- d[d >= from & d <= to]
   if (chk$reason == "in_range" && length(inside)) info <- c(info, list(in_range_min = min(inside), in_range_max = max(inside)))
-  if (chk$decision == "proceed") {                                     # kept: its links go to links.links (L-34)
+  file_range <- c(st$nodes$url_date_from[r], st$nodes$url_date_to[r])
+  edited <- chk$decision != "proceed" && links_file_edited_later(file_range, d, from, to)
+  if (chk$decision == "proceed" || edited) {                           # kept: its links go to links.links (L-34)
     ex <- links_extract_urlset(doc)
+    if (!nrow(ex) && isTRUE(info$link_count > 0)) {                  # Q-11 count check: links listed, none read
+      links_event(st, "urlset_no_links", sprintf("%s lists %d <loc> entries but no article link could be read", url, info$link_count),
+                  "warning")
+    }
     if (nrow(ex)) {
       ex$node_url <- url; ex$seen_at <- seen_at
       st$pending$links[[length(st$pending$links) + 1L]] <- ex
+      links_count_found(ctx, st$crawl$domain, ex, file_range)         # live clean-link counter (progress.R)
     }
   }
-  status <- if (chk$reason %in% c("in_range", "no_lastmod_found")) "scraped" else "excluded_by_date"
+  # A file of the window whose links were all edited after its own date range is kept as well
+  # (Zorbey 2026-12-11, TODO LINKS-11); its range_check stays out_of_range, so the Wayback
+  # re-check still looks for the dates it had during the window (L-30).
+  status <- if (chk$reason %in% c("in_range", "no_lastmod_found") || edited) "scraped" else "excluded_by_date"
   links_node_update(st, url, processed = TRUE, processing_status = status, in_range = chk$reason, root_tag = "urlset",
                     pagination_group = grp, pagination_index = gidx,
                     set = c(info, if (status == "excluded_by_date") list(excluded_by = "lastmod")))
@@ -179,12 +257,27 @@ links_crawl_pass <- function(st, ctx) {
       b <- cand[!is.na(n$pagination_group[cand]) & !is.na(n$pagination_index[cand])]
       if (length(b)) b[order(n$parent_key[b], n$pagination_group[b], n$pagination_index[b], n$node_key[b])][1] else NA_integer_
     }
-    if (is.na(r)) break
-    url <- n$url[r]
+    page_no <- NA_integer_
+    if (is.na(r)) {
+      if (is.null(st$pages$next_url)) break
+      url <- st$pages$next_url; page_no <- st$pages$next_no          # the next numbered page (pages.R)
+    } else {
+      url <- n$url[r]
+    }
     resp <- http_perform(url, c(`User-Agent` = ua$user_agent), timeout = s$http_timeout_seconds, as_raw = TRUE)
     req <- req + 1L
     st$crawl$request_count <- st$crawl$request_count + 1L
     if (pause > 0) Sys.sleep(pause)
+    links_beat(ctx)                                                    # live progress, time-throttled (progress.R)
+    if (!is.na(page_no)) {
+      st$pages$next_url <- NULL; st$pages$next_no <- NA_integer_
+      if (isTRUE(resp$success) && isTRUE(resp$status_code %in% c(404L, 410L))) {
+        links_pages_end(st, ctx, url, page_no, resp, ua$user_agent_id)   # past the last page: no file, no failure
+        next
+      }
+      r <- links_node_update(st, url, parent_key = links_pages_parent(st), pagination_group = st$pages$base,
+                             pagination_index = page_no)
+    }
 
     if (!isTRUE(resp$success) || !identical(resp$status_code, 200L)) {
       f <- links_classify_failure(st, if (isTRUE(resp$success)) resp$status_code else NA_integer_)
@@ -208,12 +301,15 @@ links_crawl_pass <- function(st, ctx) {
     ns <- if (is.null(doc)) NULL else links_doc_namespaces(doc)
     outcome <- if (is.null(doc) || (tag %in% c("urlset", "sitemapindex") && is.null(ns))) "xml_parse_error"
                else if (!tag %in% c("urlset", "sitemapindex")) "unsupported_root_tag" else "valid"
-    seq <- links_record_request(st, ctx, url, url, resp, outcome, if (outcome == "valid") "crawl" else "none", ua$user_agent_id)
+    route <- switch(outcome, valid = "crawl", xml_parse_error = if (identical(st$crawl$pass, "main")) "retry" else "none", "none")
+    seq <- links_record_request(st, ctx, url, url, resp, outcome, route, ua$user_agent_id)
     text <- if (is.null(doc)) links_raw_text(resp$body_raw) else as.character(doc)
     sha <- links_store_xml(st, ctx, text, seq)
     if (outcome == "xml_parse_error") {
       if (!is.null(doc)) links_event(st, "no_default_namespace", paste(url, "declares no default namespace"), "warning")
-      links_node_update(st, url, processing_status = "xml_error", set = list(last_request_seq = seq, xml_sha256 = sha))
+      again <- identical(st$crawl$pass, "main")                        # Q-09 fixed: broken XML gets one more try (retry pass)
+      if (again) st$retry_any <- TRUE
+      links_node_update(st, url, processing_status = "xml_error", set = list(last_request_seq = seq, xml_sha256 = sha, retry_flag = again))
       links_tree_refresh(st)
       next
     }
@@ -225,6 +321,7 @@ links_crawl_pass <- function(st, ctx) {
     data.table::set(st$nodes, r, "last_request_seq", seq)
     if (tag == "urlset") {
       links_process_urlset(st, ctx, r, doc, ns, sha, seen_at = resp$requested_at)
+      links_pages_after(st, ctx, url, doc, ns)                         # numbered pages: plan the next one (pages.R)
     } else {
       children <- links_doc_values(doc, ns, "loc")
       links_sort_children(st, r, children, ctx$excluded_pattern, ctx$window_from, ctx$window_to, ctx$date_patterns)

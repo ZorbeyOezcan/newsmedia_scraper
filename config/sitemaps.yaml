@@ -57,7 +57,9 @@ sitemaps:
     legacy_layer_1_url_id: 10
   - url: https://www.berliner-kurier.de/feed.xml
     domain: berliner-kurier.de
-    status: active
+    status: excluded
+    exclusion_category: irrelevant
+    status_reason: "an RSS feed, not a sitemap: unsupported_root_tag in every run, no links (discovery run 169; excluded 2026-12-12, TODO LINKS-7, Zorbey)"
     source: robots
     legacy_layer_1_url_id: 11
   - url: https://www.berliner-kurier.de/sitemap.xml
@@ -72,7 +74,9 @@ sitemaps:
     legacy_layer_1_url_id: 13
   - url: https://www.berliner-zeitung.de/feed.xml
     domain: berliner-zeitung.de
-    status: active
+    status: excluded
+    exclusion_category: irrelevant
+    status_reason: "an RSS feed, not a sitemap: unsupported_root_tag in every run, no links (discovery run 169; excluded 2026-12-12, TODO LINKS-7, Zorbey)"
     source: robots
     legacy_layer_1_url_id: 14
   - url: https://www.berliner-zeitung.de/sitemap.xml
@@ -147,7 +151,9 @@ sitemaps:
     legacy_layer_1_url_id: 28
   - url: https://epochtimes.de/sitemaps/sitemap.xml
     domain: epochtimes.de
-    status: active
+    status: excluded
+    exclusion_category: irrelevant
+    status_reason: "an RSS feed, not a sitemap: unsupported_root_tag in every run, no links (discovery run 169; excluded 2026-12-12, TODO LINKS-7, Zorbey)"
     source: robots
     legacy_layer_1_url_id: 29
   - url: https://epochtimes.de/sitemaps/sitemap_index.xml
@@ -227,7 +233,9 @@ sitemaps:
     legacy_layer_1_url_id: 44
   - url: https://www.heise.de/sitemapindex.xml
     domain: heise.de
-    status: active
+    status: excluded
+    exclusion_category: download_failed
+    status_reason: 404 since 2025 (runs 157, 162, 164; robots.txt still names it); the section sitemaps it listed are configured one by one with numbered pages (TODO LINKS-12, 2026-12-11)
     source: robots
     legacy_layer_1_url_id: 45
   - url: https://www.heise.de/bestenlisten/sitemap-articles-index.xml.gz
@@ -255,6 +263,160 @@ sitemaps:
     status: active
     source: robots
     legacy_layer_1_url_id: 50
+  - url: https://www.heise.de/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/news/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/ct/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/ix/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/developer/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/hintergrund/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/ratgeber/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/meinung/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/tests/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/blog/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/make/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/mac-and-i/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/autos/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/tipps-tricks/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/en/news/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/en/background/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/en/opinion/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/en/tests/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/en/guide/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    pagination: page
+    notes: listed by the thesis index (sitemapindex.xml, now 404); numbered pages ?page=N, 10,000 links a page, newest first; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/select/ct/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    notes: listed by the thesis index (sitemapindex.xml, now 404); the page parameter is ignored; its links fall under heise's exclusion rule select/; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/select/ix/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    notes: listed by the thesis index (sitemapindex.xml, now 404); the page parameter is ignored; its links fall under heise's exclusion rule select/; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/select/tr/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    notes: listed by the thesis index (sitemapindex.xml, now 404); the page parameter is ignored; its links fall under heise's exclusion rule select/; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/select/make/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    notes: listed by the thesis index (sitemapindex.xml, now 404); the page parameter is ignored; its links fall under heise's exclusion rule select/; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/select/mac-and-i/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    notes: listed by the thesis index (sitemapindex.xml, now 404); the page parameter is ignored; its links fall under heise's exclusion rule select/; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/brandworlds/sitemap.xml
+    domain: heise.de
+    status: active
+    source: manual
+    notes: listed by the thesis index (sitemapindex.xml, now 404); one page (249 links in 2026-12); added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/sitemap-thema.xml
+    domain: heise.de
+    status: active
+    source: manual
+    notes: listed by the thesis index (sitemapindex.xml, now 404); one page; its links fall under heise's exclusion rule thema/; added 2026-12-11 (TODO LINKS-12)
+  - url: https://www.heise.de/download/sitemap_softwarevz.xml.gz
+    domain: heise.de
+    status: active
+    source: manual
+    notes: listed by the thesis index (sitemapindex.xml, now 404); one file; its links fall under heise's exclusion rule download/; added 2026-12-11 (TODO LINKS-12)
   - url: https://www.hna.de/news.xml
     domain: hna.de
     status: active
@@ -322,9 +484,16 @@ sitemaps:
     legacy_layer_1_url_id: 63
   - url: https://www.mopo.de/sitemap_index.xml
     domain: mopo.de
-    status: active
+    status: excluded
+    exclusion_category: download_failed
+    status_reason: 404 since 2026-12 (runs 157 and 160); replaced by the sitemap found in discovery run 160 (2026-12-11)
     source: robots
     legacy_layer_1_url_id: 64
+  - url: https://www.mopo.de/sitemapindex.xml
+    domain: mopo.de
+    status: active
+    source: robots
+    notes: discovery run 160 (2026-12-11), adopted for TODO LINKS-9
   - url: https://www.morgenpost.de/sitemaps/news.xml
     domain: morgenpost.de
     status: active
@@ -337,19 +506,35 @@ sitemaps:
     legacy_layer_1_url_id: 66
   - url: https://n-tv.de/sitemap/
     domain: n-tv.de
-    status: active
+    status: excluded
+    exclusion_category: html_not_xml
+    status_reason: "an HTML page, not a sitemap: unsupported_root_tag in every run, no links (discovery run 169; excluded 2026-12-12, TODO LINKS-7, Zorbey)"
     source: robots
     legacy_layer_1_url_id: 67
   - url: https://www.ndr.de/sitemap112-sitemap.xml
     domain: ndr.de
-    status: active
+    status: excluded
+    exclusion_category: download_failed
+    status_reason: 404 since 2026-12 (runs 157 and 160); replaced by the sitemap found in discovery run 160 (2026-12-11)
     source: robots
     legacy_layer_1_url_id: 68
   - url: https://www.ndr.de/sitemap112-newssitemap.xml
     domain: ndr.de
-    status: active
+    status: excluded
+    exclusion_category: download_failed
+    status_reason: 404 since 2026-12 (runs 157 and 160); replaced by the sitemap found in discovery run 160 (2026-12-11)
     source: robots
     legacy_layer_1_url_id: 69
+  - url: https://www.ndr.de/index~sitemap.xml
+    domain: ndr.de
+    status: active
+    source: robots
+    notes: discovery run 160 (2026-12-11), adopted for TODO LINKS-9
+  - url: https://www.ndr.de/news-102~news.xml
+    domain: ndr.de
+    status: active
+    source: robots
+    notes: discovery run 160 (2026-12-11), adopted for TODO LINKS-9
   - url: https://www.news.de/resources/xml/metasitemap.xml
     domain: news.de
     status: active
@@ -407,29 +592,90 @@ sitemaps:
     legacy_layer_1_url_id: 80
   - url: https://www.presseportal.de/sitemap-de-index-stories-blaulicht.xml
     domain: presseportal.de
-    status: active
+    status: excluded
+    exclusion_category: download_failed
+    status_reason: 404 since 2026-12 (runs 157 and 160); replaced by the sitemap found in discovery run 160 (2026-12-11)
     source: robots
     legacy_layer_1_url_id: 81
   - url: https://www.presseportal.de/sitemap-de-index-stories-portal.xml
     domain: presseportal.de
-    status: active
+    status: excluded
+    exclusion_category: download_failed
+    status_reason: 404 since 2026-12 (runs 157 and 160); replaced by the sitemap found in discovery run 160 (2026-12-11)
     source: robots
     legacy_layer_1_url_id: 82
   - url: https://www.presseportal.de/sitemap-de-index-stories-newsroom.xml
     domain: presseportal.de
-    status: active
+    status: excluded
+    exclusion_category: download_failed
+    status_reason: 404 since 2026-12 (runs 157 and 160); replaced by the sitemap found in discovery run 160 (2026-12-11)
     source: robots
     legacy_layer_1_url_id: 83
   - url: https://www.presseportal.de/sitemap-de-latestnews.xml
     domain: presseportal.de
-    status: active
+    status: excluded
+    exclusion_category: download_failed
+    status_reason: 404 since 2026-12 (runs 157 and 160); replaced by the sitemap found in discovery run 160 (2026-12-11)
     source: robots
     legacy_layer_1_url_id: 84
   - url: https://www.presseportal.de/sitemap-de-topics.xml
     domain: presseportal.de
-    status: active
+    status: excluded
+    exclusion_category: download_failed
+    status_reason: 404 since 2026-12 (runs 157 and 160); replaced by the sitemap found in discovery run 160 (2026-12-11)
     source: robots
     legacy_layer_1_url_id: 85
+  - url: https://www.presseportal.de/sitemaps/stories/month/sitemap-de-index-stories-blaulicht.xml
+    domain: presseportal.de
+    status: active
+    source: robots
+    notes: discovery run 160 (2026-12-11), adopted for TODO LINKS-9
+  - url: https://www.presseportal.de/sitemaps/stories/month/sitemap-de-index-stories-portal.xml
+    domain: presseportal.de
+    status: active
+    source: robots
+    notes: discovery run 160 (2026-12-11), adopted for TODO LINKS-9
+  - url: https://www.presseportal.de/sitemaps/stories/month/sitemap-de-index-stories-newsroom.xml
+    domain: presseportal.de
+    status: active
+    source: robots
+    notes: discovery run 160 (2026-12-11), adopted for TODO LINKS-9
+  - url: https://www.presseportal.de/sitemaps/stories/month/sitemap-de-index-stories-voices.xml
+    domain: presseportal.de
+    status: active
+    source: robots
+    notes: discovery run 160 (2026-12-11), adopted for TODO LINKS-9
+  - url: https://www.presseportal.de/sitemaps/latest-news/sitemap-de-latestnews.xml
+    domain: presseportal.de
+    status: active
+    source: robots
+    notes: discovery run 160 (2026-12-11), adopted for TODO LINKS-9
+  - url: https://www.presseportal.de/sitemaps/topics/sitemap-de-topics.xml
+    domain: presseportal.de
+    status: active
+    source: robots
+    notes: discovery run 160 (2026-12-11), adopted for TODO LINKS-9
+  - url: https://www.presseportal.de/sitemaps/keywords/sitemap-de-index-keywords.xml
+    domain: presseportal.de
+    status: excluded
+    exclusion_category: manual
+    status_reason: entries had other non related content (same decision as for its old address in the thesis)
+    source: robots
+    notes: discovery run 160 (2026-12-11), adopted for TODO LINKS-9
+  - url: https://www.presseportal.de/sitemaps/newsrooms/sitemap-de-index-newsrooms.xml
+    domain: presseportal.de
+    status: excluded
+    exclusion_category: manual
+    status_reason: entries had other non related content (same decision as for its old address in the thesis)
+    source: robots
+    notes: discovery run 160 (2026-12-11), adopted for TODO LINKS-9
+  - url: https://www.presseportal.de/sitemaps/cities/sitemap-de-index-cities.xml
+    domain: presseportal.de
+    status: excluded
+    exclusion_category: manual
+    status_reason: entries had other non related content (same decision as for its old address in the thesis)
+    source: robots
+    notes: discovery run 160 (2026-12-11), adopted for TODO LINKS-9
   - url: https://www.rollingstone.de/sitemap_index.xml
     domain: rollingstone.de
     status: active
@@ -455,6 +701,11 @@ sitemaps:
     status: active
     source: robots
     legacy_layer_1_url_id: 90
+  - url: https://www.rtl.de/sitemap-d.newsdesk.xml
+    domain: rtl.de
+    status: active
+    source: robots
+    notes: discovery run 169 (2026-12-11), adopted 2026-12-12 (TODO LINKS-7, Zorbey); monthly newsdesk files from 2026-02, not in sitemap-index.xml
   - url: https://www.rtl.de/sitemap-index.xml
     domain: rtl.de
     status: active
@@ -562,7 +813,9 @@ sitemaps:
     legacy_layer_1_url_id: 111
   - url: https://www.tag24.de/sitemap_tag24.xml
     domain: tag24.de
-    status: active
+    status: excluded
+    exclusion_category: download_failed
+    status_reason: 404 since 2026-12 (runs 157 and 160); replaced by the sitemap found in discovery run 160 (2026-12-11)
     source: robots
     legacy_layer_1_url_id: 112
   - url: https://www.tag24.de/sitemap/googlenews
@@ -570,6 +823,11 @@ sitemaps:
     status: active
     source: robots
     legacy_layer_1_url_id: 113
+  - url: https://www.tag24.de/sitemap_index.xml
+    domain: tag24.de
+    status: active
+    source: robots
+    notes: discovery run 160 (2026-12-11), adopted for TODO LINKS-9
   - url: https://www.tagesspiegel.de/news.xml
     domain: tagesspiegel.de
     status: active
@@ -725,6 +983,11 @@ sitemaps:
     status: active
     source: robots
     legacy_layer_1_url_id: 144
+  - url: https://www.tagesspiegel.de/contentexport/static/sitemap-index_2026.xml
+    domain: tagesspiegel.de
+    status: active
+    source: robots
+    notes: discovery run 169 (2026-12-11), adopted 2026-12-12 (TODO LINKS-7, Zorbey); the yearly indexes stopped at 2025
   - url: https://taz.de/sitemap-google-news.xml
     domain: taz.de
     status: active

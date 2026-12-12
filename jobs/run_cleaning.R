@@ -27,6 +27,9 @@ main <- function() {
               rep$links_newly_excluded))
   by_outlet <- res$newly_excluded_by_outlet
   if (length(by_outlet)) { cat("Newly excluded per outlet:\n"); print(utils::head(by_outlet, 20)) }
+  cat(sprintf("Labels the rules no longer give (lifted): %d; links back in the queue and corpus: %d.\n",
+              rep$labels_lifted %||% 0L, rep$links_restored %||% 0L))
+  if (length(res$restored_by_outlet)) { cat("Restored per outlet:\n"); print(utils::head(res$restored_by_outlet, 20)) }
   if ("--dry-run" %in% args) return(0L)
   cat(sprintf("Run %s: %s. Duplicate-text labels written: %s.\n", res$run_id, res$status, res$summary$duplicate_labels_written %||% NA))
   if (res$status == "done") 0L else 1L

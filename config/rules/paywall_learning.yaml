@@ -1,0 +1,96 @@
+# config/rules/paywall_learning.yaml: how paywall markers are learned from sample pages (TODO ART-10, A-51)
+# Taken unchanged from the thesis learner (old_codebase/R/get_articles/06_html_parser.R:565-585, 707-711, 734)
+# by cc-2026-12-11-week-checks, 2026-12-11; used by pipeline/2_articles/paywall_learn.R.
+# keywords: regular expressions, case-insensitive, in this ORDER: for every element of a page the first
+#   keyword that matches the name or value of one of its attributes decides its selector (tag.class,
+#   tag#id or tag[attr*="keyword"]). Changing the list or its order changes the learned rules.
+# script_patterns: inline script code that marks a paywalled page.
+# meta_content_pattern: meta tags whose content matches it become meta[name=...] / meta[property=...] markers.
+# A marker becomes part of an outlet's rule when it occurs on a paywalled sample page and on none of its
+# free sample pages (config/rules/paywall_samples.yaml).
+
+keywords:
+- paywall
+- bezahlschranke
+- bezahlartikel
+- premium
+- plus
+- abo
+- abonnement
+- abonnent
+- bezahlinhalt
+- kostenpflichtig
+- registrierung
+- anmeldung
+- zugang
+- vollzugang
+- bezahlpflicht
+- artikellimit
+- leserlimit
+- gratis-artikel
+- probe-abo
+- testabo
+- subscriber
+- subscription
+- metered
+- paid-content
+- member
+- membership
+- access
+- full-access
+- article-limit
+- reader-limit
+- trial
+- register
+- signin
+- login
+- unlock
+- purchase
+- newsletter
+- konto
+- kostenloses konto
+- jetzt anmelden
+- mit der anmeldung
+- weiter zum artikel
+- willkommen.*lesen
+- passwort.*festlegen
+- email.*eingeben
+- exklusiver newsletter
+- registrieren
+- registrierung erforderlich
+- digitales konto
+- Jahresabo
+- Probeabo
+- monatlich kündbar
+- az\+?
+- meine az\+
+- jetzt weiterlesen
+- jetzt lesen
+- probeabo
+- jahresabo
+- meinaz
+- mein az
+- azplus
+- badge-meine_azplus
+- artdetail_paywall
+- funnelentry
+- abo-start
+- mein abo
+- freischalten
+- weiterlesen
+- abo-wall
+- angebot
+- paywall-layer
+- offerlink
+- fp-paywall
+- aboWall
+- Beliebtestes Angebot
+- 6 Wochen kostenlos testen
+- Inklusive Zugriff auf die digitale Zeitung
+- \d+[,.]\d+\s*€.*(/\s*(Monat|Woche))
+script_patterns:
+- window\.paywall\s*=
+- paywall\s*:\s*true
+- isPaywalled\s*:\s*true
+meta_content_pattern: subscription|premium|paid|metered
+

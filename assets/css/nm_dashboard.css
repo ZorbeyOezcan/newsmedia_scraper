@@ -539,6 +539,9 @@ a:hover { color: var(--nm-accent); }
   gap: 2px 5px;
 }
 
+/* A short list with long labels (which open links an articles run takes, ART-11): one column. */
+.nm-outlets.nm-checklist-single .shiny-options-group { grid-template-columns: minmax(0, 1fr); }
+
 .nm-outlets .checkbox,
 .nm-outlets .form-check {
   margin: 0;
@@ -723,7 +726,7 @@ a:hover { color: var(--nm-accent); }
 
 .nm-tiles {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   gap: 20px;
   margin-bottom: 30px;
 }
@@ -801,6 +804,288 @@ a:hover { color: var(--nm-accent); }
   word-break: break-word;
 }
 
+
+/* ------------------------------------------- panels, tables, pills (APP-2…APP-6) */
+/* Added 2026-12-09 (cc-2026-12-09-build). Tokens only; guide §11 (tables, radio pills,
+ * control box) and §6 (status colours always with icon and label). */
+
+.nm-panel .nm-section-head { flex-wrap: wrap; }
+.nm-panel-lead {
+  margin: -8px 0 20px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+.nm-empty { margin: 0; color: var(--text-secondary); }
+
+/* Dates in a panel heading (Overview, Analytics). */
+.nm-inline-dates {
+  display: flex;
+  gap: 12px;
+  margin-left: auto;
+}
+.nm-inline-dates .nm-date-field { width: 160px; }
+.nm-section-aside .nm-date-field .control-label { font-size: 0.9em; }
+
+/* Tables, guide §11: collapsed 1 px borders, cells 12 x 15 px, header on the panel
+ * colour. The guide's dashboard header text is accent bold, but accent text below
+ * 24 px is not allowed (guide §5 contrast rule), so the header is white bold. */
+.nm-table-wrap { width: 100%; overflow-x: auto; }
+.nm-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1em;
+}
+.nm-table th,
+.nm-table td {
+  padding: 10px 15px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+  text-align: left;
+  vertical-align: middle;
+}
+.nm-table th {
+  background-color: var(--bg-panel);
+  color: var(--text-primary);
+  font-weight: bold;
+}
+.nm-table tbody tr:hover td { background-color: var(--bg-chip); }
+.nm-table .nm-num-col { text-align: right; font-variant-numeric: tabular-nums; }
+/* Running text in a table (e.g. why a newspaper's links are not complete): wraps
+ * instead of widening the table. */
+.nm-table .nm-text-col { white-space: normal; min-width: 16em; overflow-wrap: anywhere; line-height: 1.45; }
+.nm-table .nm-status { gap: 6px; }
+
+/* Segmented choice (radio pills), guide §11: native radio hidden. */
+.nm-pills { margin-bottom: 25px; }
+.nm-section .nm-pills { margin-bottom: 0; }
+.nm-pills .shiny-input-container { width: auto !important; margin-bottom: 0; }
+.nm-pills .shiny-options-group { display: flex; flex-wrap: wrap; gap: 12px; }
+/* bslib gives inline radios a 1.66em left padding for the native button; the pill
+ * replaces the button, so the padding goes (selector specific enough to win). */
+.nm-pills .shiny-options-group > .radio-inline,
+.nm-pills .shiny-options-group > .form-check-inline {
+  margin: 0;
+  padding: 0;
+}
+.nm-pills input[type="radio"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.nm-pills label > span,
+.nm-pills .form-check-label {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-chip);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.nm-pills label:hover > span,
+.nm-pills .form-check-label:hover { background-color: var(--bg-chip-hover); }
+.nm-pills input[type="radio"]:checked + span,
+.nm-pills input[type="radio"]:checked + .form-check-label {
+  background-color: var(--nm-accent);
+  border-color: var(--nm-accent-hover);
+  color: var(--nm-white);
+}
+.nm-pills input[type="radio"]:focus-visible + span,
+.nm-pills input[type="radio"]:focus-visible + .form-check-label { outline: var(--focus-ring); outline-offset: 2px; }
+
+/* Label-and-input rows of a form section (numbers, selects). */
+.nm-field-row { margin-bottom: 20px; }
+.nm-field-row:last-child { margin-bottom: 0; }
+.nm-field-row > .nm-field-label { display: block; margin-bottom: 8px; }
+.nm-field { max-width: 320px; }
+.nm-field .shiny-input-container { width: 100% !important; margin-bottom: 0; }
+.nm-field .form-control,
+.nm-field .selectize-input,
+.nm-field select {
+  border: 1px solid var(--border);
+  border-radius: var(--radius-button);
+  background-color: var(--bg-input);
+  color: var(--text-primary);
+  box-shadow: none;
+}
+.nm-field .form-control:focus,
+.nm-field .selectize-input.focus { border-color: var(--nm-accent); box-shadow: none; outline: var(--focus-ring); outline-offset: 2px; }
+.nm-field .selectize-input > input { color: var(--text-primary); }
+.nm-field .selectize-dropdown {
+  border: 1px solid var(--border);
+  background-color: var(--bg-popover);
+  color: var(--text-primary);
+}
+.nm-field .selectize-dropdown .active { background-color: var(--nm-accent-hover); color: var(--nm-white); }
+.nm-field-row .nm-hint { margin-top: 8px; }
+.nm-field-row.nm-outlets .checkbox,
+.nm-field-row.nm-outlets .form-check { padding: 0; }
+
+/* What each domain gives an articles run (ART-11): the table scrolls inside its
+ * section, its header stays visible (opaque popover colour, so rows do not show
+ * through); custom numbers are typed into the last column. */
+.nm-alloc-summary { margin-top: 20px; }
+.nm-alloc { margin-top: 12px; max-height: 480px; overflow-y: auto; }
+.nm-alloc .nm-table th { position: sticky; top: 0; z-index: 1; background-color: var(--bg-popover); }
+.nm-alloc .nm-table th { white-space: normal; vertical-align: bottom; }
+.nm-alloc .nm-table th,
+.nm-alloc .nm-table td { padding: 8px 12px; }
+.nm-alloc-input { max-width: 130px; margin-left: auto; }
+.nm-alloc-input .form-control,
+.nm-alloc-every .form-control { text-align: right; font-variant-numeric: tabular-nums; }
+.nm-alloc-input .form-control { height: auto; padding: 5px 10px; }
+.nm-alloc-every { width: 140px; }
+.nm-toolbar--inline { margin-bottom: 0; }
+
+/* Secondary action under the start button (dry run). */
+.nm-start-secondary { margin-top: 12px; text-align: center; }
+.nm-start-secondary a {
+  color: var(--text-primary);
+  text-decoration: underline;
+  text-decoration-color: var(--nm-accent);
+  text-underline-offset: 3px;
+}
+.nm-start-secondary a:hover { color: var(--nm-accent); }
+.nm-start-secondary i { margin-right: 6px; }
+
+.nm-toolbar--end { justify-content: flex-end; margin: 20px 0 0; }
+
+/* Overview coverage chart (APP-10): the articles / links switch on top, then the
+ * chart's title, then the chart across the whole panel. */
+.nm-coverage-head { margin-bottom: 12px; }
+.nm-coverage-title {
+  margin: 15px 0 0;
+  color: var(--text-primary);
+  font-weight: bold;
+}
+.nm-chart--full { margin-top: 5px; }
+
+/* Charts: transparent on the panel; plots keep their own size. */
+.nm-chart { width: 100%; overflow-x: auto; }
+.nm-chart img { max-width: none; }
+
+/* Checks and alerts: the remaining status states. */
+.nm-check--info .nm-check-icon  { color: var(--nm-info); }
+.nm-check--error .nm-check-icon { color: var(--text-primary); }
+.nm-check--error {
+  margin: 4px -12px 0;
+  padding: 12px;
+  border: 1px solid var(--nm-error);
+  border-radius: var(--radius-panel);
+}
+.nm-check--error + .nm-check { border-top: 0; }
+
+/* Running jobs in the status strip. */
+.nm-run-none { color: var(--text-secondary); display: inline-flex; align-items: center; gap: 8px; }
+.nm-run-none i { color: var(--nm-neutral); font-size: 0.7em; }
+.nm-run-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 20px;
+}
+.nm-run-chip strong { color: var(--text-primary); }
+.nm-run-beat { color: var(--text-secondary); }
+.nm-run-pulse {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--nm-success);
+  animation: nm-pulse 1.6s ease-in-out infinite;
+}
+@keyframes nm-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+@media (prefers-reduced-motion: reduce) { .nm-run-pulse { animation: none; } }
+
+/* Job dialog: state line and log. */
+.nm-watch-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 20px;
+  margin: 15px 0 5px;
+}
+.nm-watch-run { color: var(--text-secondary); }
+.nm-log {
+  max-height: 340px;
+  overflow-y: auto;
+  font-family: SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85em;
+  white-space: pre;
+}
+
+/* ------------------------------------------------- live run progress (APP-8) */
+/* Added 2026-12-10 (cc-2026-12-10-live-progress). Tokens only. Guide §6: the bar's
+ * status colours (success = fetched, error = failed) always come with the numbers as
+ * text; §10: radius and motion. */
+
+/* A running-job chip is a button that opens the run's live progress. */
+button.nm-run-chip {
+  padding: 2px 6px;
+  margin-left: -6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  cursor: pointer;
+  transition: background-color var(--ease), border-color var(--ease);
+}
+button.nm-run-chip:hover { background-color: var(--bg-chip-hover); border-color: var(--border); }
+button.nm-run-chip:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.nm-run-open { color: var(--text-secondary); font-size: 0.8em; }
+button.nm-run-chip:hover .nm-run-open { color: var(--nm-accent); }
+
+/* Progress bar: track on the input background, fills left to right. */
+.nm-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 240px;
+}
+.nm-progress-track {
+  display: flex;
+  flex: 1;
+  min-width: 100px;
+  height: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-button);
+  background-color: var(--bg-input);
+}
+.nm-progress-fill {
+  flex: none;
+  height: 100%;
+  background-color: var(--nm-success);
+  transition: width var(--ease);
+}
+.nm-progress-fill--error { background-color: var(--nm-error); }
+.nm-progress-text {
+  flex: none;
+  min-width: 110px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+@media (prefers-reduced-motion: reduce) { .nm-progress-fill { transition: none; } }
+
+/* Tiles inside a dialog: four in a row, smaller values than on the Overview. */
+.modal .nm-tiles { margin: 15px 0 20px; }
+.modal .nm-tile-value { font-size: 1.7em; }
+.modal .nm-table-wrap { max-height: 60vh; overflow-y: auto; }
+.modal .nm-table td:nth-child(2) { width: 40%; }
+.modal .nm-table-checked-wrap .nm-table td:nth-child(2) { width: 12%; }   /* with the "why" column (LINKS-8) */
+
+/* State legend under a progress table: one explanation per line. */
+.nm-legend--states {
+  display: block;
+  margin: 15px 0 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.6;
+}
+.nm-legend--states strong { color: var(--text-primary); }
+
 /* ----------------------------------------------------------- responsive */
 /* Breakpoints 1024 px and 768 px, guide §10. */
 
@@ -808,7 +1093,6 @@ a:hover { color: var(--nm-accent); }
   .nm-page { padding: 30px 30px 70px; }
   .nm-page-title { font-size: 2.4em; }
   .nm-choice-title { font-size: 1.9em; }
-  .nm-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 1100px) {
@@ -817,6 +1101,8 @@ a:hover { color: var(--nm-accent); }
 
 @media (max-width: 768px) {
   .nm-page { padding: 20px 20px 70px; }
+  .nm-inline-dates { margin-left: 0; width: 100%; }
+  .nm-inline-dates .nm-date-field { width: auto; flex: 1; }
   .nm-page-title { font-size: 2em; }
   .nm-choice-title { font-size: 1.6em; }
   .nm-choice-grid { grid-template-columns: 1fr; }

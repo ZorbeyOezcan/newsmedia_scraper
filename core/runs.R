@@ -9,6 +9,11 @@
 #            dashboard alerts when it stops); run_finish() closes it with the
 #            reconciled counts. run_recover() marks runs whose process died as
 #            crashed (after their buffers were uploaded, see core/buffer.R).
+#            run_power_warning() (CORE-7): a run that starts on battery gets a
+#            warning event (with the lid closed the Mac sleeps and the run pauses).
+#            run_disk_check() (CORE-7; CLAUDE.md 5.3 step 1): a run does not
+#            start when the volume of data/raw or data/spool has less free space
+#            than raw_files.min_free_disk_gb.
 # Inputs:    a writer (or owner) connection.
 # Outputs:   run ids, run rows.
 # Side effects: none when sourced; the functions write ops.runs.
@@ -61,6 +66,30 @@ run_heartbeat <- function(con, run_id, progress = NULL) {
                    params = list(run_id, as.character(jsonlite::toJSON(progress, auto_unbox = TRUE, null = "null"))))
   }
   invisible(TRUE)
+}
+
+#' A heartbeat that writes at most once every `every_seconds` (cheap to call after every request)
+#'
+#' Returns function(progress = NULL): records the heartbeat (and progress) when
+#' enough time has passed since the last one, so the dashboard's stalled-run
+#' alert (dashboard.alerts_current, heartbeat_stopped) never fires on a run that
+#' is only slow (pauses between requests). Best effort: a database that is
+#' briefly unreachable does not stop the run; the next call tries again.
+#' `progress` may also be a function that returns the list: it is then only
+#' called when the heartbeat is actually written (live progress, APP-8). A
+#' failing progress function never stops the run: its error is stored as the
+#' progress instead, so the dashboard shows it.
+run_beat <- function(con, run_id, every_seconds = 60) {
+  last <- Sys.time()
+  function(progress = NULL) {
+    if (as.numeric(difftime(Sys.time(), last, units = "secs")) < every_seconds) return(invisible(FALSE))
+    if (is.function(progress)) {
+      progress <- tryCatch(progress(), error = function(e) list(progress_error = conditionMessage(e)))
+    }
+    ok <- tryCatch(run_heartbeat(con, run_id, progress), error = function(e) FALSE)
+    if (isTRUE(ok)) last <<- Sys.time()
+    invisible(isTRUE(ok))
+  }
 }
 
 #' Finish a run: done, failed or cancelled, with counts and the reason
@@ -123,4 +152,49 @@ run_report_print <- function(con, run_id) {
   cat("\nRun report per outlet:\n")
   print(r[, cols[keep], drop = FALSE], row.names = FALSE)
   invisible(r)
+}
+
+#' Where the Mac draws its power from: "ac", "battery", or NA (not a Mac, or unknown)
+run_power_source <- function() {
+  if (!identical(Sys.info()[["sysname"]], "Darwin") || !nzchar(Sys.which("pmset"))) return(NA_character_)
+  out <- tryCatch(suppressWarnings(system2("pmset", c("-g", "batt"), stdout = TRUE, stderr = FALSE)), error = function(e) character())
+  if (any(grepl("Battery Power", out, fixed = TRUE))) "battery" else if (any(grepl("AC Power", out, fixed = TRUE))) "ac" else NA_character_
+}
+
+#' A warning event (and a line in the job log) when a run starts on battery (CORE-7)
+#' @param power the power source (run_power_source(); replaceable in tests)
+#' @return TRUE if the warning was written
+run_power_warning <- function(buf, power = run_power_source()) {
+  if (!identical(power, "battery")) return(invisible(FALSE))
+  msg <- paste("the Mac runs on battery: plug it in. With the lid closed it sleeps and the run pauses until it wakes;",
+               "an empty battery ends it.")
+  message("Warning: ", msg)
+  buffer_write(buf, "run_events", data.frame(at = buffer_time(Sys.time()), level = "warning", kind = "on_battery", message = msg))
+  invisible(TRUE)
+}
+
+#' Free space in GB on the volume that holds a path (df -Pk), NA if unknown
+run_disk_free_gb <- function(path) {
+  dir.create(path, recursive = TRUE, showWarnings = FALSE)
+  out <- tryCatch(suppressWarnings(system2("df", c("-Pk", shQuote(path)), stdout = TRUE, stderr = FALSE)), error = function(e) character())
+  if (length(out) < 2L) return(NA_real_)
+  f <- strsplit(trimws(out[length(out)]), "[[:space:]]+")[[1]]
+  as.numeric(f[4]) / 1024^2
+}
+
+#' Enough free disk space for a run? (CLAUDE.md 5.3 step 1, CORE-7)
+#' @param paths the directories the run writes to (raw files, buffer)
+#' @param min_gb the least free space on each of their volumes (NULL or NA: no check)
+#' @return list(ok, free_gb, path, min_gb): the tightest volume; unknown space does not block
+run_disk_check <- function(paths, min_gb) {
+  free <- vapply(paths, run_disk_free_gb, 1)
+  i <- which.min(replace(free, is.na(free), Inf))
+  ok <- is.null(min_gb) || is.na(min_gb) || all(is.na(free) | free >= min_gb)
+  list(ok = ok, free_gb = unname(free[i]), path = unname(paths[i]), min_gb = min_gb)
+}
+
+#' The sentence for a run that did not start for lack of disk space
+run_disk_text <- function(d) {
+  sprintf("not enough disk space: %.1f GB free on the volume of %s, at least %s GB needed (raw_files.min_free_disk_gb): no request was sent",
+          d$free_gb, d$path, d$min_gb)
 }

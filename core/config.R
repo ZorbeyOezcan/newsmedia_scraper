@@ -111,6 +111,7 @@ config_read_sitemaps <- function(outlets, path = here::here("config", "sitemaps.
     source                = vapply(y, function(s) as.character(get(s, "source")), ""),
     legacy_layer_1_url_id = vapply(y, function(s) as.integer(get(s, "legacy_layer_1_url_id")), 1L),
     notes                 = vapply(y, function(s) as.character(get(s, "notes")), ""),
+    pagination            = vapply(y, function(s) as.character(get(s, "pagination")), ""),   # numbered pages (LINKS-12)
     stringsAsFactors = FALSE
   )
   problems <- c(
@@ -120,7 +121,8 @@ config_read_sitemaps <- function(outlets, path = here::here("config", "sitemaps.
     if (any(!df$status %in% c("active", "excluded"))) "invalid status",
     if (any((df$status == "excluded") != !is.na(df$exclusion_category))) "exclusion_category must be set exactly for excluded sitemaps",
     if (any(df$status == "excluded" & is.na(df$status_reason))) "excluded sitemap without status_reason",
-    if (any(!df$source %in% c("robots", "fallback_path", "manual", "unknown"))) "invalid source"
+    if (any(!df$source %in% c("robots", "fallback_path", "manual", "unknown"))) "invalid source",
+    if (any(!is.na(df$pagination) & !grepl("^[A-Za-z_][A-Za-z0-9_]*$", df$pagination))) "pagination must be a query parameter name"
   )
   if (length(problems) > 0) stop("config/sitemaps.yaml:\n  ", paste(problems, collapse = "\n  "))
   df
@@ -206,7 +208,7 @@ config_sync <- function(con, outlets = config_read_outlets(),
       paste(outlet_cols, collapse = ", "), paste(outlet_cols, collapse = ", "),
       set_list(upd), differs(upd, "outlets")))
 
-    sm_cols <- c("status", "exclusion_category", "status_reason", "source", "legacy_layer_1_url_id", "notes")
+    sm_cols <- c("status", "exclusion_category", "status_reason", "source", "legacy_layer_1_url_id", "notes", "pagination")
     DBI::dbWriteTable(con, "sync_sitemaps", sitemaps, temporary = TRUE, overwrite = TRUE)
     n_sitemaps <- DBI::dbExecute(con, sprintf("
       INSERT INTO config.sitemaps (outlet_id, url, %s)

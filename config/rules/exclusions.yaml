@@ -1,10 +1,12 @@
 # config/rules/exclusions.yaml: links that are not articles (old 12_data_cleaner.R, A-42...A-46)
-# Exported 2026-12-06 by tools/export_exclusions.R, unchanged, bugs included (fixes: TODO CLEAN-3, methodological).
+# Exported 2026-12-06 by tools/export_exclusions.R, unchanged. Q-35 fixed 2026-12-11 (Zorbey, TODO CLEAN-3): businessinsider.de
+# applied (its vector was misnamed in the thesis and never used), mopo.de "hambrug/" -> "hamburg/", fragments matched as
+# literal path segments (core/exclusions.R exclusion_path_pattern).
 # Edit by hand from now on; a change is a methodological change (note it in CLAUDE.md section 8).
 # The cleaning job (jobs/run_cleaning.R) labels every link a rule hits; nothing is deleted.
-# - path_rules: per outlet, regex fragments matched anywhere in the path:
-#     ^https?://(www\.)?<domain>/.*?(<fragment>|...)  and the link belongs to <domain>.
-#   A full URL in the list is reduced to its path first (as the old code did). applied: false = never used.
+# - path_rules: per outlet, literal path fragments: a fragment starts at the beginning of a path segment and, unless it
+#   ends in "/" or "-", ends where its segment ends ("ort" hits /ort/x but not /sport/ or /ortenau/); the link belongs to
+#   <domain>. A full URL in the list is reduced to its path first (as the old code did). applied: false = never used.
 # - exact_urls: exact URLs (compared after the usual normalisation: trimmed, no trailing slash).
 # - special_rules: a regex on the URL, for links of the listed outlets.
 # - http_410: true = every link whose request returned HTTP 410 (from ops.requests).
@@ -47,7 +49,6 @@ path_rules:
       - sogehtmedien/
   - domain: businessinsider.de
     legacy_name: businessinsider
-    applied: no
     paths:
       - themen/
       - insider-picks/
@@ -103,8 +104,8 @@ path_rules:
     legacy_name: mopo.de_excluded_links
     paths:
       - sportwetten/
-      - hambrug/polizei/
-      - hambrug/gericht/
+      - hamburg/polizei/
+      - hamburg/gericht/
   - domain: n-tv.de
     legacy_name: n-tv.de_excluded_links
     paths:

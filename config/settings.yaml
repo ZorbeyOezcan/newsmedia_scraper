@@ -12,8 +12,6 @@ articles:                          # stage 2 (old run_scraper.Rmd + 02/04/08)
     "4": {error_limit: 20, kill_limit: 15}    # 15 is never reached with 10 sessions (Q-20, kept)
     "5": {error_limit: 30, kill_limit: null}  # null = never
   aggressiveness_fallback: {error_limit: 5, kill_limit: 5}   # invalid level (old 04)
-  early_stop_kills: 5              # run stops when every outlet of the chunk has this many kills (levels < 5; Q-20, kept)
-  early_stop_kills_level_1: 3
   sessions_per_outlet: 10          # A-09
   user_agents_per_run: 10          # drawn from the articles pool; every outlet uses the same 10 in the same order
   connection_close_probability: 0.05     # A-10
@@ -24,7 +22,19 @@ articles:                          # stage 2 (old run_scraper.Rmd + 02/04/08)
     default_proportion: 0.1        # used when no size is given
     include_retry: true            # retry links come back automatically (A-12)
     include_parse_failures: false  # wait for offline repair (A-12)
+    spread_default: proportional   # new (ART-11, Zorbey 2026-12-11): how a run's size is split over the outlets:
+                                   # proportional to their open links (thesis A-13) | equal | custom (a number per outlet)
+    order_default: random          # new (ART-11): which open links of an outlet first: random (thesis) | oldest | newest
+  retry_backoff:                   # new (G-10, Zorbey 2026-12-09: back off, never give up). The thesis retried forever.
+    after_attempts: 5              # a retry link with this many requests ...
+    wait_days: 7                   # ... waits this long after its latest request before it is eligible again
   http_timeout_seconds: 30         # new (Q-21, G-04): the thesis requests had no timeout; 30 s as in Phase 2
+  paywall_learning:                # new (ART-10): jobs/run_paywall_learn.R, config/rules/paywall_samples.yaml
+    sleep_seconds: [0.5, 1.5]      # pause after every sample page (uniform), as the thesis learner; outlets interleaved
+  network:                         # new (CORE-7, 2026-12-11): as links.network, for the articles stage
+    check_after_failures: 5        # requests without any answer in a row (at most the level's error_limit) -> check the connection
+    wait_minutes: 30               # connection gone: wait this long for it to come back, then stop the run
+    wait_poll_seconds: 60          # how often to look while waiting
 
 links:                             # stage 1 (old 02_urlset_scraper.Rmd / 03_…post_processing.Rmd)
   requests_per_pass: 20            # L-17
@@ -37,18 +47,54 @@ links:                             # stage 1 (old 02_urlset_scraper.Rmd / 03_…
     min_group_size: 5              # L-14 (the comment in the old code says 10, the code says 5)
     validation_tolerance_days: 2   # L-14
     abort_after_before_window: 3   # L-15
+  numbered_pages:                  # new (LINKS-12, Zorbey 2026-12-11): top-level sitemaps with `pagination:` in config/sitemaps.yaml
+    order_tolerance_days: 2        # no further page once a page reaches this many days past the window in its own order
+    max_pages: 1000                # safety cap per sitemap (warning event)
   wayback:
     base_url: https://web.archive.org   # the old code used http://, which redirects here
     cdx_pause_seconds: 4           # L-29: pause after every CDX call of the sitemapindex backfill (Step 12)
     recheck_cdx_pause_seconds: 0   # Step 13 (re-check of out-of-range urlsets) had no pause in the thesis code
     window_end_extra_days: 36      # thesis: window 2025-01-01..2025-02-23, Wayback window to 2025-03-31
     timeout_seconds: 30
+    give_up_after_failures: 10     # new (LINKS-8): this many Wayback failures in a row (network, 429, 5xx) while the
+                                   # network itself works -> no more Wayback requests in this run; the completeness
+                                   # check marks the newspapers whose lookups are missing (wayback_failed)
+    min_interval_seconds: 3        # new (LINKS-18, 2026-12-12): at least this long between two Wayback requests of any
+                                   # kind (at most 20 a minute). Run 166 sent 18-20 a minute for 5 h without a 429 and
+                                   # got 429 when the re-check sent 44 CDX calls in one minute (run 172: ~32 a minute)
+    rate_limit_wait_seconds: 300   # new (LINKS-18): after a 429 wait this long, then send the same request again ...
+    rate_limit_waits: 3            # ... at most this many times in a row; still 429 -> no more Wayback requests in this
+                                   # run (finish the lookups later: jobs/run_links.R --wayback-of <run>). 0 = old rule
+    skip_identical_snapshots: true # new (LINKS-18): a snapshot whose CDX digest equals one already read for the same file
+                                   # is not fetched (identical content, so the same links); the thesis read every one
   first_user_agent: 2              # old P2.8: an unset UA id starts at 2, then (id mod 5) + 1 per pass
+  progress_every_seconds: 10       # new (APP-8): heartbeat with per-outlet live progress at most this often
+  network:                         # new (LINKS-8): run 157 lost its connection and ticked off 1,962 Wayback lookups
+    check_after_failures: 5        # requests without any answer in a row -> check the connection (VPN lookup)
+    wait_minutes: 30               # connection gone: wait this long for it to come back (same IP), then stop the run
+    wait_poll_seconds: 60          # how often to look while waiting
+  completeness:                    # new (LINKS-8, Zorbey 2026-12-10): when a newspaper's links of a run count as complete
+    min_share: 0.5                 # links per day of the whole window below this share of the usual volume -> too_few_links
+    week_min_share: 0.5            # a week (4+ days in the window) below this share of the usual volume -> low_weeks (Zorbey 2026-12-11)
+    month_min_share: 0.5           # a month (7+ days in the window) below this share of the usual volume -> low_months
+    zero_day_min_expected: 20      # days without any link count only for newspapers that usually list this many a day
+    reference_days: 60             # usual volume = median daily links over up to this many days of earlier complete windows
+    min_reference_days: 14         # fewer reference days -> no reference (verdict unverified)
+    dates_after_share: 0.25        # warning when this share of the run's dated links lies after the window
+    holiday_weeks:                 # Zorbey 2026-12-11 (LINKS-12): weeks (Mon-Sun) with one of these days are not judged for
+                                   # volume or days without links (warning holiday_weeks instead)
+      dates: ["12-24", "12-25", "12-26", "12-31", "01-01"]   # month-day, every year
+      easter_offsets: [-2, 1]      # days from Easter Sunday: Good Friday, Easter Monday
 
 discovery:                         # Phase 1 (old 01_sitemap_scraper.Rmd)
   head_timeout_seconds: 5          # L-03, L-05
   sitemap_timeout_seconds: 120     # L-06
   robots_timeout_seconds: 30       # new: the thesis GET of robots.txt had no timeout (Q-21, G-04)
+
+parser_check:                      # ART-9 (new): live parser test (jobs/run_parser_check.R --live)
+  live_per_outlet: 3               # article pages fetched per outlet
+  live_candidates: 30              # drawn at random from the outlet's 30 most recently listed links
+  live_sleep_seconds: [2, 5]       # pause after every request (uniform); outlets are interleaved as well
 
 buffer:                            # CORE-2 (new; replaces the 1,000-URL checkpoints, A-36)
   spool_dir: data/spool
@@ -58,6 +104,8 @@ buffer:                            # CORE-2 (new; replaces the 1,000-URL checkpo
 raw_files:                         # ARCH-3: Zorbey 2026-12-06: keep every fetched page and urlset
   root: data/raw
   compression: gzip
+  min_free_disk_gb: 5              # new (CORE-7): a links or articles run does not start with less free space on the
+                                   # volume of data/raw or data/spool (CLAUDE.md 5.3 step 1); null = no check
 
 identity:                          # CORE-4 (new hard VPN gate, G-01/G-02)
   lookup_service: https://ipinfo.io/json
@@ -65,6 +113,9 @@ identity:                          # CORE-4 (new hard VPN gate, G-01/G-02)
   recheck_before_every_chunk: true
   recheck_every_requests: 500     # new: re-check the IP during a run (a VPN drop is noticed, G-02)
   warn_if_blocked_within_days: 7   # warn when this IP was blocked by an outlet of the run recently (CORE-6)
+  adopt_same_provider: true        # new (CORE-7, 2026-12-11): an IP change during a run within the same provider network (a VPN
+                                   # reconnect, e.g. after the Mac slept) is followed (ok_changed); false = stop as before.
+                                   # Another provider (the VPN dropped) or a home network always stops the run.
 
 backup:                            # DB-5 (new): jobs/run_backup.R, core/backup.R. No schedule (Zorbey 2026-12-07):
   after_scrape_runs: true          # a backup starts after every links/articles run on main that sent requests
@@ -79,3 +130,23 @@ backup:                            # DB-5 (new): jobs/run_backup.R, core/backup.
 # Change log
 # 2026-12-06 cc-2026-12-06-migration: created from the thesis code (values unchanged; new: http timeout 30 s, buffer, raw files, identity).
 # 2026-12-07 cc-2026-12-07-migration: backup section added (DB-5; no change to the method).
+# 2026-12-09 cc-2026-12-09-build: articles.retry_backoff added (G-10, Zorbey's decision 2026-12-09; methodological:
+#            retry links with 5+ attempts wait 7 days; the thesis retried every retry link in every chunk).
+# 2026-12-09 cc-2026-12-09-build: parser_check section added (ART-9 live parser test; no change to the method).
+# 2026-12-10 cc-2026-12-10-link-completeness: links.completeness, links.network and links.wayback.give_up_after_failures
+#            added (LINKS-8, Zorbey 2026-12-10: a newspaper only counts as collected when its links are certainly
+#            complete). No change to which links are collected; the check decides what counts as collected.
+# 2026-12-11 cc-2026-12-11-week-checks: links.completeness judges every week and every month at half the usual volume
+#            (week_min_share added, month_relative_share removed; Zorbey 2026-12-11, LINKS-11).
+# 2026-12-11 cc-2026-12-11-week-checks: links.numbered_pages (heise.de's numbered section sitemaps) and
+#            links.completeness.holiday_weeks (holiday weeks pass; Zorbey 2026-12-11, LINKS-12).
+# 2026-12-11 cc-2026-12-11-week-checks: articles.early_stop_kills(_level_1) removed: a run ends early when every outlet is
+#            stopped or out of sessions (Q-20 fixed, Zorbey 2026-12-11).
+# 2026-12-11 cc-2026-12-11-week-checks: articles.paywall_learning (ART-10, the translated paywall learner).
+# 2026-12-11 cc-2026-12-11-week-checks: identity.adopt_same_provider and articles.network (CORE-7, robustness:
+#            runs survive a VPN reconnect and a lost connection).
+# 2026-12-11 cc-2026-12-11-run-shape: articles.chunk.spread_default and order_default added (ART-11, Zorbey 2026-12-11:
+#            choose how a run is spread over the domains). Defaults keep the thesis rule; include_retry is now read.
+# 2026-12-12 cc-2026-12-11-week-checks: links.wayback.min_interval_seconds, rate_limit_wait_seconds, rate_limit_waits,
+#            skip_identical_snapshots (LINKS-18, Zorbey 2026-12-12: build the Wayback fix without a cap; pacing and
+#            identical snapshots change no link that counts). Wayback passes: jobs/run_links.R --wayback-of.

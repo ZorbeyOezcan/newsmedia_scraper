@@ -15,10 +15,14 @@
 #            - links_tree_refresh = the end of step_7_1: parent aggregation
 #              (L-28), pagination early abort (L-15), dissolve (L-16).
 #            - links_crawl_status = step_7_2 (status, processing flag, retry
-#              reclassification; L-24, L-27).
+#              reclassification; L-24, L-27). Q-08 fixed (LINKS-8): a crawl
+#              that read no sitemap file because of errors ends as total_error.
 #            Two guards the old code lacked, used only where it would have
 #            hung (master loop forever): a fetched urlset is never set back to
 #            in_progress, and a sitemapindex without children counts as done.
+#            New (LINKS-12): a top-level sitemap with numbered pages
+#            (config.sitemaps.pagination) keeps its crawl in progress while the
+#            next page is still to be fetched (pages.R).
 # Inputs:    the crawl's top-level sitemap.
 # Outputs:   an environment holding the crawl, its nodes and pending writes.
 # Side effects: none (state only).
@@ -29,7 +33,7 @@ links_status_err <- function() c("response_error", "xml_error", "unsupported_roo
 links_status_fetch_err <- function() c("response_error", "xml_error", "unsupported_root_tag")
 
 #' A new crawl state for one top-level sitemap and pass
-#' @param sm one row: sitemap_id, outlet_id, domain, url
+#' @param sm one row: sitemap_id, outlet_id, domain, url and optionally pagination (numbered pages, pages.R)
 #' @param seeds retry pass: the URLs to fetch again, without parent (old retry progression, L-33);
 #'   NULL: the top-level sitemap is the root node
 links_crawl_state <- function(sm, pass = "main", source = "live", started_at = Sys.time(), seeds = NULL) {
@@ -54,6 +58,13 @@ links_crawl_state <- function(sm, pass = "main", source = "live", started_at = S
   st$default_source <- source
   if (is.null(seeds)) links_node_update(st, sm$url, parent_key = 0L)
   else links_nodes_insert(st, data.frame(url = unique(seeds), parent_key = NA_integer_, stringsAsFactors = FALSE))
+  pg <- links_pages_init(st, if ("pagination" %in% names(sm)) sm$pagination else NA_character_, sm$url)
+  if (!is.null(pg)) {                                        # the pages read so far form one group (pages.R)
+    for (u in st$nodes$url) {
+      k <- links_page_number(u, pg$base, pg$param)
+      if (!is.na(k)) data.table::set(st$nodes, links_node_row(st, u), c("pagination_group", "pagination_index"), list(pg$base, k))
+    }
+  }
   st
 }
 
@@ -208,7 +219,13 @@ links_crawl_status <- function(st) {
   status <- if (any(s %in% c("in_progress", "subsitemap_sorted"))) "in_progress"
             else if (all(s %in% finals)) "fully_processed"
             else "in_progress"
+  if (!is.null(st$pages$next_url)) status <- "in_progress"           # the next numbered page is still to come (pages.R)
   if (status == "fully_processed" && isTRUE(st$retry_any)) status <- "partially_processed_and_moved_to_retry"
+  # Q-08 (fixed reporting, LINKS-8): a crawl that could not read a single sitemap file because of
+  # response or XML errors (e.g. its sitemap answers 404) is a total_error, not "fully processed".
+  # A top-level file that is merely no sitemap (an RSS feed: unsupported_root_tag) stays as before.
+  if (status == "fully_processed" && !any(st$nodes$root_tag %in% c("urlset", "sitemapindex")) &&
+      any(st$nodes$processing_status %in% c("response_error", "xml_error"))) status <- "total_error"
   flag <- switch(st$log$last_action %||% "none", logged = "normal", soft_block_handling = "softblock", hard_block = "retry", "normal")
   if (!identical(status, st$crawl$status)) {
     st$crawl$status <- status

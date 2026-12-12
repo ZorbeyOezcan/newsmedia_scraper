@@ -38,7 +38,9 @@ register_home <- function() {
   } else {
     if (!"--yes" %in% args) {
       cat("Make sure the VPN is OFF. Continue? [y/N] ")
-      answer <- readLines(file("stdin"), n = 1)
+      input <- file("stdin")
+      answer <- readLines(input, n = 1)
+      close(input)
       if (!tolower(trimws(answer)) %in% c("y", "yes")) stop("Cancelled.")
     }
     found <- list(vpn_lookup(s$identity$lookup_service, s$identity$lookup_timeout_seconds))

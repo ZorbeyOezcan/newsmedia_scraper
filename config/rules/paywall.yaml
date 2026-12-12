@@ -4,8 +4,10 @@
 # has_paywall: true = check the markers; false = never paywalled; missing = unknown (paywall NA).
 # A page with date and text is an article either way (paywall flag set); without them, paywall true or
 # unknown routes it to error, false to parse_failure (A-30). special_detection text_length: paywalled
-# if the text has 300 to 500 characters (volksstimme). Only css_selectors and meta_tags are checked; other
-# marker types (faz.net: text_keywords) are ignored, as in the thesis code (Q-27, kept until ART-8).
+# if the text has 300 to 500 characters (volksstimme). css_selectors, meta_tags and script_blocks are checked;
+# all_paywall: true = every article paywalled; has_paywall true without markers = unknown (Q-27 fixed, Zorbey
+# 2026-12-11; the thesis flagged both free). text_keywords (faz.net) are not checked. An outlet without a rule
+# here gives parse failures, not errors, when fields are missing (Q-28 fixed). New rules: jobs/run_paywall_learn.R.
 
 rules:
   - domain: abendzeitung-muenchen.de

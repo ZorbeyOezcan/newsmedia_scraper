@@ -28,9 +28,12 @@ launch_jobs <- function() {
                                     `no-wayback` = TRUE, `dry-run` = TRUE, db = FALSE)),
     articles     = list(script = "jobs/run_articles.R",
                         options = c(from = FALSE, to = FALSE, outlets = FALSE, size = FALSE, aggressiveness = FALSE, sleep = FALSE,
+                                    spread = FALSE, `per-outlet` = FALSE, order = FALSE, statuses = FALSE,
                                     `include-parse-failures` = TRUE, `dry-run` = TRUE, db = FALSE)),
     cleaning     = list(script = "jobs/run_cleaning.R", options = c(`dry-run` = TRUE, db = FALSE)),
-    parser_check = list(script = "jobs/run_parser_check.R", options = c(db = FALSE)),
+    parser_check = list(script = "jobs/run_parser_check.R",
+                        options = c(live = TRUE, outlets = FALSE, `per-outlet` = FALSE, `no-upstream` = TRUE, `no-samples` = TRUE,
+                                    db = FALSE)),
     discovery    = list(script = "jobs/run_discovery.R", options = c(outlets = FALSE, `dry-run` = TRUE, db = FALSE)),
     backup       = list(script = "jobs/run_backup.R", options = c(label = FALSE, `after-run` = FALSE, `no-restore-check` = TRUE, db = FALSE)))
 }

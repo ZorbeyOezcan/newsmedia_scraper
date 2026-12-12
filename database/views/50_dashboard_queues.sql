@@ -27,13 +27,22 @@ RETURNS TABLE (
   progress_rate  numeric
 )
 LANGUAGE sql STABLE AS $$
-  WITH scope AS (
-    SELECT l.link_id, l.outlet_id, l.status,
+  -- Two branches instead of "date_from IS NULL OR link_id IN (population)": the OR
+  -- made the planner re-run the population for every link (minutes on the full
+  -- database); this way the population is computed once (about a second).
+  WITH pop AS MATERIALIZED (
+    SELECT p.link_id FROM links.population(date_from, date_to) p WHERE date_from IS NOT NULL
+  ),
+  scoped AS (
+    SELECT l.link_id, l.outlet_id, l.status FROM links.links l WHERE date_from IS NULL
+    UNION ALL
+    SELECT l.link_id, l.outlet_id, l.status FROM pop JOIN links.links l ON l.link_id = pop.link_id
+  ),
+  scope AS (
+    SELECT s.link_id, s.outlet_id, s.status,
            EXISTS (SELECT 1 FROM cleaning.exclusion_labels e
-                   WHERE e.link_id = l.link_id AND e.lifted_at IS NULL) AS is_excluded
-    FROM links.links l
-    WHERE date_from IS NULL
-       OR l.link_id IN (SELECT p.link_id FROM links.population(date_from, date_to) p)
+                   WHERE e.link_id = s.link_id AND e.lifted_at IS NULL) AS is_excluded
+    FROM scoped s
   )
   SELECT o.outlet_id,
          o.domain,

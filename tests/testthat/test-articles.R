@@ -42,12 +42,13 @@ test_that("responses are routed like old 07 + 06 (A-25...A-31)", {
   a <- articles_route_response(ok(200L, article_page), "u", spiegel, parsers, rules)
   expect_equal(a$route, "article"); expect_equal(a$fields$headline, "Eine Überschrift")
   expect_false(a$paywall)   # spiegel's markers do not match this page
-  # missing fields: free outlet -> parse_failure; unknown paywall -> error
+  # missing fields: free outlet -> parse_failure; no parser and no paywall rule -> parse_failure too (Q-28 fixed;
+  # the thesis routed it to error); an outlet whose rule says "unknown" -> error (test-articles-quirks.R)
   empty <- "<html><body><p>nichts</p></body></html>"
   shz <- list(domain = "shz.de", parser_choice = "paperboy", paperboy_file = "deliver_shz_de.R")
   expect_equal(articles_route_response(ok(200L, empty), "u", shz, parsers, rules)$route, "parse_failure")
   unknown <- list(domain = "example.de", parser_choice = "none", paperboy_file = NA)
-  expect_equal(articles_route_response(ok(200L, empty), "u", unknown, parsers, rules)$outcome, "paywalled_content_or_missing_fields")
+  expect_equal(articles_route_response(ok(200L, empty), "u", unknown, parsers, rules)$outcome, "parsing_failed_no_paywall")
   # volksstimme: text length decides (300 to 500 characters = paywalled teaser)
   expect_true(articles_detect_paywall(NULL, strrep("a", 400), rules$paywall[["volksstimme.de"]]))
   expect_false(articles_detect_paywall(NULL, strrep("a", 900), rules$paywall[["volksstimme.de"]]))
@@ -159,6 +160,57 @@ test_that("block defence: rotation after identical errors, outlet stopped, early
   rl <- test_query(con, "SELECT result_status, count(*) AS n FROM ops.run_links WHERE run_id = $1 GROUP BY 1 ORDER BY 1", res$run_id)
   expect_equal(rl$result_status, c("retry", "skipped")); expect_equal(rl$n, c(10, 5))
   expect_equal(test_query(con, "SELECT count(*) AS n FROM ops.run_events WHERE run_id = $1 AND kind = 'early_stop'", res$run_id)$n, 1)
+  expect_equal(nrow(test_query(con, "SELECT * FROM dashboard.integrity_checks WHERE severity = 'error'")), 0)
+})
+
+test_that("an outage waits for the connection, does not count against the outlet, and a reconnect is followed (CORE-7)", {
+  skip_if_no_test_db()
+  test_db_fresh()
+  con <- db_connect("writer", "test")
+  on.exit(DBI::dbDisconnect(con), add = TRUE)
+  config_sync(con)
+  out <- test_query(con, "SELECT outlet_id FROM config.outlets WHERE domain = 'zeit.de'")$outlet_id
+  sm  <- test_query(con, "SELECT sitemap_id FROM config.sitemaps WHERE outlet_id = $1 AND status = 'active' LIMIT 1", out)$sitemap_id
+  lrun <- test_query(con, "INSERT INTO ops.runs (kind, status, started_at, finished_at, window_from, window_to, started_by)
+                           VALUES ('links', 'done', now(), now(), '2025-01-01', '2025-02-23', 'test') RETURNING run_id")$run_id
+  crawl <- test_query(con, "INSERT INTO links.sitemap_crawls (run_id, sitemap_id, status, started_at, finished_at)
+                            VALUES ($1, $2, 'fully_processed', now(), now()) RETURNING crawl_id", lrun, sm)$crawl_id
+  node <- test_query(con, "INSERT INTO links.sitemap_nodes (crawl_id, url, root_tag, processing_status, range_check, first_seen_at)
+                           VALUES ($1, 'https://www.zeit.de/sitemap.xml', 'urlset', 'scraped', 'in_range', now()) RETURNING node_id", crawl)$node_id
+  for (u in paste0("http://127.0.0.1:9/n", 1:6)) {                # nothing listens there: no answer at all, like a lost connection
+    l <- test_query(con, "INSERT INTO links.links (url, outlet_id, first_seen_run_id, first_seen_at, last_seen_run_id, last_seen_at)
+                          VALUES ($1, $2, $3, now(), $3, now()) RETURNING link_id", u, out, lrun)$link_id
+    test_exec(con, "INSERT INTO links.link_sightings (link_id, run_id, node_id, url_as_found, lastmod_raw, lastmod_date, seen_at)
+                    VALUES ($1, $2, $3, $4, '2025-01-10', '2025-01-10', now())", l, lrun, node, u)
+  }
+  old <- Sys.getenv(c("NEWS_HOME_IP", "NEWS_HOME_ORG")); on.exit(do.call(Sys.setenv, as.list(old)), add = TRUE)
+  Sys.setenv(NEWS_HOME_IP = "203.0.113.50", NEWS_HOME_ORG = "AS3320")
+  calls <- 0L
+  vpn <- function(...) {                                          # gate: A; after 3 failures: gone once, then back as B (same provider)
+    calls <<- calls + 1L
+    if (calls == 2L) return(list(ok = FALSE, ip = NA, org = NA, country = NA, latency_ms = 1L, error = "offline"))
+    list(ok = TRUE, ip = if (calls == 1L) "198.51.100.21" else "198.51.100.22", org = "AS64500 Test VPN", country = "NL",
+         latency_ms = 1L, error = NA)
+  }
+  s <- config_read_settings()
+  s$articles$network <- list(check_after_failures = 5L, wait_minutes = 1, wait_poll_seconds = 0)
+  s$identity$adopt_same_provider <- TRUE
+
+  # level 1 (3 identical errors kill a session): the check comes after 3 answerless requests, before any kill
+  res <- articles_run(con, as.Date("2025-01-01"), as.Date("2025-02-23"), outlets = "zeit.de", size = 6, level = 1, sleep = 0,
+                      lookup = vpn, spool_dir = file.path(tempdir(), "spool_outage"), raw_root_dir = file.path(tempdir(), "raw_outage"),
+                      started_by = "test", settings = s)
+  expect_equal(res$status, "done")
+  expect_equal(res$summary$requests, 6L)
+  expect_false(res$summary$early_stop)
+  expect_equal(test_query(con, "SELECT count(*) AS n FROM ops.blocks WHERE run_id = $1", res$run_id)$n, 0)   # no false blocks
+  ev <- test_query(con, "SELECT kind FROM ops.run_events WHERE run_id = $1 AND kind IN ('network_lost', 'network_back', 'identity_changed')
+                         ORDER BY event_id", res$run_id)$kind
+  expect_equal(ev, c("network_lost", "network_back", "identity_changed"))
+  ip <- test_query(con, "SELECT host(i.ip_address) AS ip FROM ops.requests r JOIN ops.identities i USING (identity_id)
+                         WHERE r.run_id = $1 ORDER BY r.local_seq", res$run_id)$ip
+  expect_equal(ip, rep(c("198.51.100.21", "198.51.100.22"), each = 3))   # each request with the address it was sent from
+  expect_true("ok_changed" %in% test_query(con, "SELECT result FROM ops.identity_checks WHERE run_id = $1", res$run_id)$result)
   expect_equal(nrow(test_query(con, "SELECT * FROM dashboard.integrity_checks WHERE severity = 'error'")), 0)
 })
 

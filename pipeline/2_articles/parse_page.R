@@ -10,6 +10,9 @@
 #            case; empty strings -> NA; route: date + text -> article (paywalled
 #            teasers too); else paywall TRUE or unknown -> error
 #            (paywalled_content_or_missing_fields); else -> parse_failure.
+#            Q-28 fixed (Zorbey 2026-12-11): an outlet without a parser or
+#            without a paywall rule gives a parse failure (repairable, its HTML
+#            is stored) instead of an error; the thesis lost such pages to error.
 # Inputs:    an http_perform() result, the outlet row, the loaded parsers and rules.
 # Outputs:   list(outcome, route, fields, paywall, parser_path).
 # Side effects: none when sourced.
@@ -62,6 +65,9 @@ articles_route_response <- function(resp, url, outlet, parsers, rules) {
   if (is.null(doc)) return(out("html_parse_failed", "error"))
   if (articles_is_bot_page(doc, rules$bot)) return(out("bot_detected", "retry"))
 
+  no_parser <- switch(outlet$parser_choice %||% "", paperboy = is.null(parsers$sandbox),
+                      thesis_2025 = , custom = is.null(parsers$functions[[outlet$domain]]), TRUE)
+  no_rule <- is.null(rules$paywall[[outlet$domain]])
   res <- switch(outlet$parser_choice,
     paperboy    = articles_parse_paperboy(parsers$sandbox, outlet$domain, html, url),
     thesis_2025 = ,
@@ -79,6 +85,8 @@ articles_route_response <- function(resp, url, outlet, parsers, rules) {
   for (k in c("author", "headline", "text")) if (blank(f[[k]])) f[[k]] <- NA_character_
 
   if (!is.na(f$published_at) && !is.na(f$text)) return(out("valid", "article", f, paywall))
-  if (is.na(paywall) || isTRUE(paywall)) return(out("paywalled_content_or_missing_fields", "error", f, paywall))
+  if (!no_parser && !no_rule && (is.na(paywall) || isTRUE(paywall))) {     # Q-28 fixed: no parser or rule -> parse failure
+    return(out("paywalled_content_or_missing_fields", "error", f, paywall))
+  }
   out("parsing_failed_no_paywall", "parse_failure", f, paywall)
 }

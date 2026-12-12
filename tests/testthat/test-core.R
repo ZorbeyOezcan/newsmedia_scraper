@@ -151,6 +151,60 @@ test_that("the VPN gate refuses the home network, failed lookups and IP changes"
   expect_true(vpn_check(NULL, settings, lookup = fake("198.51.100.2"))$ok)
 })
 
+test_that("a VPN reconnect of the same provider is followed, another provider or home still stops (CORE-7)", {
+  old <- Sys.getenv(c("NEWS_HOME_IP", "NEWS_HOME_ORG"))
+  on.exit(do.call(Sys.setenv, as.list(old)), add = TRUE)
+  Sys.setenv(NEWS_HOME_IP = "203.0.113.50", NEWS_HOME_ORG = "AS3320")
+  fake <- function(ip, org = "AS64500 Some VPN") function(...) list(ok = TRUE, ip = ip, org = org, country = "DE",
+                                                                     latency_ms = 1L, error = NA_character_)
+  s <- settings; s$identity$adopt_same_provider <- TRUE
+  v <- vpn_check(NULL, s, expected_ip = "198.51.100.1", expected_org = "AS64500 Some VPN", lookup = fake("198.51.100.9"))
+  expect_equal(c(v$result, v$ok, v$changed, v$ip), c("ok_changed", "TRUE", "TRUE", "198.51.100.9"))
+  expect_equal(vpn_check(NULL, s, expected_ip = "198.51.100.1", expected_org = "AS64500 Some VPN",
+                         lookup = fake("192.0.2.7", "AS64999 Other Net"))$result, "refused_changed")      # the VPN dropped
+  expect_equal(vpn_check(NULL, s, expected_ip = "198.51.100.1", expected_org = "AS3320 Deutsche Telekom AG",
+                         lookup = fake("203.0.113.77", "AS3320 Deutsche Telekom AG"))$result, "refused_home")
+  expect_equal(vpn_check(NULL, s, expected_ip = "198.51.100.1", lookup = fake("198.51.100.9"))$result, "refused_changed")   # no provider known
+  s$identity$adopt_same_provider <- FALSE
+  expect_equal(vpn_check(NULL, s, expected_ip = "198.51.100.1", expected_org = "AS64500 Some VPN",
+                         lookup = fake("198.51.100.9"))$result, "refused_changed")                         # following switched off
+  expect_false(vpn_check(NULL, s, expected_ip = "198.51.100.9", expected_org = "AS64500 Some VPN", lookup = fake("198.51.100.9"))$changed)
+})
+
+test_that("waiting for a lost connection: polls until it is back or the time is up (CORE-7)", {
+  answers <- list(list(ok = FALSE, result = "refused_lookup_failed"), list(ok = TRUE, result = "ok"))
+  n <- 0L
+  recheck <- function() { n <<- n + 1L; answers[[min(n, length(answers))]] }
+  v <- vpn_await_connection(recheck, list(wait_minutes = 1, wait_poll_seconds = 0))
+  expect_true(v$ok); expect_equal(n, 2L)
+  n <- 0L; beats <- 0L
+  v <- vpn_await_connection(function() list(ok = FALSE, result = "refused_lookup_failed"), list(wait_minutes = 0.05, wait_poll_seconds = 0),
+                            on_wait = function() beats <<- beats + 1L)
+  expect_false(v$ok); expect_equal(beats, 3L)                     # 3 polls of (at least) 1 s each fill 0.05 minutes
+  expect_match(vpn_outage_text(list(away_minutes = 46, waited_minutes = 2)), "about 46 minute\\(s\\) \\(the process waited 2 of them: the Mac was probably asleep\\)")
+  expect_equal(vpn_outage_text(list(away_minutes = 3, waited_minutes = 3)), "about 3 minute(s)")
+})
+
+test_that("a run needs free disk space on the volumes it writes to (CORE-7)", {
+  d <- file.path(tempdir(), "disk_check")
+  expect_gt(run_disk_free_gb(d), 0)
+  expect_true(run_disk_check(d, 0)$ok)
+  expect_true(run_disk_check(d, NULL)$ok)
+  no <- run_disk_check(c(d, tempdir()), 1e9)
+  expect_false(no$ok)
+  expect_match(run_disk_text(no), "not enough disk space: .* GB free on the volume of .*, at least 1e\\+09 GB needed")
+})
+
+test_that("a run that starts on battery gets a warning event (CORE-7)", {
+  buf <- buffer_open(990001, file.path(tempdir(), "spool_power"))
+  on.exit(buffer_close(buf), add = TRUE)
+  expect_false(run_power_warning(buf, power = "ac"))
+  expect_false(run_power_warning(buf, power = NA_character_))
+  expect_true(suppressMessages(run_power_warning(buf, power = "battery")))
+  ev <- DBI::dbGetQuery(buf$db, "SELECT kind, level FROM run_events")
+  expect_equal(c(ev$kind, ev$level), c("on_battery", "warning"))
+})
+
 test_that("registering a home network adds to the earlier ones", {
   lines <- c("NEWS_DB_HOST=localhost", "# Home network (tools/register_home_network.R): old comment",
              "NEWS_HOME_IP=203.0.113.50", "NEWS_HOME_ORG=AS3320")
@@ -163,6 +217,13 @@ test_that("registering a home network adds to the earlier ones", {
   expect_equal(grep("^NEWS_HOME_", first, value = TRUE), c("NEWS_HOME_IP=203.0.113.50", "NEWS_HOME_ORG=AS3320"))
 })
 
+test_that("splitting a list never turns a missing value into the text NA", {
+  expect_equal(vpn_split(NA_character_), character())   # register_home_network.R without --ip
+  expect_equal(vpn_split(""), character())
+  expect_equal(vpn_split(" 192.0.2.1, 192.0.2.2 ,192.0.2.1"), c("192.0.2.1", "192.0.2.2"))
+  expect_equal(vpn_split(c("192.0.2.1", NA, "192.0.2.3,192.0.2.4")), c("192.0.2.1", "192.0.2.3", "192.0.2.4"))
+})
+
 test_that("sessions follow the old header rules (A-09, A-10)", {
   ua <- config_read_user_agents()
   ua <- ua[ua$pool == "articles", ]
@@ -173,7 +234,11 @@ test_that("sessions follow the old header rules (A-09, A-10)", {
   expect_length(pool[["1"]]$sessions, 10)
   expect_equal(vapply(pool[["1"]]$sessions, `[[`, 1, "user_agent_id"), vapply(pool[["2"]]$sessions, `[[`, 1, "user_agent_id"))
   chrome <- http_new_session(1, "a.de", 1, ua[ua$browser == "chrome" & !ua$is_mobile, ][1, ], h)
-  expect_match(chrome$accept_encoding, "br")
+  expect_equal(chrome$accept_encoding, "gzip, deflate")          # br/zstd only when libcurl can decode them (ART-9 finding)
+  h_br <- h; h_br$decodable_encodings <- list("gzip", "deflate", "br")
+  expect_match(http_new_session(1, "a.de", 1, ua[ua$browser == "chrome" & !ua$is_mobile, ][1, ], h_br)$accept_encoding, "br")
+  expect_equal(http_decodable_encoding("gzip, deflate, br, zstd", c("gzip", "deflate")), "gzip, deflate")
+  expect_equal(http_decodable_encoding("br", c("gzip", "deflate")), "gzip")
   expect_true(chrome$upgrade_insecure_requests)
   mobile <- http_new_session(1, "a.de", 1, ua[ua$is_mobile, ][1, ], h)
   expect_false(mobile$upgrade_insecure_requests)

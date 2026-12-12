@@ -2,17 +2,19 @@
 #
 # Inputs: date range (From/To, calendar pickers), domains (checklist), then a check
 # list and one start button that is enabled only when everything is valid.
-# Reads: app_outlets(), app_link_coverage(), app_link_collection_summary().
-# Starts: app_start_links_job() (a placeholder until TODO APP-4).
+# Reads: app_outlets("links"), app_link_coverage(), app_link_collection_summary().
+# Starts: app_start_links_job() -> jobs/run_links.R in the background (APP-4); the
+# dry-run link starts the same job with --dry-run (plan only, no request).
 #
 # Already collected: if every selected domain already has links for every chosen
-# day, the check says so and, with `block_if_collected = TRUE`, the button stays
-# disabled. Whether to block or only warn is Zorbey's decision (open, 2026-12-05);
-# it is one argument, set in app/app.R.
+# day, the check says so and the button stays disabled (`block_if_collected = TRUE`,
+# Zorbey 2026-12-09: block). "Continue" starts 7 days before the last collected day:
+# overlapping windows catch sitemap entries listed late (LINKS-4), and links found
+# twice are stored once.
 
 scrape_links_ui <- function(id, breadcrumb = NULL) {
   ns <- NS(id)
-  outlets <- app_outlets()
+  outlets <- app_outlets("links")
   links <- app_link_collection_summary()
   today <- scrape_links_today()
 
@@ -37,7 +39,7 @@ scrape_links_ui <- function(id, breadcrumb = NULL) {
         if (!is.na(links$last)) tagList(
           " Links are collected up to ",
           tags$strong(paste0(app_fmt_date(links$last), ".")),
-          actionLink(ns("continue"), paste("Start from", app_fmt_date(links$last + 1)))
+          actionLink(ns("continue"), paste("Continue from", app_fmt_date(links$last - 6), "(7 days overlap)"))
         )
       )
     ),
@@ -74,14 +76,17 @@ scrape_links_ui <- function(id, breadcrumb = NULL) {
       class = "nm-start",
       actionButton(ns("start"), "Start Scraping Now", icon = icon("play"),
                    class = "nm-btn-start", disabled = NA),
-      div(class = "nm-start-hint", textOutput(ns("start_hint"), inline = TRUE))
+      div(class = "nm-start-hint", textOutput(ns("start_hint"), inline = TRUE)),
+      div(class = "nm-start-secondary",
+          actionLink(ns("dry_run"), tagList(icon("list-check"), "Preview the plan first (dry run, no requests)")))
     )
   )
 }
 
 scrape_links_server <- function(id, block_if_collected = TRUE) {
   moduleServer(id, function(input, output, session) {
-    outlets <- app_outlets()
+    outlets <- app_outlets("links")
+    watch <- app_job_watcher(output, session)
 
     from <- reactive(scrape_links_as_date(input$from))
     to <- reactive(scrape_links_as_date(input$to))
@@ -97,7 +102,7 @@ scrape_links_server <- function(id, block_if_collected = TRUE) {
     })
 
     observeEvent(input$continue, {
-      updateDateInput(session, "from", value = app_link_collection_summary()$last + 1)
+      updateDateInput(session, "from", value = app_link_collection_summary()$last - 6)
     })
     observeEvent(input$select_all, {
       updateCheckboxGroupInput(session, "outlets", selected = outlets)
@@ -128,11 +133,12 @@ scrape_links_server <- function(id, block_if_collected = TRUE) {
       ))
     })
 
+    vpn_ready <- !is.null(tryCatch(vpn_home(), error = function(e) NULL))
     checks <- reactive({
       scrape_links_checks(
         from = from(), to = to(), selected = selected(), n_outlets = length(outlets),
         coverage = coverage(), today = scrape_links_today(),
-        block_if_collected = block_if_collected
+        block_if_collected = block_if_collected, vpn_ready = vpn_ready
       )
     })
 
@@ -150,11 +156,25 @@ scrape_links_server <- function(id, block_if_collected = TRUE) {
 
     output$start_hint <- renderText(checks()$hint)
 
+    start <- function(dry_run) {
+      since <- Sys.time() - 2
+      job <- app_start_links_job(from(), to(), selected(), dry_run = dry_run)
+      n_days <- as.integer(to() - from()) + 1L
+      watch(job, "links", dry_run = dry_run, since = since,
+            title = sprintf("%s: links for %s days, %d domains", if (dry_run) "Dry run" else "Started",
+                            app_fmt_int(n_days), length(selected())))
+    }
     observeEvent(input$start, {
       # The button is disabled when the checks fail, but never trust the browser.
       if (!checks()$ok) return()
-      job <- app_start_links_job(from(), to(), selected())
-      showModal(scrape_links_preview_modal(job, from(), to(), selected()))
+      start(dry_run = FALSE)
+    })
+    observeEvent(input$dry_run, {
+      if (!scrape_links_dates_valid(from(), to(), scrape_links_today()) || !length(selected())) {
+        showNotification("Choose a valid date range and at least one domain first.", type = "warning")
+        return()
+      }
+      start(dry_run = TRUE)
     })
   })
 }
@@ -162,7 +182,7 @@ scrape_links_server <- function(id, block_if_collected = TRUE) {
 # ---- helpers (pure functions; candidates for tests in tests/testthat) ------------
 
 #' Today in German time, so "today" matches the outlets' publication dates.
-scrape_links_today <- function() as.Date(format(Sys.time(), tz = "Europe/Berlin"))
+scrape_links_today <- function() app_today()
 
 #' A date input's value as one Date, NA when empty.
 scrape_links_as_date <- function(x) {
@@ -184,7 +204,7 @@ scrape_links_coverage_state <- function(coverage) {
 #' @return list(items = list of list(state, label, detail), ok = logical,
 #'   hint = character shown under the start button).
 scrape_links_checks <- function(from, to, selected, n_outlets, coverage, today,
-                                block_if_collected = TRUE) {
+                                block_if_collected = TRUE, vpn_ready = TRUE) {
   item <- function(state, label, detail) list(state = state, label = label, detail = detail)
 
   # 1 Date range
@@ -254,12 +274,9 @@ scrape_links_checks <- function(from, to, selected, n_outlets, coverage, today,
   }
 
   # 4 What is checked only when the run starts (CORE-4 VPN guard, database).
-  runtime_item <- item(
-    "neutral", "VPN and database",
-    "Checked when the run starts. It stops before the first request if the VPN is off or the database can't be reached."
-  )
+  runtime_item <- scrape_runtime_check(vpn_ready)
 
-  blocked <- all_collected && block_if_collected
+  blocked <- (all_collected && block_if_collected) || !vpn_ready
   ok <- dates_ok && outlets_ok && !blocked
   hint <- if (ok) {
     "Runs in the background. You can close the dashboard while it works."
@@ -267,6 +284,8 @@ scrape_links_checks <- function(from, to, selected, n_outlets, coverage, today,
     "Choose a valid date range to continue."
   } else if (!outlets_ok) {
     "Select at least one domain to continue."
+  } else if (!vpn_ready) {
+    "Register the home network first (see the check above). A dry run works without it."
   } else {
     "Everything in this range is already collected."
   }
@@ -274,12 +293,25 @@ scrape_links_checks <- function(from, to, selected, n_outlets, coverage, today,
   list(items = list(date_item, outlet_item, coverage_item, runtime_item), ok = ok, hint = hint)
 }
 
+#' The check row for what is only checked when a run starts (VPN gate, database), shared
+#' by the links and articles forms. Without a registered home network the gate refuses
+#' every run (CORE-4), so the form says so and blocks the start.
+scrape_runtime_check <- function(vpn_ready) {
+  if (vpn_ready) {
+    list(state = "neutral", label = "VPN and database",
+         detail = "Checked when the run starts. It stops before the first request if the VPN is off or the database can't be reached.")
+  } else {
+    list(state = "warning_strong", label = "Home network not registered",
+         detail = "The VPN gate cannot tell a VPN from your home connection yet, so every run would stop at once. With the VPN off, run in a terminal: Rscript tools/register_home_network.R")
+  }
+}
+
 # ---- small UI builders ------------------------------------------------------------
 
-scrape_links_date_field <- function(id, label, today) {
+scrape_links_date_field <- function(id, label, today, value = NA) {
   # value = NA gives an empty field; dateInput() warns about NA but supports it.
   input <- suppressWarnings(dateInput(
-    id, label, value = NA, max = today, format = "yyyy-mm-dd",
+    id, label, value = value, max = today, format = "yyyy-mm-dd",
     weekstart = 1, startview = "month", autoclose = TRUE
   ))
   input <- htmltools::tagQuery(input)$find("input")$addAttrs(
@@ -300,18 +332,5 @@ scrape_links_outlet_label <- function(outlet) {
       icon("circle-check", class = "nm-cov-full"),
       icon("circle-half-stroke", class = "nm-cov-partial")
     )
-  )
-}
-
-scrape_links_preview_modal <- function(job, from, to, outlets) {
-  n_days <- as.integer(to - from) + 1L
-  modalDialog(
-    title = tagList(icon("circle-info"), "Design Preview: Nothing Was Started"),
-    tags$p("Once the database and the links job exist, this button records the run and starts it in the background with:"),
-    tags$pre(class = "nm-code", job$command),
-    tags$p(sprintf("%s days (%s to %s), %d domains.", app_fmt_int(n_days),
-                   app_fmt_date(from), app_fmt_date(to), length(outlets))),
-    easyClose = TRUE,
-    footer = modalButton("Close")
   )
 }

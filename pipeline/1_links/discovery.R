@@ -17,6 +17,8 @@
 #            every decision into links.sitemap_discovery (L-08). The run only
 #            PROPOSES changes to config/sitemaps.yaml (new sitemaps, active ones
 #            no longer found, excluded ones accepted again); it never edits config/.
+#            Q-03 fixed (Zorbey 2026-12-11): the fallback paths are tried on www.<domain>
+#            too when the bare host answers none of them.
 #            Deliberate differences: the robots.txt variants stop at the first 200
 #            (the thesis sent all three, same result); every request has a timeout
 #            (the thesis robots.txt requests had none); no diagnostic second HEAD.
@@ -94,10 +96,13 @@ links_discovery_outlet <- function(target, rules, settings, fetch, record, store
   candidates <- links_discovery_extract(content, rules$sitemap_directive)
   source <- rep("robots", length(candidates))
   if (!length(candidates)) {
-    for (p in rules$fallback_paths) {
-      url <- paste0(fill(rules$fallback_base), p)
-      g <- get(url, "HEAD", d$head_timeout_seconds)
-      if (identical(g$resp$status_code, 200L)) candidates <- c(candidates, url)
+    for (b in c(rules$fallback_base, rules$fallback_base_second)) {   # Q-03 fixed: www. when the bare host has none
+      for (p in rules$fallback_paths) {
+        url <- paste0(fill(b), p)
+        g <- get(url, "HEAD", d$head_timeout_seconds)
+        if (identical(g$resp$status_code, 200L)) candidates <- c(candidates, url)
+      }
+      if (length(candidates)) break
     }
     source <- rep("fallback_path", length(candidates))
   }

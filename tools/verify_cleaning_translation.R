@@ -4,7 +4,7 @@
 #
 # Purpose:   Read-only check for CLEAN-2 on a database that holds the thesis
 #            import (DB-4): applies config/rules/exclusions.yaml to every link
-#            (pipeline/3_cleaning/rules.R, nothing written) and compares the
+#            (core/exclusions.R, nothing written) and compares the
 #            links it hits with the links the thesis excluded (legacy labels
 #            from discarded.rds, 62,632 rows). Reports both differences per
 #            outlet: thesis exclusions the current rules no longer hit, and
@@ -22,7 +22,7 @@ verify_cleaning <- function(db) {
   plan_links <- DBI::dbGetQuery(con, "SELECT l.link_id, l.url, o.domain, l.legacy_input_id IS NOT NULL AS in_input
                                       FROM links.links l JOIN config.outlets o USING (outlet_id)")
   gone410 <- DBI::dbGetQuery(con, "SELECT DISTINCT link_id FROM ops.requests WHERE outcome = 'http_error_410' AND link_id IS NOT NULL")$link_id
-  hits <- clean_rule_hits(plan_links[, c("link_id", "url", "domain")], clean_load_rules(), gone410)
+  hits <- exclusion_rule_hits(plan_links[, c("link_id", "url", "domain")], exclusion_load_rules(), gone410)
   legacy <- DBI::dbGetQuery(con, "SELECT link_id, rule_kind, legacy_source_file FROM cleaning.exclusion_labels WHERE legacy_source_file IS NOT NULL
                                   OR rule_kind = 'legacy_unrecorded'")
   scope <- unique(c(legacy$link_id, plan_links$link_id[plan_links$in_input],

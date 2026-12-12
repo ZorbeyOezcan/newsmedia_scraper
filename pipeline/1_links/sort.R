@@ -5,7 +5,8 @@
 # Purpose:   Translates step_6_sorting_func + step_6_1_grouping_func:
 #            1. string exclusion (case-sensitive regex of config/rules/
 #               sitemap_filters.yaml) -> excluded_by_string (kept as a node, L-12);
-#            2. URL-date check on the rest: out_of_range -> excluded_by_date,
+#            2. URL-date check on the rest (the outlet's own date formats first,
+#               url_dates.R, LINKS-15): out_of_range -> excluded_by_date,
 #               in_range -> "yes", no date -> "unknown";
 #            3. undated children whose file name ends in -<number>.xml form
 #               pagination candidates when >= 5 share a key (the comment in the
@@ -38,7 +39,7 @@ links_sort_children <- function(st, parent_row, links, excluded_pattern, date_fr
                     url_date_from = as.Date(NA), url_date_to = as.Date(NA), stringsAsFactors = FALSE)
   if (n_all) tab$excluded[stringr::str_detect(links, excluded_pattern)] <- "by_string"
   for (i in which(is.na(tab$excluded))) {
-    chk <- links_date_check_url(tab$link[i], date_from, date_to, pats)
+    chk <- links_date_check_url_outlet(tab$link[i], st$crawl$domain, date_from, date_to, pats)   # outlet rules first (LINKS-15)
     tab$url_date_from[i] <- chk$start_date; tab$url_date_to[i] <- chk$end_date
     if (chk$reason == "out_of_range") tab$excluded[i] <- "by_date"
     else if (chk$reason == "in_range") { tab$in_range[i] <- "yes"; tab$excluded[i] <- "no" }
