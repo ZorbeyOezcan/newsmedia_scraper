@@ -3,19 +3,25 @@
 
 #' A links run of one outlet with `per_day` links on every day of the window (except skip),
 #' a crawl of the outlet's sitemap and one urlset (or an index with one urlset) holding them.
+#' @param started when the run started (default: the day after the window, a crawl right after it;
+#'   later than 90 days makes open Wayback lookups required, WB-7)
+#' @param pass main, retry or wayback (a pass needs `parent`)
 #' @return list(run, crawl, root, leaf)
 cmp_run <- function(con, base, from, to, per_day, legacy = FALSE, wayback = FALSE, skip = character(),
-                    crawl_status = "fully_processed", root_ok = TRUE, index = FALSE, prefix = "p", parent = NA) {
-  params <- as.character(jsonlite::toJSON(c(list(pass = if (is.na(parent)) "main" else "retry", wayback = wayback),
+                    crawl_status = "fully_processed", root_ok = TRUE, index = FALSE, prefix = "p", parent = NA,
+                    started = NULL, pass = if (is.na(parent)) "main" else "retry") {
+  params <- as.character(jsonlite::toJSON(c(list(pass = pass, wayback = wayback),
                                             if (legacy) list(legacy = TRUE)), auto_unbox = TRUE))
   run <- test_query(con, "
     INSERT INTO ops.runs (kind, status, started_at, finished_at, window_from, window_to, started_by, parameters, parent_run_id)
-    VALUES ('links', 'done', now(), now(), $1::date, $2::date, 'test', $3::jsonb, $4::bigint) RETURNING run_id",
-    as.character(from), as.character(to), params, as.numeric(parent))$run_id
+    VALUES ('links', 'done', coalesce($5::timestamptz, ($2::date + 1)::timestamptz), now(), $1::date, $2::date, 'test',
+            $3::jsonb, $4::bigint) RETURNING run_id",
+    as.character(from), as.character(to), params, as.numeric(parent),
+    if (is.null(started)) NA_character_ else as.character(started))$run_id
   crawl <- test_query(con, "
     INSERT INTO links.sitemap_crawls (run_id, sitemap_id, pass, status, started_at, finished_at)
     VALUES ($1, $2, $3, $4, now(), now()) RETURNING crawl_id",
-    run, base$sitemap, if (is.na(parent)) "main" else "retry", crawl_status)$crawl_id
+    run, base$sitemap, pass, crawl_status)$crawl_id
   surl <- test_query(con, "SELECT url FROM config.sitemaps WHERE sitemap_id = $1", base$sitemap)$url
   root <- if (root_ok) {
     test_query(con, "
@@ -63,10 +69,11 @@ cmp_cdx <- function(con, run, node, outlet, seq, ok = TRUE) {
     run, seq, outlet, node, if (ok) 200L else NA_integer_, if (ok) "valid" else "network_error")
 }
 
-cmp_verdict <- function(con, run) {
-  links_completeness_check(con, run, config_read_settings())
+cmp_verdict <- function(con, run, settings = config_read_settings()) {
+  links_completeness_check(con, run, settings)
   test_query(con, "SELECT verdict, reasons::text AS reasons, warnings::text AS warnings, per_day, expected_per_day, share,
-                          zero_days, links_window, explanation, collected
+                          zero_days, links_window, explanation, collected, wayback_due, wayback_failed,
+                          details->'wayback_required_by' AS required_by
                    FROM dashboard.links_completeness WHERE run_id = $1", run)
 }
 
@@ -87,21 +94,24 @@ test_that("a newspaper is complete only with every file read, Wayback done and i
   expect_true(v$collected)
   expect_true(is.na(v$explanation))
 
-  # another window like it, but the Wayback lookup failed (lost connection): incomplete
+  # another window like it, but the Wayback lookup failed (lost connection): crawled right after the
+  # window with its usual volume, so no reason to require it (WB-1): complete, with a warning
   wb <- cmp_run(con, base, "2025-11-01", "2025-11-30", 28, wayback = TRUE, index = TRUE, prefix = "wb")
   cmp_cdx(con, wb$run, wb$root, base$outlet, 1, ok = FALSE)
   v <- cmp_verdict(con, wb$run)
-  expect_equal(v$verdict, "incomplete")
-  expect_equal(v$reasons, "{wayback_failed}")
-  expect_match(v$explanation, "1 of 1 Wayback Machine lookups failed")
-  expect_false(v$collected)
+  expect_equal(v$verdict, "complete")
+  expect_equal(v$warnings, "{wayback_not_checked}")
+  expect_match(v$explanation, "Wayback Machine not checked \\(1 of 1 lookups open\\); not required")
+  expect_true(v$collected)
+  expect_false(v$wayback_due)
 
   # Zorbey's example: a month with a few links where hundreds are usual
   few <- cmp_run(con, base, "2025-04-01", "2025-04-30", 5, prefix = "few")
   v <- cmp_verdict(con, few$run)
   expect_equal(v$verdict, "incomplete")
   expect_match(v$reasons, "too_few_links")
-  expect_match(v$warnings, "wayback_skipped")
+  expect_false(grepl("wayback", v$reasons))                  # no Wayback lookup to do (no index, nothing out of range)
+  expect_true(is.na(v$warnings) || !grepl("wayback", v$warnings))
   expect_match(v$explanation, "5 links a day, usually 28 \\(18 %\\)")   # reference: March (28) and the thesis (30)
 
   # days without any link for a newspaper with 30 a day (the red heatmap tiles)
@@ -133,7 +143,7 @@ test_that("a newspaper is complete only with every file read, Wayback done and i
 
   # only complete (or accepted) runs count as collected; the legacy thesis run counts without a check
   collected <- test_query(con, "SELECT run_id FROM dashboard.links_crawled_outlets WHERE outlet_id = $1", base$outlet)$run_id
-  expect_setequal(collected, c(ref$run, ok$run))
+  expect_setequal(collected, c(ref$run, ok$run, wb$run))    # wb: its open lookup alone no longer blocks (WB-1)
   # the base fixture's run (not legacy, never checked) does not count
   expect_false(base$links_run %in% collected)
 
@@ -158,6 +168,70 @@ test_that("a newspaper is complete only with every file read, Wayback done and i
   # nothing in the checks table is ever changed or deleted
   expect_error(test_exec(con, "DELETE FROM links.completeness_checks"), "guard|not allowed|refuse", ignore.case = TRUE)
   expect_equal(nrow(test_query(con, "SELECT * FROM dashboard.integrity_checks WHERE severity = 'error'")), 0)
+})
+
+test_that("a Wayback run is required only with a reason: listed outlet, low volume, late crawl (WB-1, WB-7)", {
+  skip_if_no_test_db()
+  test_db_fresh()
+  con <- db_connect("owner", "test")
+  on.exit(DBI::dbDisconnect(con), add = TRUE)
+  base <- fixture_base(con, "spiegel.de")
+  cmp_run(con, base, "2025-01-01", "2025-02-23", 30, legacy = TRUE, prefix = "ref")          # usual volume: 30 a day
+  s <- config_read_settings()
+  s$links$completeness$wayback_required_outlets <- list()
+  s$links$completeness$wayback_required_after_days <- 90L
+
+  # a sitemap-only run (no Wayback steps), crawled right after the window, usual volume: complete
+  quick <- cmp_run(con, base, "2025-03-01", "2025-03-31", 30, index = TRUE, prefix = "quick")
+  v <- cmp_verdict(con, quick$run, s)
+  expect_equal(v$verdict, "complete")
+  expect_equal(v$warnings, "{wayback_not_checked}")
+  expect_equal(v$wayback_failed, 1)                          # counted also without the Wayback steps
+  expect_false(v$wayback_due)
+
+  # the same outlet on the list of outlets whose sitemaps cannot reach back: required
+  s_listed <- s
+  s_listed$links$completeness$wayback_required_outlets <- list("spiegel.de")
+  v <- cmp_verdict(con, quick$run, s_listed)
+  expect_equal(v$verdict, "incomplete")
+  expect_equal(v$reasons, "{wayback_required}")
+  expect_true(v$wayback_due)
+  expect_equal(as.character(v$required_by), '["listed"]')
+  expect_match(v$explanation, "a Wayback run is required \\(its live sitemaps do not reach back over a past window\\) and 1 of 1 lookups are open")
+  expect_match(v$explanation, sprintf("jobs/run_links.R --wayback-of %s --outlets spiegel.de", quick$run), fixed = TRUE)
+
+  # crawled 200 days after the window ended: required (outlets remove items from their sitemaps)
+  late <- cmp_run(con, base, "2025-04-01", "2025-04-30", 30, index = TRUE, prefix = "late", started = "2025-11-16 12:00:00+01")
+  v <- cmp_verdict(con, late$run, s)
+  expect_equal(v$reasons, "{wayback_required}")
+  expect_match(v$explanation, "crawled 200 days after the window ended")
+
+  # a required Wayback run left open for more than 7 days raises the alert wayback_due (WB-5)
+  expect_equal(nrow(test_query(con, "SELECT 1 FROM dashboard.alerts_current WHERE rule = 'wayback_due'")), 0)
+  test_exec(con, "
+    INSERT INTO links.completeness_checks (run_id, outlet_id, checked_at, verdict, reasons, warnings, window_from, window_to,
+                                           wayback_lookups, wayback_failed, details)
+    SELECT run_id, outlet_id, now() - interval '8 days', verdict, reasons, warnings, window_from, window_to,
+           wayback_lookups, wayback_failed, details
+    FROM links.completeness_checks WHERE run_id = $1 ORDER BY check_id DESC LIMIT 1", late$run)
+  al <- test_query(con, "SELECT run_id, message FROM dashboard.alerts_current WHERE rule = 'wayback_due'")
+  expect_equal(al$run_id, late$run)
+  expect_match(al$message, sprintf("--wayback-of %s --outlets spiegel.de", late$run), fixed = TRUE)
+
+  # too few links and lookups open: both reasons; the Wayback run is part of the advice
+  low <- cmp_run(con, base, "2025-05-01", "2025-05-31", 5, index = TRUE, prefix = "lowwb")
+  v <- cmp_verdict(con, low$run, s)
+  expect_match(v$reasons, "^\\{wayback_required,too_few_links")
+  expect_equal(as.character(v$required_by), '["volume"]')
+
+  # a Wayback pass of the late run does the lookup: the requirement is gone, judged as before
+  wp <- cmp_run(con, base, "2025-04-01", "2025-04-30", 0, index = TRUE, prefix = "wp", parent = late$run, pass = "wayback",
+                wayback = TRUE)
+  cmp_cdx(con, wp$run, late$root, base$outlet, 1)
+  v <- cmp_verdict(con, late$run, s)
+  expect_equal(v$verdict, "complete")
+  expect_true(is.na(v$reasons) || v$reasons == "{}")
+  expect_false(v$wayback_due)
 })
 
 test_that("weeks and months are judged at half the usual volume; links edited later count for their file (LINKS-11)", {

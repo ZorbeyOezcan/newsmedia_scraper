@@ -6,7 +6,7 @@ app_env <- local({
   suppressWarnings(suppressPackageStartupMessages(library(shiny)))  # "built under R 4.2.3" is harmless
   sys.source(here::here("assets", "r", "nm_style.R"), envir = env)
   for (f in c("components.R", "data_access.R", "job_watch.R", "run_progress.R", "tabs/scrape_links.R",
-              "tabs/scrape_articles.R", "tabs/overview.R")) {
+              "tabs/scrape_wayback.R", "tabs/scrape_articles.R", "tabs/overview.R", "tabs/analytics_completeness.R")) {
     sys.source(here::here("app", f), envir = env)
   }
   env
@@ -222,4 +222,145 @@ test_that("the database box: activity messages, run summaries and runs that look
   stalled <- transform(runs, alive = NA, stalled = TRUE, heartbeat_at = Sys.time() - 3 * 3600)
   expect_match(as.character(app_env$app_db_box_runs_ui(stalled)), "no heartbeat since 3 h ago")
   expect_match(as.character(app_env$app_db_box(shiny::tags$span("runs"))), 'id="nm-dbbox"')
+})
+
+test_that("the Wayback form: checks, why a run is required, the marks and the run report column (WB-4, WB-5)", {
+  settings <- list(links = list(wayback = list(estimate_versions_per_lookup = 8, min_interval_seconds = 3)))
+  plan <- data.frame(domain = c("bild.de", "swr.de", "zeit.de"), lookups = c(4, 10, 2), open = c(0, 10, 2),
+                     open_backfill = c(0, 1, 2), open_recheck = c(0, 9, 0), open_recovery = 0, verdict = "incomplete",
+                     due = c(FALSE, TRUE, FALSE), required_by = c(NA, '["listed","late_crawl"]', NA), last_pass = NA)
+  chosen <- cbind(plan, wayback_estimate(plan$open, settings))
+  expect_equal(chosen$requests, c(0, 90, 18))                                   # one CDX call + about 8 versions per lookup
+
+  ok <- app_env$scrape_wayback_checks(166, chosen, busy = data.frame(), vpn_ready = TRUE, settings = settings)
+  expect_true(ok$ok)
+  expect_true(any(vapply(ok$items, function(i) i$state == "info" && grepl("does not require a Wayback run for zeit.de", i$detail), TRUE)))
+  busy <- app_env$scrape_wayback_checks(166, chosen, busy = data.frame(run_id = 177, kind = "links", label = "Wayback pass"),
+                                        settings = settings)
+  expect_false(busy$ok)
+  expect_match(busy$hint, "other archive.org run")
+  none <- app_env$scrape_wayback_checks(166, chosen[1, ], busy = NULL, settings = settings)        # bild.de: every lookup done
+  expect_false(none$ok)
+  expect_true(any(vapply(none$items, function(i) i$label == "Nothing to look up", TRUE)))
+  expect_false(app_env$scrape_wayback_checks(NA_real_, NULL, NULL)$ok)
+  unread <- app_env$scrape_wayback_checks(166, NULL, NULL)
+  expect_true(any(vapply(unread$items, function(i) grepl("db_migrate.R", i$detail), TRUE)))     # views of WB-7 not applied yet
+  expect_match(app_env$scrape_wayback_summary(chosen, settings), "12 open lookups for 2 domains: about 108 requests")
+
+  expect_equal(app_env$scrape_wayback_why('["listed","late_crawl"]'), "sitemap does not reach back, crawled late")
+  expect_null(app_env$scrape_wayback_why(NA))
+  expect_match(as.character(app_env$scrape_wayback_required_badge(TRUE, 10, 10, '["volume"]')), "required")
+  expect_match(as.character(app_env$scrape_wayback_required_badge(TRUE, 10, 10, '["volume"]')), "low volume")
+  expect_match(as.character(app_env$scrape_wayback_required_badge(FALSE, 0, 4)), "done")
+  expect_match(as.character(app_env$scrape_wayback_required_badge(FALSE, 2, 2)), "not required")
+  ch <- app_env$scrape_wayback_run_choices(data.frame(run_id = 166, window_from = as.Date("2025-03-01"), window_to = as.Date("2025-12-31"),
+                                                      outlets = 48, with_wayback = TRUE))
+  expect_equal(unname(ch), "166")
+  expect_equal(names(ch), "Run 166 · 2025-03-01 to 2025-12-31 · 48 outlets · with Wayback steps")
+  expect_match(as.character(app_env$scrape_links_outlet_label("swr.de")), 'class="nm-wbmark" data-outlet="swr.de"')
+  expect_match(as.character(app_env$scrape_wayback_outlet_label("zeit.de", "done")), 'data-outlet="zeit.de" data-state="done"')
+  expect_equal(app_env$scrape_wayback_states(plan), c("done", "due", "none"))     # built into the labels (no race with the message)
+
+  # the links form marks the domains whose Wayback check is open for the chosen days
+  open <- data.frame(domain = c("swr.de", "swr.de", "zeit.de"), run_id = c(166, 172, 166),
+                     window_from = as.Date(c("2025-03-01", "2025-01-01", "2025-03-01")),
+                     window_to = as.Date(c("2025-12-31", "2025-02-23", "2025-12-31")), open = 1, due = c(FALSE, TRUE, FALSE))
+  expect_equal(app_env$scrape_links_wayback_marks(open, as.Date("2025-02-01"), as.Date("2025-03-15")), list(swr.de = "due", zeit.de = "open"))
+  expect_equal(app_env$scrape_links_wayback_marks(open, as.Date("2026-01-01"), as.Date("2026-01-31")), list())
+  expect_equal(app_env$scrape_links_wayback_marks(NULL, as.Date("2025-01-01"), as.Date("2025-01-31")), list())
+
+  # the run report's Wayback column
+  expect_match(as.character(app_env$app_links_wayback_badge("{wayback_required,too_few_links}", NA, 26, 27)), "due")
+  expect_match(as.character(app_env$app_links_wayback_badge("{wayback_failed}", NA, 3, 4)), "due")          # checks before WB-7
+  expect_match(as.character(app_env$app_links_wayback_badge(NA, "{wayback_not_checked}", 1, 1)), "not checked")
+  expect_match(as.character(app_env$app_links_wayback_badge(NA, NA, 0, 5)), "checked")
+  expect_equal(app_env$app_links_wayback_badge(NA, NA, 0, 0), "–")
+})
+
+test_that("Domain Completeness counts per day, week and month and finds the holes (APP-15)", {
+  e <- app_env
+  from <- as.Date("2025-01-06")                          # a Monday
+  to <- as.Date("2025-02-16")                            # a Sunday: six complete weeks
+  days <- seq(from, to, by = "day")
+  weekend <- format(days, "%u") %in% c("6", "7")
+  daily <- data.frame(domain = "a.de", day = days, links = ifelse(weekend, 30, 100),
+                      raw_articles = ifelse(weekend, 30, 100), clean_articles = 2)
+  daily$links[days == as.Date("2025-01-15")] <- 20       # a Wednesday under half the usual Wednesday
+  daily$links[days == as.Date("2025-01-22")] <- 0        # an empty Wednesday
+  daily <- daily[daily$day != as.Date("2025-01-22"), ]   # the database returns no row for an empty day
+  grid <- e$analytics_completeness_grid(daily, from, to, c("b.de", "a.de"))
+  expect_equal(nrow(grid), 2 * 3 * length(days))         # every domain x measure x day
+  expect_equal(sum(grid$n[grid$domain == "b.de"]), 0)    # a domain without data is all zeros
+  expect_equal(grid$n[grid$domain == "a.de" & grid$measure == "links" & grid$day == as.Date("2025-01-22")], 0)
+
+  # days: compared with the same weekday, so quiet weekends are no holes
+  pd <- e$analytics_completeness_periods(grid, "day")
+  a <- pd[pd$domain == "a.de" & pd$measure == "links", ]
+  expect_equal(a$state[a$start == as.Date("2025-01-15")], "thin")
+  expect_equal(a$state[a$start == as.Date("2025-01-22")], "none")
+  expect_true(all(a$state[format(a$start, "%u") %in% c("6", "7")] == "ok"))
+  expect_true(all(pd$state[pd$measure == "clean_articles"] == "few"))   # 2 a day: too few to judge
+  expect_true(all(pd$state[pd$domain == "b.de"] == "few"))
+  expect_equal(nrow(e$analytics_completeness_periods(grid[0, ], "day")), 0)
+
+  # weeks: six complete weeks; the week with the empty Wednesday (no row at all) is not thin (still over half)
+  pw <- e$analytics_completeness_periods(grid, "week")
+  w <- pw[pw$domain == "a.de" & pw$measure == "raw_articles", ]
+  expect_equal(nrow(w), 6)
+  expect_equal(w$n, c(560, 560, 460, 560, 560, 560))
+  expect_equal(w$average[1], mean(w$n))
+  expect_true(all(w$state == "ok"))
+  # a range cut mid-week: the edge weeks are partial and not judged; weeks of 4+ days are not special
+  cut <- e$analytics_completeness_grid(daily, as.Date("2025-01-08"), as.Date("2025-02-11"), "a.de")
+  pw2 <- e$analytics_completeness_periods(cut, "week")
+  pw2 <- pw2[pw2$measure == "links", ]
+  expect_equal(pw2$state[c(1, nrow(pw2))], c("partial", "partial"))
+  expect_equal(pw2$start[1], as.Date("2025-01-08"))     # clipped to the range
+  expect_equal(pw2$days_in[c(1, nrow(pw2))], c(5L, 2L))
+
+  # months: an empty month is a hole, judged per day of the month
+  mdays <- seq(as.Date("2025-01-01"), as.Date("2025-04-30"), by = "day")
+  md <- data.frame(domain = "a.de", day = mdays, links = ifelse(format(mdays, "%m") == "03", 0, 50),
+                   raw_articles = 50, clean_articles = 50)
+  pm <- e$analytics_completeness_periods(e$analytics_completeness_grid(md, min(mdays), max(mdays), "a.de"), "month")
+  lm <- pm[pm$measure == "links", ]
+  expect_equal(lm$days_in, c(31L, 28L, 31L, 30L))
+  expect_equal(lm$state, c("ok", "ok", "none", "ok"))
+  expect_equal(lm$average[1], mean(c(31, 28, 0, 30) * 50))
+  expect_equal(e$analytics_completeness_where(lm, "month"), "2025-03 nothing")
+  expect_equal(e$analytics_completeness_where(pm[pm$measure == "raw_articles", ], "month"), "no holes")
+
+  # statistics per domain and measure
+  st <- e$analytics_completeness_stats(grid)
+  sa <- st[st$domain == "a.de" & st$measure == "links", ]
+  expect_equal(sa$total, sum(daily$links))
+  expect_equal(sa$per_day, sum(daily$links) / length(days))
+  expect_equal(sa$empty_days, 1L)
+  expect_equal(sa$thin_days, 1L)
+  expect_equal(sa$per_month, NA_real_)                   # no complete month in the range
+  expect_true(is.na(st$thin_days[st$domain == "b.de" & st$measure == "links"]))   # nothing judged
+
+  # small helpers
+  expect_equal(e$analytics_completeness_check(as.Date(NA), to, "a.de"), "Choose a start and an end date.")
+  expect_match(e$analytics_completeness_check(to, from, "a.de"), "after the end")
+  expect_match(e$analytics_completeness_check(from, to, character()), "at least one domain")
+  expect_null(e$analytics_completeness_check(from, to, "a.de"))
+  expect_equal(e$analytics_completeness_unit_default(from, from + 60), "day")
+  expect_equal(e$analytics_completeness_unit_default(from, from + 400), "week")
+  expect_equal(e$analytics_completeness_unit_default(from, from + 1000), "month")
+  expect_equal(e$analytics_completeness_fmt(4.25), "4.2")
+  expect_equal(e$analytics_completeness_fmt(1234.4), "1,234")
+  expect_equal(e$analytics_completeness_fmt(NA), "\u2013")
+
+  # chart and table build; domains alphabetical
+  g <- e$analytics_completeness_chart(pd, from, to, "day", c("links", "clean_articles"))
+  expect_s3_class(g, "ggplot")
+  expect_silent(ggplot2::ggplot_build(g))
+  expect_equal(levels(g$data$row), c("a.de", "b.de"))
+  expect_equal(levels(g$data$col), c("Links", "Clean articles"))
+  html <- as.character(e$analytics_completeness_table(st, pd, "day"))
+  expect_lt(regexpr("a.de", html, fixed = TRUE), regexpr("b.de", html, fixed = TRUE))
+  expect_match(html, "2025-01-15 29 %, 2025-01-22 nothing", fixed = TRUE)   # 20 of the usual Wednesday's 70
+  expect_match(as.character(e$analytics_completeness_dialog(shiny::NS("x"), list(domains = c("a.de", "b.de"), from = from, to = to), "week")),
+               "modal-fullscreen")
 })

@@ -23,14 +23,15 @@
     }
   });
 
-  // Coverage markers in a domain checklist: {group, marks: {domain: state}, titles: {state: text}}.
-  // state is "full", "partial" or "none"; CSS shows the matching icon.
+  // Markers in a domain checklist: {group, selector, marks: {domain: state}, titles: {state: text}}.
+  // selector .nm-cov (default): coverage, state "full", "partial" or "none"; selector .nm-wbmark:
+  // the Wayback mark (WB-5), state "due", "open", "done" or "none". CSS shows the matching icon.
   Shiny.addCustomMessageHandler('nm-coverage-marks', function (msg) {
     var group = document.getElementById(msg.group);
     if (!group) return;
     var marks = msg.marks || {};
     var titles = msg.titles || {};
-    group.querySelectorAll('.nm-cov[data-outlet]').forEach(function (el) {
+    group.querySelectorAll((msg.selector || '.nm-cov') + '[data-outlet]').forEach(function (el) {
       var state = marks[el.getAttribute('data-outlet')] || 'none';
       el.setAttribute('data-state', state);
       if (titles[state]) {

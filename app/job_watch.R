@@ -6,7 +6,8 @@
 # Inputs: what app_start_*() returned. Outputs: a modal dialog. Side effects: none
 # (reads the job's log file and ops.runs).
 
-#' Set up the watcher inside a module server; returns watch(job, kind, title, dry_run).
+#' Set up the watcher inside a module server; returns watch(job, kind, title, dry_run, since, note).
+#' `note`: an extra sentence for the dialog (e.g. the links form: the Wayback check is a separate step, WB-4).
 #'
 #' @param output,session the module's output and session (the dialog's output lives in
 #'   the module's namespace)
@@ -36,7 +37,7 @@ app_job_watcher <- function(output, session) {
     )
   })
 
-  function(job, kind, title, dry_run = FALSE, since = Sys.time()) {
+  function(job, kind, title, dry_run = FALSE, since = Sys.time(), note = NULL) {
     if (!isTRUE(job$started)) {
       showModal(modalDialog(
         title = tagList(icon("circle-xmark"), "The job could not be started"),
@@ -48,6 +49,7 @@ app_job_watcher <- function(output, session) {
       title = tagList(icon(if (dry_run) "list-check" else "play"), title),
       tags$p(if (dry_run) "A dry run: it shows the plan and sends no request." else
                "The job runs in the background. You can close this window or the whole dashboard; the job keeps going and its progress shows in the strip at the top."),
+      if (!is.null(note)) tags$p(class = "nm-hint", note),
       uiOutput(session$ns("job_watch")),
       size = if (identical(kind, "links") && !dry_run) "xl" else "l", easyClose = TRUE, footer = modalButton("Close")))
     invisible(TRUE)

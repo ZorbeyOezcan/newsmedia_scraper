@@ -25,7 +25,8 @@ launch_jobs <- function() {
   list(
     links        = list(script = "jobs/run_links.R",
                         options = c(from = FALSE, to = FALSE, outlets = FALSE, sitemaps = FALSE, `retry-of` = FALSE,
-                                    `no-wayback` = TRUE, `dry-run` = TRUE, db = FALSE)),
+                                    `no-wayback` = TRUE, `with-wayback` = TRUE, wayback = TRUE, `wayback-of` = FALSE,
+                                    `all-files` = TRUE, `dry-run` = TRUE, db = FALSE)),   # WB-2, WB-3
     articles     = list(script = "jobs/run_articles.R",
                         options = c(from = FALSE, to = FALSE, outlets = FALSE, size = FALSE, aggressiveness = FALSE, sleep = FALSE,
                                     spread = FALSE, `per-outlet` = FALSE, order = FALSE, statuses = FALSE,

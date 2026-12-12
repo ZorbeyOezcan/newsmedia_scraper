@@ -51,11 +51,15 @@ links:                             # stage 1 (old 02_urlset_scraper.Rmd / 03_…
     order_tolerance_days: 2        # no further page once a page reaches this many days past the window in its own order
     max_pages: 1000                # safety cap per sitemap (warning event)
   wayback:
+    in_sitemap_runs: false         # new (WB-2, Zorbey 2026-12-12): a sitemap run reads only the live sitemaps; the Wayback
+                                   # check is its own run, only with a reason (WB-1; jobs/run_links.R --wayback ...).
+                                   # true = the old one-run behaviour (thesis; also: jobs/run_links.R --with-wayback)
     base_url: https://web.archive.org   # the old code used http://, which redirects here
     cdx_pause_seconds: 4           # L-29: pause after every CDX call of the sitemapindex backfill (Step 12)
     recheck_cdx_pause_seconds: 0   # Step 13 (re-check of out-of-range urlsets) had no pause in the thesis code
     window_end_extra_days: 36      # thesis: window 2025-01-01..2025-02-23, Wayback window to 2025-03-31
-    timeout_seconds: 30
+    timeout_seconds: 120           # was 30; raised 2026-12-12 (Zorbey): run 177 lost every archived copy of tagesspiegel.de's
+                                   # monthly sitemaps (~4,000 entries) at exactly 30 s; 120 s as sitemap_timeout_seconds
     give_up_after_failures: 10     # new (LINKS-8): this many Wayback failures in a row (network, 429, 5xx) while the
                                    # network itself works -> no more Wayback requests in this run; the completeness
                                    # check marks the newspapers whose lookups are missing (wayback_failed)
@@ -65,6 +69,8 @@ links:                             # stage 1 (old 02_urlset_scraper.Rmd / 03_…
     rate_limit_wait_seconds: 300   # new (LINKS-18): after a 429 wait this long, then send the same request again ...
     rate_limit_waits: 3            # ... at most this many times in a row; still 429 -> no more Wayback requests in this
                                    # run (finish the lookups later: jobs/run_links.R --wayback-of <run>). 0 = old rule
+    estimate_versions_per_lookup: 8 # new (WB-3): archived versions read per lookup, for the time estimate of a Wayback
+                                   # run (run 166: 5,679 versions for 719 lookups, 7.9 each)
     skip_identical_snapshots: true # new (LINKS-18): a snapshot whose CDX digest equals one already read for the same file
                                    # is not fetched (identical content, so the same links); the thesis read every one
   first_user_agent: 2              # old P2.8: an unset UA id starts at 2, then (id mod 5) + 1 per pass
@@ -81,6 +87,13 @@ links:                             # stage 1 (old 02_urlset_scraper.Rmd / 03_…
     reference_days: 60             # usual volume = median daily links over up to this many days of earlier complete windows
     min_reference_days: 14         # fewer reference days -> no reference (verdict unverified)
     dates_after_share: 0.25        # warning when this share of the run's dated links lies after the window
+    wayback_required_outlets:      # Zorbey 2026-12-12 (WB-1/WB-7): open Wayback lookups always block these outlets: their
+      - rollingstone.de            # live sitemaps cannot reach back over a past window (every lastmod moved to 2026)
+      - swr.de                     # (its index lists only the last 3 days)
+      - t3n.de                     # (one undated list of the newest 6,000 articles); LINKS-9
+    wayback_required_after_days: 90  # WB-1: open lookups also block when the run started more than this many days after
+                                   # the window's end (outlets remove items from their sitemaps, LINKS-19). Otherwise
+                                   # only low volume or days without links make them block; else warning wayback_not_checked
     holiday_weeks:                 # Zorbey 2026-12-11 (LINKS-12): weeks (Mon-Sun) with one of these days are not judged for
                                    # volume or days without links (warning holiday_weeks instead)
       dates: ["12-24", "12-25", "12-26", "12-31", "01-01"]   # month-day, every year
@@ -150,3 +163,11 @@ backup:                            # DB-5 (new): jobs/run_backup.R, core/backup.
 # 2026-12-12 cc-2026-12-11-week-checks: links.wayback.min_interval_seconds, rate_limit_wait_seconds, rate_limit_waits,
 #            skip_identical_snapshots (LINKS-18, Zorbey 2026-12-12: build the Wayback fix without a cap; pacing and
 #            identical snapshots change no link that counts). Wayback passes: jobs/run_links.R --wayback-of.
+# 2026-12-12 cc-2026-12-12-wayback: links.wayback.timeout_seconds 30 -> 120 (Zorbey 2026-12-12: run 177's archived
+#            copies of tagesspiegel.de's monthly sitemaps all timed out at 30 s). Speed only: no change to which links count.
+# 2026-12-12 cc-2026-12-12-wayback: links.completeness.wayback_required_outlets and wayback_required_after_days
+#            (WB-7; Zorbey 2026-12-12, WB-1, methodological: a Wayback run only with a reason; open lookups alone
+#            no longer keep an outlet from counting as collected).
+# 2026-12-12 cc-2026-12-12-wayback: links.wayback.in_sitemap_runs: false (WB-2, Zorbey 2026-12-12): sitemap runs
+#            without the Wayback steps by default; --with-wayback restores the thesis behaviour.
+#            links.wayback.estimate_versions_per_lookup (WB-3: time estimate of a Wayback run).

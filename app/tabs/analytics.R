@@ -1,10 +1,13 @@
 # Analytics tab: how the pipeline is doing.
 #
-# Four pages, switched with pills:
+# Five pages, switched with pills:
 #   Alerts           what needs attention now (APP-5): dashboard.alerts_current, plus an
 #                    on-demand database integrity check
 #   What Is Missing  per outlet and window: never attempted, retry, error, parse failure,
 #                    the reasons, and a CSV export of every open link (APP-3)
+#   Domain Completeness  chosen domains and days in a full-screen chart: links, raw and clean
+#                    articles per day, week or month, the averages and the holes (APP-15,
+#                    tabs/analytics_completeness.R)
 #   Runs             run history and the report of one run per outlet
 #   Parsers          the latest parser check per outlet, offline and live, and the
 #                    buttons that start the checks (APP-6, ART-9)
@@ -15,8 +18,9 @@ analytics_ui <- function(id) {
   win <- app_default_window()
   app_page(
     wide = TRUE,
-    app_page_header("Analytics", "How the pipeline is doing: alerts, what is still missing, past runs and the parsers."),
-    app_pills(ns("page"), choices = c("Alerts" = "alerts", "What Is Missing" = "missing", "Runs" = "runs", "Parsers" = "parsers")),
+    app_page_header("Analytics", "How the pipeline is doing: alerts, what is still missing, how complete each domain is, past runs and the parsers."),
+    app_pills(ns("page"), choices = c("Alerts" = "alerts", "What Is Missing" = "missing",
+                                      "Domain Completeness" = "completeness", "Runs" = "runs", "Parsers" = "parsers")),
     bslib::navset_hidden(
       id = ns("pages"),
       bslib::nav_panel_hidden("alerts",
@@ -37,6 +41,10 @@ analytics_ui <- function(id) {
                   div(class = "nm-toolbar nm-toolbar--end",
                       downloadButton(ns("export"), "Export open links (CSV)", class = "nm-btn-secondary"))),
         app_panel("Why Links Failed", lead = "The outcome of the latest attempt, per outlet.", uiOutput(ns("reasons")))),
+      bslib::nav_panel_hidden("completeness",
+        tags$p(class = "nm-page-lead nm-dc-lead",
+               "Choose domains and days, then see them in full screen: links, raw articles (everything scraped) and clean articles (the corpus) per day, week or month, each domain's average per day, week and month, and the periods that look like holes."),
+        analytics_completeness_ui(ns("completeness"))),
       bslib::nav_panel_hidden("runs",
         app_panel("Run History", lead = "The latest 50 runs. Choose one to see what it did per outlet.",
                   uiOutput(ns("runs")),
@@ -60,6 +68,7 @@ analytics_server <- function(id, main_tab = reactive("analytics")) {
     watch <- app_job_watcher(output, session)
     observeEvent(input$page, bslib::nav_select("pages", input$page))
     tick <- reactive({ main_tab(); invalidateLater(300000); Sys.time() })
+    analytics_completeness_server("completeness")      # Domain Completeness page (APP-15)
 
     # ---- alerts
     alerts <- reactive({ tick(); app_alerts() })

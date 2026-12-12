@@ -5,7 +5,10 @@
 # for the same window (links done, failed, waiting) and the latest runs. Outlets
 # are named without their top-level domain on this page (spiegel, faz, n-tv).
 # Reads (app/data_access.R): app_overview_figures(), app_coverage_daily(),
-# app_queue(), app_runs(). Charts follow VISUAL_STYLING_GUIDE.md (assets/r/nm_style.R).
+# app_queue(), app_summary_uncounted(), app_runs(). The figures, the heatmap and the
+# progress table come from stored counts that every run refreshes when it ends (APP-14),
+# so changing the window is quick; a note under the chart says how fresh they are.
+# Charts follow VISUAL_STYLING_GUIDE.md (assets/r/nm_style.R).
 
 # What the coverage chart shows (APP-10, Zorbey 2026-12-11).
 overview_coverage_kinds <- c("Articles downloaded" = "articles", "Links collected" = "links")
@@ -28,7 +31,8 @@ overview_ui <- function(id) {
       div(class = "nm-coverage-head",
           app_pills(ns("coverage_kind"), overview_coverage_kinds, selected = "articles"),
           tags$p(class = "nm-coverage-title", textOutput(ns("coverage_title"), inline = TRUE))),
-      div(class = "nm-chart nm-chart--full", plotOutput(ns("heatmap"), height = "auto"))
+      div(class = "nm-chart nm-chart--full", plotOutput(ns("heatmap"), height = "auto")),
+      uiOutput(ns("counts_note"))
     ),
     app_panel(
       "Progress per Outlet",
@@ -47,9 +51,13 @@ overview_server <- function(id, main_tab = reactive("overview")) {
     # refresh when the tab is opened again, and every 5 minutes while it is open
     tick <- reactive({ main_tab(); invalidateLater(300000); Sys.time() })
 
-    output$tiles <- renderUI({
-      tick()
-      overview_tiles(app_overview_figures())
+    figures <- reactive({ tick(); app_overview_figures() })
+    output$tiles <- renderUI(overview_tiles(figures()))
+    # The page reads stored counts (APP-14): say how fresh they are and which runs they lack.
+    output$counts_note <- renderUI({
+      f <- figures()
+      if (is.null(f)) return(NULL)
+      overview_counts_note(f$refreshed_at, app_summary_uncounted())
     })
 
     coverage <- reactive({
@@ -112,6 +120,32 @@ overview_tiles <- function(f) {
   )
 }
 
+#' How fresh the page's stored counts are (APP-14): when they were last refreshed, the runs
+#' still going (counted when they end) and runs that ended without a refresh.
+#' @param refreshed_at time of the newest refresh (NA: never refreshed)
+#' @param uncounted data.frame(run_id, kind, reason) from app_summary_uncounted(), or NULL
+overview_counts_note <- function(refreshed_at, uncounted) {
+  if (is.null(refreshed_at) || length(refreshed_at) == 0 || is.na(refreshed_at)) {
+    return(tags$p(class = "nm-hint", "These numbers come from stored counts, which have not been built yet: run ",
+                  tags$code("Rscript tools/summary_refresh.R"), " once."))
+  }
+  runs <- function(reason) {
+    u <- if (is.null(uncounted)) NULL else uncounted[uncounted$reason == reason, , drop = FALSE]
+    if (is.null(u) || !nrow(u)) return(NULL)
+    shown <- head(u, 3)
+    txt <- paste(sprintf("run %s (%s)", shown$run_id, tolower(app_fmt_kind(shown$kind))), collapse = ", ")
+    if (nrow(u) > 3) txt <- sprintf("%s and %d more", txt, nrow(u) - 3)
+    txt
+  }
+  running <- runs("running")
+  missed <- runs("ended_after_refresh")
+  tags$p(class = "nm-hint",
+         sprintf("Numbers on this page as of %s; they are recounted whenever a run ends.", app_fmt_time(refreshed_at)),
+         if (!is.null(running)) sprintf(" Still running: %s, counted when it ends.", running),
+         if (!is.null(missed)) tagList(sprintf(" Not counted yet: %s ended without a recount; run ", missed),
+                                       tags$code("Rscript tools/summary_refresh.R"), "."))
+}
+
 #' Outlet names without their top-level domain (spiegel.de -> spiegel, faz.net -> faz);
 #' a name that two outlets would share keeps its domain.
 overview_outlet_label <- function(domain) {
@@ -131,9 +165,12 @@ overview_colour_cap <- function(values) {
   if (max(v) > 2 * q) q else NA_real_
 }
 
+#' Windows longer than this many days are drawn without tile gaps and × marks (APP-14).
+overview_dense_days <- 150
+
 #' Articles downloaded or links collected per outlet x day as a heatmap (guide §12:
 #' sequential ramp, missing slate with ×, outlets in alphabetical order from the top
-#' (Zorbey 2026-12-12), weekly date ticks).
+#' (Zorbey 2026-12-12), date ticks that thin out with the window (APP-14, nm_date_breaks()).
 #' Articles: white = links but no article yet. Links (APP-10): every link of the day,
 #' scraped or not; more links = deeper red, a day without a link is missing (×).
 #' @param d data.frame(domain, day, links, articles) from app_coverage_daily()
@@ -152,23 +189,29 @@ overview_heatmap <- function(d, from, to, show = c("articles", "links")) {
   labels <- overview_outlet_label(outlets)
   g$outlet <- factor(labels[match(g$domain, outlets)], levels = labels)
   window <- sprintf("%s–%s", format(from, "%d.%m.%y"), format(to, "%d.%m.%y"))
+  # Over long windows a day is a pixel or two wide: the 1 px gaps would draw stripes and the
+  # × marks merge into solid lines, so days without a link are plain slate there (APP-14).
+  dense <- length(days) > overview_dense_days
+  missing <- if (dense) "slate = no link that day" else "× = no link that day"
   if (show == "links") {
-    legend <- "Links per day (square-root scale; × = no link that day"
+    legend <- sprintf("Links per day (square-root scale; %s", missing)
     caption <- sprintf("Source: newsmedia_scraper database, %s, n = %s links by the date their sitemap gave them (excluded non-article links left out; undated links have no day).",
                        window, app_fmt_int(sum(d$links)))
   } else {
-    legend <- "Articles per day (square-root scale; white = links but no article yet, × = no link that day"
+    legend <- sprintf("Articles per day (square-root scale; white = links but no article yet, %s", missing)
     caption <- sprintf("Source: newsmedia_scraper database, %s, n = %s articles by publication day, German time (current versions; exclusions not applied).",
                        window, app_fmt_int(sum(d$articles)))
   }
   legend <- paste0(legend, if (is.na(cap)) ")" else sprintf("; darkest = %s or more)", app_fmt_int(ceiling(cap))))
   ggplot2::ggplot(g, ggplot2::aes(x = day, y = outlet, fill = value)) +
-    ggplot2::geom_tile(colour = nm_mode("dark")$gap, linewidth = 0.35) +
-    geom_nm_na_marker(data = g[is.na(g$value), , drop = FALSE], mode = "dark", size = 0.9) +
+    ggplot2::geom_tile(colour = if (dense) NA else nm_mode("dark")$gap, linewidth = 0.35,
+                       height = if (dense) 0.86 else 1) +           # dense: a gap between outlets only
+
+    geom_nm_na_marker(data = g[is.na(g$value) & !dense, , drop = FALSE], mode = "dark", size = 0.9) +
     scale_fill_nm_seq(name = legend, trans = "sqrt", mode = "dark", zero_white = show == "articles",
                       limits = c(0, if (is.na(cap)) NA else cap), oob = scales::squish,
                       labels = scales::label_comma()) +
-    scale_x_nm_date(days, every = 7, expand = c(0, 0)) +
+    scale_x_nm_date(days, expand = c(0, 0)) +                     # fewer date labels the longer the window (APP-14)
     ggplot2::scale_y_discrete(expand = c(0, 0)) +
     ggplot2::labs(x = NULL, y = NULL, caption = caption) +
     theme_nm_heatmap("dark", base_size = 11) +

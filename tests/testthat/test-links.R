@@ -175,7 +175,8 @@ test_that("a links run crawls, filters, backfills from the Wayback Machine and s
   Sys.setenv(NEWS_HOME_IP = "203.0.113.50", NEWS_HOME_ORG = "AS3320")
   vpn <- function(...) list(ok = TRUE, ip = "198.51.100.30", org = "AS64500 Test VPN", country = "NL", latency_ms = 1L, error = NA)
   args <- list(con = con, window_from = from, window_to = to, outlets = "zeit.de", sitemaps = sm_urls, settings = s, lookup = vpn,
-               spool_dir = file.path(tempdir(), "spool_links"), raw_root_dir = file.path(tempdir(), "raw_links"), started_by = "test")
+               spool_dir = file.path(tempdir(), "spool_links"), raw_root_dir = file.path(tempdir(), "raw_links"), started_by = "test",
+               wayback = TRUE)                                   # the thesis way: Wayback steps inside the run (WB-2: not the default)
 
   plan <- do.call(links_run, c(args, dry_run = TRUE))
   expect_equal(plan$crawled, 1); expect_equal(plan$excluded$excluded, "input_string")
@@ -279,11 +280,14 @@ test_that("a Wayback pass does the lookups a run left open, and the run's comple
   args <- list(con = con, outlets = "zeit.de", settings = s, lookup = vpn, spool_dir = file.path(tempdir(), "spool_wb"),
                raw_root_dir = file.path(tempdir(), "raw_wb"), started_by = "test")
 
-  # a main run without the Wayback steps: its newspapers stay unverified
+  # a main run without the Wayback steps, crawled long after its window (2025): the rule requires the
+  # Wayback run (WB-1, late crawl), so its open lookups keep the newspaper from counting as collected
   main <- do.call(links_run, c(args, list(window_from = from, window_to = to, wayback = FALSE)))
   expect_equal(main$status, "done")
-  ck0 <- test_query(con, "SELECT verdict, warnings::text AS w FROM dashboard.links_completeness WHERE run_id = $1", main$run_id)
-  expect_match(ck0$w, "wayback_skipped")
+  ck0 <- test_query(con, "SELECT verdict, reasons::text AS r, wayback_due FROM dashboard.links_completeness WHERE run_id = $1",
+                    main$run_id)
+  expect_match(ck0$r, "wayback_required")
+  expect_true(ck0$wayback_due)
   expect_error(do.call(links_run, c(args, list(wayback_of = main$run_id, window_from = as.Date("2025-01-02")))), "window of its run")
   expect_error(do.call(links_run, c(args, list(retry_of = main$run_id, wayback_of = main$run_id))), "either a retry pass")
 
@@ -313,11 +317,13 @@ test_that("a Wayback pass does the lookups a run left open, and the run's comple
   lk <- test_query(con, "SELECT url FROM links.links WHERE first_seen_run_id = $1 ORDER BY url", wb$run_id)$url
   expect_equal(lk, paste0("https://www.zeit.de/politik/", c("late1", "old1")))
   # the main run is judged again, with the pass: every lookup done, the Wayback steps no longer missing
-  ck <- test_query(con, "SELECT verdict, warnings::text AS w, wayback_lookups, wayback_failed, links_window, checked_by_run_id
+  ck <- test_query(con, "SELECT verdict, reasons::text AS r, warnings::text AS w, wayback_due, wayback_lookups, wayback_failed,
+                                links_window, checked_by_run_id
                          FROM dashboard.links_completeness WHERE run_id = $1", main$run_id)
   expect_equal(ck$checked_by_run_id, wb$run_id)
   expect_equal(c(ck$wayback_lookups, ck$wayback_failed), c(3, 0))
-  expect_false(grepl("wayback_skipped", ck$w))
+  expect_false(grepl("wayback", paste(ck$r, ck$w)))
+  expect_false(ck$wayback_due)
   expect_equal(ck$links_window, 6)               # a1, a2, u1, edited1 (main) + late1, old1 (pass)
   expect_true(all(test_query(con, "SELECT done FROM links.wayback_lookups($1)", main$run_id)$done))
   expect_error(do.call(links_run, c(args, list(wayback_of = main$run_id))), "no open Wayback lookups")
@@ -331,4 +337,76 @@ test_that("a Wayback pass does the lookups a run left open, and the run's comple
   ck2 <- test_query(con, "SELECT links_window, wayback_failed FROM dashboard.links_completeness WHERE run_id = $1", main$run_id)
   expect_equal(c(ck2$links_window, ck2$wayback_failed), c(7, 0))
   expect_equal(nrow(test_query(con, "SELECT * FROM dashboard.integrity_checks WHERE severity = 'error'")), 0)
+})
+
+test_that("a sitemap run reads only the live sitemaps; a Wayback run for a window does the rest (WB-2, WB-3)", {
+  skip_if_no_test_db()
+  skip_if_not_installed("webfakes")
+  web <- webfakes::local_app_process(links_test_app(), port = 47813)
+  base <- sub("/$", "", web$url("/"))
+  test_db_fresh()
+  con <- db_connect("writer", "test")
+  on.exit(DBI::dbDisconnect(con), add = TRUE)
+  config_sync(con)
+  zeit <- test_query(con, "SELECT outlet_id FROM config.outlets WHERE domain = 'zeit.de'")$outlet_id
+  test_exec(con, "INSERT INTO config.sitemaps (outlet_id, url, status, source) VALUES ($1, $2, 'active', 'manual')",
+            zeit, paste0(base, "/sitemap.xml"))
+  s <- config_read_settings()
+  s$links$wayback$base_url <- base; s$links$wayback$cdx_pause_seconds <- 0; s$links$wayback$min_interval_seconds <- 0
+  old <- Sys.getenv(c("NEWS_HOME_IP", "NEWS_HOME_ORG")); on.exit(do.call(Sys.setenv, as.list(old)), add = TRUE)
+  Sys.setenv(NEWS_HOME_IP = "203.0.113.50", NEWS_HOME_ORG = "AS3320")
+  vpn <- function(...) list(ok = TRUE, ip = "198.51.100.30", org = "AS64500 Test VPN", country = "NL", latency_ms = 1L, error = NA)
+  args <- list(con = con, settings = s, lookup = vpn, spool_dir = file.path(tempdir(), "spool_wb3"),
+               raw_root_dir = file.path(tempdir(), "raw_wb3"), started_by = "test")
+
+  # the default (links.wayback.in_sitemap_runs: false): not a single Wayback request, no Wayback phase
+  expect_false(isTRUE(s$links$wayback$in_sitemap_runs))
+  main <- do.call(links_run, c(args, list(window_from = from, window_to = to, outlets = "zeit.de")))
+  expect_equal(main$status, "done")
+  r <- test_query(con, "SELECT parameters->>'wayback' AS wb, progress->>'wayback' AS pwb, progress->>'phase' AS phase
+                        FROM ops.runs WHERE run_id = $1", main$run_id)
+  expect_equal(c(r$wb, r$pwb, r$phase), c("false", "false", "finished"))
+  wb_req <- test_query(con, "SELECT count(*) AS n FROM ops.requests WHERE run_id = $1 AND (url LIKE '%/cdx/%' OR url ~ '/web/[0-9]{14}')",
+                       main$run_id)$n
+  expect_equal(wb_req, 0)
+
+  # the candidates for a window inside the run's: 3 open lookups (1 index backfill, 2 urlset re-checks), required
+  # by the rule because the 2025 window was crawled long after it ended (WB-1); an outlet no run covers
+  cand <- links_wayback_candidates(con, as.Date("2025-01-10"), as.Date("2025-01-20"), c("zeit.de", "spiegel.de"), settings = s)
+  expect_equal(cand$domain, c("spiegel.de", "zeit.de"))                         # alphabetical
+  z <- cand[cand$domain == "zeit.de", ]
+  expect_equal(z$run_id, main$run_id)
+  expect_equal(c(z$open, z$open_backfill, z$open_recheck, z$open_recovery), c(3, 1, 2, 0))
+  expect_true(z$due)
+  expect_equal(z$requests, 3 * (1 + s$links$wayback$estimate_versions_per_lookup))
+  expect_true(is.na(cand$run_id[cand$domain == "spiegel.de"]))
+  expect_equal(links_wayback_candidates(con, from, to, "zeit.de", all_files = TRUE, settings = s)$open_recovery,
+               sum(test_query(con, "SELECT NOT done AND kind = 'recovery' AS r FROM links.wayback_lookups($1, true)", main$run_id)$r))
+
+  # one archive.org job at a time: a running Wayback pass (another process) refuses a second one
+  busy <- test_query(con, "INSERT INTO ops.runs (kind, status, started_at, window_from, window_to, started_by, parameters, label)
+                           VALUES ('links', 'running', now(), $1::date, $2::date, 'test', jsonb_build_object('pass', 'wayback'), 'other pass')
+                           RETURNING run_id", as.character(from), as.character(to))$run_id
+  expect_equal(wayback_busy(con)$run_id, busy)
+  dry <- links_wayback_window(con, from, to, "zeit.de", dry_run = TRUE, settings = s)
+  expect_equal(length(dry$passes), 0)
+  expect_equal(nrow(dry$busy), 1)
+  expect_error(do.call(links_wayback_window, c(args, list(window_from = from, window_to = to, outlets = "zeit.de"))),
+               "one archive.org job at a time")
+  expect_error(do.call(links_run, c(args, list(wayback_of = main$run_id))), "one archive.org job at a time")
+  test_exec(con, "UPDATE ops.runs SET status = 'failed', finished_at = now(), error_message = 'test: ended' WHERE run_id = $1", busy)
+
+  # the Wayback run for the window: one pass of the main run, its lookups done, the requirement gone
+  res <- do.call(links_wayback_window, c(args, list(window_from = from, window_to = to, outlets = "zeit.de")))
+  expect_equal(length(res$passes), 1)
+  p1 <- res$passes[[1]]
+  expect_equal(p1$status, "done")
+  r <- test_query(con, "SELECT parent_run_id, parameters->>'pass' AS pass, label FROM ops.runs WHERE run_id = $1", p1$run_id)
+  expect_equal(c(r$parent_run_id, r$pass), c(main$run_id, "wayback"))
+  expect_equal(r$label, sprintf("Wayback backfill %s to %s", from, to))
+  expect_equal(links_wayback_candidates(con, from, to, "zeit.de", settings = s)$open, 0)
+  ck <- test_query(con, "SELECT reasons::text AS r, wayback_due FROM dashboard.links_completeness WHERE run_id = $1", main$run_id)
+  expect_false(grepl("wayback", ck$r))
+  expect_false(ck$wayback_due)
+  expect_equal(length(do.call(links_wayback_window, c(args, list(window_from = from, window_to = to, outlets = "zeit.de")))$passes), 0)
 })

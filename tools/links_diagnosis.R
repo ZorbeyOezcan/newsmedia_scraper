@@ -253,12 +253,20 @@ main <- function() {
       if (!nrow(d)) next
       flag(if (v == "failed") "RED" else "AMBER", "completeness",
            sprintf("%d outlet(s) %s: %s", nrow(d), v, paste(sprintf("%s (%s)", d$domain, d$reasons), collapse = "; ")),
-           if (v == "unverified" && identical(run$wayback, "false"))
-             "expected for a run without the Wayback steps: these outlets passed every other check (see the explanations)" else
-           if (v == "unverified") "no reference volume yet: compare the monthly table by eye, then accept or rerun" else
+           if (v == "unverified") "no reference volume yet, or undated sitemaps: compare the monthly table by eye, then accept or rerun" else
              sprintf("per outlet: fix the cause, rerun, or accept a real gap: Rscript tools/links_completeness.R --run %s --accept <domain> --note \"why\"", judged))
     }
+    # Wayback only with a reason (WB-1, WB-5): which outlets need a Wayback run, which were left unchecked on purpose
+    due <- cv[grepl("wayback_required|wayback_failed", cv$reasons), ]
+    if (nrow(due)) {
+      flag("AMBER", "wayback", sprintf("a Wayback run is due for %d outlet(s): %s", nrow(due), paste(due$domain, collapse = ", ")),
+           sprintf("Rscript jobs/run_links.R --wayback-of %s --outlets %s --dry-run (then without --dry-run; or the dashboard: Scrape > Links > Wayback)",
+                   judged, paste(due$domain, collapse = ",")))
+    }
+    unchecked <- cv$domain[grepl("wayback_not_checked", cv$warnings)]
     section("Completeness verdicts", paste(sprintf("%s %d", names(tab), as.integer(tab)), collapse = " · "), "",
+            if (length(unchecked)) paste0("Wayback Machine not checked, not required (WB-1): ", paste(unchecked, collapse = ", "), ".") else NULL,
+            "",
             diag_md_table(cv[, setdiff(names(cv), "explanation")]), "", "Explanations:", "",
             sprintf("- **%s** (%s): %s", cv$domain, cv$verdict, ifelse(is.na(cv$explanation), "", cv$explanation)))
   }

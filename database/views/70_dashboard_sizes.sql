@@ -18,6 +18,6 @@ SELECT n.nspname                                      AS schema_name,
 FROM pg_class c
 JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE c.relkind IN ('r', 'p')
-  AND n.nspname IN ('config', 'links', 'articles', 'cleaning', 'ops', 'public');
+  AND n.nspname IN ('config', 'links', 'articles', 'cleaning', 'ops', 'dashboard', 'public');
 COMMENT ON VIEW dashboard.table_sizes IS
   'Size of every project table (data, indexes, TOAST) and of the whole database. estimated_rows comes from the planner statistics (NULL before the first ANALYZE).';

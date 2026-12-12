@@ -208,7 +208,7 @@ SELECT 'table_without_delete_guard', 'error', n.nspname || '.' || c.relname, NUL
 FROM pg_class c
 JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE c.relkind IN ('r', 'p')
-  AND n.nspname IN ('config', 'links', 'articles', 'cleaning', 'ops')
+  AND n.nspname IN ('config', 'links', 'articles', 'cleaning', 'ops', 'dashboard')
   AND (NOT EXISTS (SELECT 1 FROM pg_trigger t WHERE t.tgrelid = c.oid AND t.tgname = 'guard_no_delete')
     OR NOT EXISTS (SELECT 1 FROM pg_trigger t WHERE t.tgrelid = c.oid AND t.tgname = 'guard_no_truncate'));
 

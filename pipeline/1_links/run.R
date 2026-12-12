@@ -11,7 +11,10 @@
 #            4. master loop: round-robin, one pass per unfinished sitemap per
 #               round, until every crawl is final (L-19, L-27); a pass that
 #               fails is recorded and the loop goes on (crash isolation);
-#            5. Wayback backfill and re-check, then a second crawl (L-29...L-31);
+#            5. Wayback backfill and re-check, then a second crawl (L-29...L-31): only
+#               when asked (wayback = TRUE, --with-wayback, or links.wayback.in_sitemap_runs);
+#               since WB-2 (Zorbey 2026-12-12) a sitemap run reads only the live
+#               sitemaps, and the Wayback check is its own run (wayback_pass.R);
 #            6. every pass committed to the database (persist.R); final count check;
 #            7. completeness check of every newspaper (completeness.R, LINKS-8): only
 #               complete newspapers count as collected; a retry pass re-judges its main run.
@@ -126,18 +129,21 @@ links_end_crawl <- function(st, kind, why, details = list()) {
 #' @param sitemaps optional top-level sitemap URLs (default: every active one of the outlets)
 #' @param window_from,window_to the window (a Wayback pass takes its run's window; given, they must match it)
 #' @param retry_of run id of a links run whose block-type failures are retried (old 03 retry pass)
-#' @param wayback FALSE skips the Wayback steps (tests, quick runs)
+#' @param wayback TRUE does the Wayback steps inside this run (the thesis way); NULL = the setting
+#'   links.wayback.in_sitemap_runs (false since WB-2: the Wayback check is its own run). A Wayback
+#'   pass always does them.
 #' @param wayback_of run id of a finished links run whose open Wayback lookups this pass does (LINKS-18)
 #' @param all_files with wayback_of: also the archived versions of the urlsets inside the window (recovery, LINKS-19)
 #' @param settings config/settings.yaml as read (tests replace the Wayback address)
-links_run <- function(con, window_from = NULL, window_to = NULL, outlets = NULL, sitemaps = NULL, retry_of = NULL, wayback = TRUE,
+links_run <- function(con, window_from = NULL, window_to = NULL, outlets = NULL, sitemaps = NULL, retry_of = NULL, wayback = NULL,
                       wayback_of = NULL, all_files = FALSE,
                       dry_run = FALSE, started_by = "terminal", lookup = vpn_lookup, spool_dir = NULL, raw_root_dir = NULL,
                       label = NULL, settings = config_read_settings()) {
   s <- settings
   if (!is.null(retry_of) && !is.null(wayback_of)) stop("A run is either a retry pass (retry_of) or a Wayback pass (wayback_of).")
   if (isTRUE(all_files) && is.null(wayback_of)) stop("all_files (--all-files) belongs to a Wayback pass (wayback_of).")
-  if (!is.null(wayback_of) && !isTRUE(wayback)) stop("A Wayback pass cannot skip the Wayback steps.")
+  if (!is.null(wayback_of) && isFALSE(wayback)) stop("A Wayback pass cannot skip the Wayback steps.")
+  if (is.null(wayback)) wayback <- !is.null(wayback_of) || isTRUE(s$links$wayback$in_sitemap_runs)   # WB-2: default without
   pass <- if (!is.null(wayback_of)) "wayback" else if (is.null(retry_of)) "main" else "retry"
   if (pass == "wayback") {                                           # its window is the run's (wayback_pass.R)
     w <- DBI::dbGetQuery(con, "SELECT window_from, window_to FROM ops.runs WHERE run_id = $1", params = list(wayback_of))
@@ -195,6 +201,11 @@ links_run <- function(con, window_from = NULL, window_to = NULL, outlets = NULL,
                 lookups = if (pass == "wayback") nrow(plan$open) else NULL))
   }
   if (!nrow(sm)) stop(if (pass == "wayback") sprintf("Run %s has no open Wayback lookups for these outlets.", wayback_of) else "Nothing to crawl.")
+  if (pass == "wayback" || (wayback && pass == "main")) {           # one archive.org job at a time (WB-3)
+    busy <- wayback_busy(con)
+    if (nrow(busy)) stop(sprintf("Run %s (%s) reads from the Wayback Machine now: one archive.org job at a time.",
+                                 busy$run_id[1], busy$label[1]))
+  }
 
   parent <- if (pass == "main") NULL else (retry_of %||% wayback_of)
   suffix <- switch(pass, main = "", retry = " (retry)", wayback = if (isTRUE(all_files)) " (Wayback recovery)" else " (Wayback pass)")

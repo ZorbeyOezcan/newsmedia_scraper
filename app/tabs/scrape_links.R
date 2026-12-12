@@ -6,6 +6,10 @@
 # Starts: app_start_links_job() -> jobs/run_links.R in the background (APP-4); the
 # dry-run link starts the same job with --dry-run (plan only, no request).
 #
+# Wayback marks (WB-5): a clock next to a domain whose Wayback check is open for the chosen days
+# (from a finished sitemap run's completeness check): strong when the check requires a Wayback run
+# (Scrape > Collect Links > Backfill from the Wayback Machine), faint when it is open but not required.
+#
 # Already collected: if every selected domain already has links for every chosen
 # day, the check says so and the button stays disabled (`block_if_collected = TRUE`,
 # Zorbey 2026-12-09: block). "Continue" starts 7 days before the last collected day:
@@ -66,7 +70,9 @@ scrape_links_ui <- function(id, breadcrumb = NULL) {
       div(
         class = "nm-legend",
         tags$span(icon("circle-check"), "Links for all chosen days already collected"),
-        tags$span(icon("circle-half-stroke"), "Links for some of the chosen days already collected")
+        tags$span(icon("circle-half-stroke"), "Links for some of the chosen days already collected"),
+        tags$span(icon("clock-rotate-left", class = "nm-wb-due-icon"), "A Wayback run is due for these days"),
+        tags$span(icon("clock-rotate-left", class = "nm-wb-open-icon"), "Wayback not checked, not required")
       )
     ),
 
@@ -121,6 +127,16 @@ scrape_links_server <- function(id, block_if_collected = TRUE) {
       app_link_coverage(from(), to(), outlets)
     })
 
+    wb_open <- app_wayback_open_windows()                    # where a Wayback check is open (WB-5)
+    observe({
+      ok <- !is.na(from()) && !is.na(to()) && from() <= to()
+      session$sendCustomMessage("nm-coverage-marks", list(
+        group = session$ns("outlets"), selector = ".nm-wbmark",
+        marks = if (ok) scrape_links_wayback_marks(wb_open, from(), to()) else list(),
+        titles = list(due = "A Wayback run is due for these days: Scrape > Collect Links > Backfill from the Wayback Machine",
+                      open = "The Wayback Machine was not checked for these days (not required by the completeness check)")))
+    })
+
     observe({
       cov <- coverage()
       marks <- if (is.null(cov)) list() else
@@ -162,7 +178,9 @@ scrape_links_server <- function(id, block_if_collected = TRUE) {
       n_days <- as.integer(to() - from()) + 1L
       watch(job, "links", dry_run = dry_run, since = since,
             title = sprintf("%s: links for %s days, %d domains", if (dry_run) "Dry run" else "Started",
-                            app_fmt_int(n_days), length(selected())))
+                            app_fmt_int(n_days), length(selected())),
+            note = paste("This run reads only the live sitemaps. The Wayback check is a separate step (Scrape > Collect Links >",
+                         "Backfill from the Wayback Machine), needed only where the completeness check of this run asks for it (WB-1)."))
     }
     observeEvent(input$start, {
       # The button is disabled when the checks fail, but never trust the browser.
@@ -321,8 +339,8 @@ scrape_links_date_field <- function(id, label, today, value = NA) {
       tags$span(class = "nm-date-icon", `aria-hidden` = "true", icon("calendar")))
 }
 
-# Label of one domain in the checklist, with an (initially empty) coverage marker
-# that app/www/dashboard.js fills in.
+# Label of one domain in the checklist, with an (initially empty) coverage marker and Wayback
+# mark (WB-5) that app/www/dashboard.js fills in.
 scrape_links_outlet_label <- function(outlet) {
   tags$span(
     class = "nm-outlet",
@@ -331,6 +349,19 @@ scrape_links_outlet_label <- function(outlet) {
       class = "nm-cov", `data-outlet` = outlet, `data-state` = "none",
       icon("circle-check", class = "nm-cov-full"),
       icon("circle-half-stroke", class = "nm-cov-partial")
-    )
+    ),
+    scrape_wayback_mark(outlet)
   )
+}
+
+#' Wayback marks of the domains for a window (WB-5): "due" when a finished sitemap run overlapping
+#' the window requires a Wayback run for the domain, "open" when its lookups are open but not required.
+#' @param open app_wayback_open_windows() (domain, window_from, window_to, due), or NULL
+#' @return named list domain -> "due" / "open"
+scrape_links_wayback_marks <- function(open, from, to) {
+  if (is.null(open) || !nrow(open)) return(list())
+  o <- open[open$window_from <= to & open$window_to >= from, , drop = FALSE]
+  if (!nrow(o)) return(list())
+  due <- tapply(o$due, o$domain, any)
+  as.list(stats::setNames(ifelse(due, "due", "open"), names(due)))
 }

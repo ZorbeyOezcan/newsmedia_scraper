@@ -10,12 +10,15 @@
 #                    migrations, ...);
 #              WARN  the run can start, but look at this (agents still editing,
 #                    uncommitted code, recent blocks of this IP, lid closed on
-#                    mains power, a very long window with the Wayback steps);
+#                    mains power, a very long window with --with-wayback);
 #              OK    checked and fine.
 #            With --wait-minutes it waits (polling every 5 minutes) for running
 #            links or discovery runs to end instead of stopping at once.
 # Inputs:    --from YYYY-MM-DD --to YYYY-MM-DD   the window of the planned run
-#            [--no-wayback]          the planned run skips the Wayback steps
+#            [--with-wayback]        the planned sitemap run does its own Wayback steps (since WB-2
+#                                    sitemap runs do not; --no-wayback is still accepted, a no-op)
+#            [--wayback]             the planned run is a Wayback run (WB-3): it stops while another
+#                                    run reads from archive.org (one archive.org job at a time)
 #            [--wait-minutes N]      wait up to N minutes for other links runs (default 0)
 #            [--min-disk-gb N]       free disk space needed (default 20)
 #            [--out FILE]            also write the flags as Markdown to FILE
@@ -24,7 +27,8 @@
 #            STOP flag, 0 otherwise (1 if the check itself failed).
 # Side effects: read-only on the database; one request to ipinfo.io (the same
 #            lookup as the VPN gate); writes only the --out file.
-# Usage:     Rscript tools/links_preflight.R --from 2025-01-01 --to 2026-12-10 --no-wayback
+# Usage:     Rscript tools/links_preflight.R --from 2025-01-01 --to 2026-12-10
+#            Rscript tools/links_preflight.R --from 2025-03-01 --to 2025-12-31 --wayback
 # ==============================================================================
 
 source(here::here("core", "load.R"))
@@ -84,12 +88,14 @@ main <- function() {
   from <- suppressWarnings(as.Date(arg_value("--from", NA)))
   to <- suppressWarnings(as.Date(arg_value("--to", NA)))
   db <- arg_value("--db", "main")
-  wayback <- !"--no-wayback" %in% args
+  wayback <- "--with-wayback" %in% args || "--wayback" %in% args   # WB-2: sitemap runs without the Wayback steps
+  wayback_run <- "--wayback" %in% args
   wait_minutes <- as.numeric(arg_value("--wait-minutes", "0"))
   min_disk <- as.numeric(arg_value("--min-disk-gb", "20"))
   s <- config_read_settings()
-  cat(sprintf("Preflight for a links run %s to %s (%s), %s\n", from, to,
-              if (wayback) "with the Wayback steps" else "without the Wayback steps", format(Sys.time(), "%Y-%m-%d %H:%M")))
+  cat(sprintf("Preflight for a %s %s to %s (%s), %s\n", if (wayback_run) "Wayback run" else "links run", from, to,
+              if (wayback_run) "archive.org only" else if (wayback) "with the Wayback steps" else "without the Wayback steps",
+              format(Sys.time(), "%Y-%m-%d %H:%M")))
 
   # 1. The window
   if (is.na(from) || is.na(to) || from > to) {
@@ -100,7 +106,7 @@ main <- function() {
     if (to >= Sys.Date()) {
       flag("WARN", "window", "the window reaches today: today's sitemap files are still growing, so the newest days look incomplete. End it yesterday.")
     }
-    if (wayback && days > 90) {
+    if (wayback && !wayback_run && days > 90) {
       flag("WARN", "wayback", sprintf(paste(
         "a %d-day window with the Wayback steps may not finish overnight: the re-check reads every archived version of every",
         "out-of-range sitemap file, at most 20 Wayback requests a minute (run 166, 10 months: 5.5 h, then archive.org said 429).",
@@ -131,6 +137,16 @@ main <- function() {
                                          paste(plan$views$filename[plan$views$status != "unchanged"], collapse = ", "), db))
     } else {
       flag("OK", "migrations", "every schema and view file is applied")
+    }
+
+    # 3a. One archive.org job at a time (WB-3): a Wayback pass, a run with its Wayback steps, a WB-6 save
+    if (wayback) {
+      ab <- tryCatch(wayback_busy(con), error = function(e) NULL)
+      if (is.null(ab)) flag("WARN", "archive.org", "could not check for other runs reading from archive.org")
+      else if (nrow(ab)) flag("STOP", "archive.org", sprintf(
+        "run %s (%s) reads from the Wayback Machine now: one archive.org job at a time (two double the rate, archive.org answers 429)",
+        ab$run_id[1], ab$label[1]))
+      else flag("OK", "archive.org", "no other run reads from the Wayback Machine")
     }
 
     # 3. Other runs: a second links run skips every sitemap another run holds (sitemap_busy)

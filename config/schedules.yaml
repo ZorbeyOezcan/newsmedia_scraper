@@ -16,6 +16,9 @@
 #     recheck_after_days: N: crawl again the newest window that ended N days ago and was not re-crawled since
 #       (sitemaps list some articles late; dashboard.links_windows shows how many each crawl found late).
 #   options: any other job option (outlets, size, aggressiveness, db, ...).
+# Links runs read only the live sitemaps (WB-2, Zorbey 2026-12-12; links.wayback.in_sitemap_runs): a weekly window
+# crawled right after it ends needs no Wayback run by the rule (WB-1); "with-wayback": true in options restores the
+# old one-run behaviour. A Wayback run is started by hand where one is due (jobs/run_links.R --wayback, WB-3).
 schedules:
   - name: links_weekly
     job: links

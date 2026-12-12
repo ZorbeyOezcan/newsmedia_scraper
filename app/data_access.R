@@ -29,6 +29,13 @@ app_db <- function() {
 #' @param quiet TRUE for the background polls (status strip, running runs), which would
 #'   otherwise show up in the box every few seconds
 app_query <- function(sql, params = NULL, what = "Reading the database", quiet = FALSE) {
+  app_with_db(function(con) if (is.null(params)) DBI::dbGetQuery(con, sql) else DBI::dbGetQuery(con, sql, params = params),
+              what = what, quiet = quiet)
+}
+
+#' Run fun(con) with a read-only connection, told to the database box like app_query(): for core
+#' functions that take a connection (e.g. wayback_busy(), core/wayback.R).
+app_with_db <- function(fun, what = "Reading the database", quiet = FALSE) {
   started <- Sys.time()
   ok <- FALSE
   if (!quiet) {
@@ -37,7 +44,7 @@ app_query <- function(sql, params = NULL, what = "Reading the database", quiet =
   }
   con <- db_connect("reader", app_db())
   on.exit(DBI::dbDisconnect(con), add = TRUE)
-  res <- if (is.null(params)) DBI::dbGetQuery(con, sql) else DBI::dbGetQuery(con, sql, params = params)
+  res <- fun(con)
   ok <- TRUE
   res
 }
@@ -170,17 +177,16 @@ app_running_runs <- function() {
 
 # ---- overview -----------------------------------------------------------------------
 
-#' Key figures of the Overview tiles.
-#' @return list(outlets, links, links_done, articles, teasers, last_run (data.frame row or NULL))
+#' Key figures of the Overview tiles, from the stored counts (APP-14: refreshed when a run
+#' ends; refreshed_at says when).
+#' @return list(outlets, links, links_done, links_open, articles, teasers, refreshed_at,
+#'   last_run (data.frame row or NULL))
 app_overview_figures <- function() {
   f <- app_try_query("
     SELECT (SELECT count(*) FROM config.outlets WHERE status = 'active') AS outlets,
-           (SELECT count(*) FROM links.links) AS links,
-           (SELECT count(*) FROM links.links WHERE status = 'done') AS links_done,
-           (SELECT count(*) FROM links.links WHERE status IN ('pending', 'retry')) AS links_open,
-           (SELECT count(*) FROM articles.articles WHERE is_current) AS articles,
-           (SELECT count(*) FROM articles.articles WHERE is_current AND paywall) AS teasers",
-    what = "Counting all links and articles for the key figures")
+           t.links, t.links_done, t.links_open, t.articles, t.teasers, t.refreshed_at
+    FROM dashboard.summary_totals t",
+    what = "Reading the stored key figures")
   last <- app_try_query("
     SELECT run_id, kind, status, label, coalesce(finished_at, started_at) AS at
     FROM ops.runs WHERE kind IN ('links', 'articles', 'cleaning', 'discovery', 'parser_check')
@@ -198,14 +204,16 @@ app_default_window <- function() {
 }
 
 #' Articles per outlet and day, with links per outlet and day (to tell "0 articles" from "no links").
+#' From the stored counts (APP-14), which equal dashboard.link_status_daily() and
+#' dashboard.articles_daily() as of the last refresh.
 #' @return data.frame(domain, day, links, articles, paywalled)
 app_coverage_daily <- function(from, to) {
-  links <- app_try_query("SELECT domain, day, links - excluded AS links FROM dashboard.link_status_daily($1::date, $2::date)",
+  links <- app_try_query("SELECT domain, day, links - excluded AS links FROM dashboard.summary_link_status_daily($1::date, $2::date)",
                          list(as.character(from), as.character(to)),
-                         what = sprintf("Loading %s of links per outlet and day", app_fmt_days(from, to)))
-  arts <- app_try_query("SELECT domain, day, articles, paywalled FROM dashboard.articles_daily($1::date, $2::date)",
+                         what = sprintf("Loading %s of stored links per outlet and day", app_fmt_days(from, to)))
+  arts <- app_try_query("SELECT domain, day, articles, paywalled FROM dashboard.summary_articles_daily($1::date, $2::date)",
                         list(as.character(from), as.character(to)),
-                        what = sprintf("Loading %s of articles per outlet and day", app_fmt_days(from, to)))
+                        what = sprintf("Loading %s of stored articles per outlet and day", app_fmt_days(from, to)))
   if (is.null(links) || is.null(arts)) return(NULL)
   out <- merge(links, arts, by = c("domain", "day"), all = TRUE)
   out$links[is.na(out$links)] <- 0
@@ -215,12 +223,21 @@ app_coverage_daily <- function(from, to) {
   out
 }
 
-#' Progress per outlet for a window (links of the window by status).
-#' @return data.frame from dashboard.queue_for_window()
+#' Progress per outlet for a window (links of the window by status), from the stored counts
+#' (APP-14; about 20 s for a year when counted live, now well under a second).
+#' @return data.frame with the columns of dashboard.queue_for_window()
 app_queue <- function(from, to) {
-  app_try_query("SELECT * FROM dashboard.queue_for_window($1::date, $2::date) ORDER BY domain",
+  app_try_query("SELECT * FROM dashboard.summary_queue_for_window($1::date, $2::date) ORDER BY domain",
                 list(as.character(from), as.character(to)),
-                what = sprintf("Counting the links of %s per outlet and state", app_fmt_days(from, to)))
+                what = sprintf("Loading the stored links of %s per outlet and state", app_fmt_days(from, to)))
+}
+
+#' Runs whose links or articles the stored counts do not include yet (APP-14): running runs,
+#' and finished ones whose refresh failed (dashboard.summary_uncounted_runs), newest first.
+#' @return data.frame(run_id, kind, reason) or NULL
+app_summary_uncounted <- function() {
+  app_try_query("SELECT run_id, kind, reason FROM dashboard.summary_uncounted_runs ORDER BY run_id DESC",
+                what = "Checking which runs the stored counts include")
 }
 
 #' Latest runs (dashboard.run_history), optionally only some kinds.
@@ -291,6 +308,70 @@ app_parser_checks <- function() {
     ORDER BY p.outlet_id, p.run_id DESC", what = "Loading the latest parser checks")
 }
 
+# ---- domain completeness (APP-15) -----------------------------------------------------
+
+#' What the Domain Completeness page (Analytics, APP-15) shows for some domains and days.
+#'
+#' daily: per domain and day, the links without an active exclusion label (by dashboard.link_day:
+#' publication date, else first lastmod), the current articles ("raw", by publication day in German
+#' time) and the corpus (cleaning.corpus, "clean", with its paywalled teasers); only days that have
+#' something. undated: the links of those domains without any date (not excluded), which have no
+#' day. checks: the links completeness verdicts (LINKS-8) whose window overlaps the days, of the
+#' newest run per domain and window.
+#' Counted from the raw tables (measured 5.4 s for every outlet over three years); APP-14's summary
+#' tables (dashboard.summary_link_status_daily / summary_articles_daily) can replace the daily part.
+#' @param from,to Date, inclusive; domains character vector of full domains
+#' @return list(daily = data.frame(domain, day, links, raw_articles, clean_articles, clean_paywalled),
+#'   undated = data.frame(domain, links), checks = data.frame(domain, run_id, window_from, window_to,
+#'   verdict, collected)), or NULL when the database is not reachable
+app_domain_daily <- function(from, to, domains) {
+  doms <- paste0("{", paste(domains, collapse = ","), "}")
+  what <- sprintf("for %s %s", length(domains), if (length(domains) == 1) "domain" else "domains")
+  daily <- app_try_query("
+    WITH o AS (SELECT outlet_id, domain FROM config.outlets WHERE domain = ANY($3::text[])),
+    lk AS (SELECT l.outlet_id, dashboard.link_day(l.publication_date, l.lastmod_first) AS day, count(*) AS links
+           FROM links.links l JOIN o USING (outlet_id)
+           WHERE dashboard.link_day(l.publication_date, l.lastmod_first) BETWEEN $1::date AND $2::date
+             AND NOT EXISTS (SELECT 1 FROM cleaning.exclusion_labels e WHERE e.link_id = l.link_id AND e.lifted_at IS NULL)
+           GROUP BY 1, 2),
+    ra AS (SELECT l.outlet_id, a.published_date_berlin AS day, count(*) AS raw_articles
+           FROM articles.articles a JOIN links.links l ON l.link_id = a.link_id JOIN o USING (outlet_id)
+           WHERE a.is_current AND a.published_date_berlin BETWEEN $1::date AND $2::date
+           GROUP BY 1, 2),
+    ca AS (SELECT c.outlet_id, c.published_date_berlin AS day, count(*) AS clean_articles,
+                  count(*) FILTER (WHERE c.paywall) AS clean_paywalled
+           FROM cleaning.corpus c JOIN o USING (outlet_id)
+           WHERE c.published_date_berlin BETWEEN $1::date AND $2::date
+           GROUP BY 1, 2),
+    k AS (SELECT outlet_id, day FROM lk UNION SELECT outlet_id, day FROM ra UNION SELECT outlet_id, day FROM ca)
+    SELECT o.domain, k.day, coalesce(lk.links, 0) AS links, coalesce(ra.raw_articles, 0) AS raw_articles,
+           coalesce(ca.clean_articles, 0) AS clean_articles, coalesce(ca.clean_paywalled, 0) AS clean_paywalled
+    FROM k JOIN o USING (outlet_id)
+    LEFT JOIN lk USING (outlet_id, day) LEFT JOIN ra USING (outlet_id, day) LEFT JOIN ca USING (outlet_id, day)
+    ORDER BY o.domain, k.day",
+    list(as.character(from), as.character(to), doms),
+    what = sprintf("Loading %s of links and articles per day %s", app_fmt_days(from, to), what))
+  undated <- app_try_query("
+    SELECT o.domain, count(*) AS links
+    FROM links.links l JOIN config.outlets o USING (outlet_id)
+    WHERE o.domain = ANY($1::text[]) AND dashboard.link_day(l.publication_date, l.lastmod_first) IS NULL
+      AND NOT EXISTS (SELECT 1 FROM cleaning.exclusion_labels e WHERE e.link_id = l.link_id AND e.lifted_at IS NULL)
+    GROUP BY o.domain ORDER BY o.domain",
+    list(doms), what = sprintf("Counting the undated links %s", what))
+  checks <- app_try_query("
+    SELECT DISTINCT ON (domain, window_from, window_to) domain, run_id, window_from, window_to, verdict, collected
+    FROM dashboard.links_completeness
+    WHERE domain = ANY($3::text[]) AND window_from <= $2::date AND window_to >= $1::date
+    ORDER BY domain, window_from, window_to, run_id DESC",
+    list(as.character(from), as.character(to), doms),
+    what = sprintf("Reading the links completeness checks %s", what))
+  if (is.null(daily) || is.null(undated) || is.null(checks)) return(NULL)
+  daily$day <- as.Date(daily$day)
+  checks$window_from <- as.Date(checks$window_from)
+  checks$window_to <- as.Date(checks$window_to)
+  list(daily = daily, undated = undated, checks = checks)
+}
+
 # ---- articles form ------------------------------------------------------------------
 
 #' What an articles run over this window would find: eligible links per outlet and
@@ -337,6 +418,76 @@ app_articles_defaults <- function() {
        levels = s$aggressiveness_levels, sleep = s$sleep_seconds, sessions = as.integer(s$sessions_per_outlet))
 }
 
+# ---- Wayback runs (WB-4, WB-5) --------------------------------------------------------
+
+#' Finished sitemap runs a Wayback run can start from (main links runs, newest first; not the
+#' legacy thesis import, which has no sitemap tree).
+#' @return data.frame(run_id, window_from, window_to, outlets, finished_at, with_wayback)
+app_wayback_runs <- function() {
+  app_try_query("
+    SELECT run_id, window_from, window_to, cardinality(outlets) AS outlets, finished_at,
+           coalesce((parameters->>'wayback')::boolean, false) AS with_wayback
+    FROM ops.runs
+    WHERE kind = 'links' AND status = 'done' AND coalesce(parameters->>'pass', 'main') = 'main'
+      AND window_from IS NOT NULL AND NOT coalesce((parameters->>'legacy')::boolean, false)
+    ORDER BY run_id DESC LIMIT 100", what = "Reading the finished sitemap runs")
+}
+
+#' Per domain of a sitemap run: its Wayback lookups (open, by kind), whether the completeness rule
+#' requires them (WB-1/WB-7: reason wayback_required, or wayback_failed of checks before it) and why,
+#' and the last Wayback pass for it; with all_files also the urlsets inside the window (recovery).
+#' @return data.frame(domain, lookups, open, open_backfill, open_recheck, open_recovery, verdict, due,
+#'   required_by (JSON text), last_pass) by domain, or NULL
+app_wayback_plan <- function(run_id, all_files = FALSE) {
+  app_try_query("
+    WITH o AS (SELECT c.outlet_id, c.domain
+               FROM ops.runs r CROSS JOIN LATERAL unnest(r.outlets) d(domain)
+               JOIN config.outlets c ON c.domain = d.domain WHERE r.run_id = $1::bigint),
+    lk AS (SELECT outlet_id, done, kind FROM links.wayback_lookups($1::bigint, $2::boolean)),
+    ck AS (SELECT outlet_id, verdict, reasons, details->'wayback_required_by' AS required_by
+           FROM dashboard.links_completeness WHERE run_id = $1::bigint),
+    lp AS (SELECT c.outlet_id, max(coalesce(r.finished_at, r.started_at)) AS last_pass
+           FROM ops.runs r CROSS JOIN LATERAL unnest(r.outlets) d(domain) JOIN config.outlets c ON c.domain = d.domain
+           WHERE r.parent_run_id = $1::bigint AND r.parameters->>'pass' = 'wayback' GROUP BY c.outlet_id)
+    SELECT o.domain,
+           count(lk.outlet_id) AS lookups,
+           count(lk.outlet_id) FILTER (WHERE NOT lk.done) AS open,
+           count(lk.outlet_id) FILTER (WHERE NOT lk.done AND lk.kind = 'backfill') AS open_backfill,
+           count(lk.outlet_id) FILTER (WHERE NOT lk.done AND lk.kind = 'recheck') AS open_recheck,
+           count(lk.outlet_id) FILTER (WHERE NOT lk.done AND lk.kind = 'recovery') AS open_recovery,
+           max(ck.verdict) AS verdict,
+           coalesce(bool_or('wayback_required' = ANY (ck.reasons) OR 'wayback_failed' = ANY (ck.reasons)), false) AS due,
+           max(ck.required_by::text) AS required_by, max(lp.last_pass) AS last_pass
+    FROM o
+    LEFT JOIN lk ON lk.outlet_id = o.outlet_id
+    LEFT JOIN ck ON ck.outlet_id = o.outlet_id
+    LEFT JOIN lp ON lp.outlet_id = o.outlet_id
+    GROUP BY o.domain ORDER BY o.domain",
+    list(as.numeric(run_id), isTRUE(all_files)),
+    what = sprintf("Counting the open Wayback lookups of run %s", app_fmt_id(run_id)))
+}
+
+#' Runs that read from archive.org now (core/wayback.R): one archive.org job at a time (WB-3).
+#' @return data.frame(run_id, kind, label), or NULL when the database is not reachable
+app_wayback_busy <- function() {
+  tryCatch(app_with_db(wayback_busy, what = "Checking whether a run reads from archive.org"), error = function(e) NULL)
+}
+
+#' Outlet-windows whose Wayback check is open (WB-5): the newest check per finished sitemap run and
+#' outlet with open lookups; due = the rule requires them (wayback_required, or wayback_failed of
+#' older checks), else they were left unchecked on purpose (wayback_not_checked).
+#' @return data.frame(domain, run_id, window_from, window_to, open, due), or NULL
+app_wayback_open_windows <- function() {
+  res <- app_try_query("
+    SELECT k.domain, k.run_id, k.window_from, k.window_to, k.wayback_failed AS open,
+           ('wayback_required' = ANY (k.reasons) OR 'wayback_failed' = ANY (k.reasons)) AS due
+    FROM dashboard.links_completeness k JOIN ops.runs r ON r.run_id = k.run_id
+    WHERE coalesce(k.wayback_failed, 0) > 0 AND r.status = 'done'
+    ORDER BY k.domain, k.window_from", what = "Reading where a Wayback check is open")
+  if (!is.null(res)) { res$window_from <- as.Date(res$window_from); res$window_to <- as.Date(res$window_to) }
+  res
+}
+
 # ---- job starts ---------------------------------------------------------------------
 
 #' Start a job in the background through core/launch.R.
@@ -374,6 +525,13 @@ app_start_articles_job <- function(from, to, outlets, size, aggressiveness, slee
                               `dry-run` = isTRUE(dry_run)))
 }
 
+#' Start a Wayback run for a finished sitemap run (jobs/run_links.R --wayback-of, WB-4): its open
+#' lookups for the chosen domains; all_files = also the urlsets inside the window (recovery, LINKS-19).
+app_start_wayback_job <- function(run_id, outlets, all_files = FALSE, dry_run = FALSE) {
+  app_launch("links", list(`wayback-of` = app_fmt_id(run_id), outlets = outlets, `all-files` = isTRUE(all_files),
+                           `dry-run` = isTRUE(dry_run)))
+}
+
 #' Start the parser check (jobs/run_parser_check.R); live = fetch current pages (needs the VPN).
 app_start_parser_check <- function(live = FALSE, outlets = NULL) {
   app_launch("parser_check", if (live) list(live = TRUE, `no-upstream` = TRUE, `no-samples` = TRUE, outlets = outlets) else list())
@@ -406,10 +564,12 @@ app_run_progress <- function(run_id) {
 
 #' Completeness verdicts of a main links run (LINKS-8): the newest check per outlet, with the
 #' explanation, by outlet (alphabetical); zero rows when the run has no check, NULL when the
-#' database is not reachable.
+#' database is not reachable. reasons and warnings as text ("{a,b}"): the Wayback mark (WB-5)
+#' reads wayback_required / wayback_not_checked there (and wayback_failed of older checks).
 app_links_completeness <- function(run_id) {
   app_try_query("
-    SELECT domain, verdict, collected, links_window, links_dated, links_undated, links_edited, per_day, expected_per_day, share,
+    SELECT domain, verdict, collected, reasons::text AS reasons, warnings::text AS warnings,
+           links_window, links_dated, links_undated, links_edited, per_day, expected_per_day, share,
            zero_days, low_weeks::text AS low_weeks, low_months::text AS low_months, wayback_lookups, wayback_failed,
            explanation, checked_at
     FROM dashboard.links_completeness WHERE run_id = $1::bigint ORDER BY domain", list(as.numeric(run_id)),

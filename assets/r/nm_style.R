@@ -128,11 +128,45 @@ scale_fill_nm_cat <- function(..., values = unname(nm_pal$cat)) {
   ggplot2::scale_fill_manual(values = values, ...)
 }
 
-# Date axis like the dashboard: a tick every 7 days from the first date, dd.mm.yy,
-# labels rotated 45 degrees.
-scale_x_nm_date <- function(dates, every = 7, ...) {
+# Date ticks that thin out with the window (Zorbey 2026-12-12): the finest step of
+# day, 2 days, week (Mondays), 2 weeks, month, 2 months, quarter, half year or year
+# that gives at most max_labels ticks; then every n years. Day and week steps are
+# labelled dd.mm.yy, month steps and longer tick on the 1st ("Jan 2025"), years "2025".
+# Returns list(breaks = <Date>, labels = <character>).
+nm_date_breaks <- function(from, to, max_labels = 16) {
+  days <- seq(as.Date(from), as.Date(to), by = "day")
+  month <- as.integer(format(days, "%m"))
+  first_of <- function(months) days[format(days, "%d") == "01" & month %in% months]
+  mondays <- days[format(days, "%u") == "1"]
+  steps <- list(
+    list(days, "day"), list(days[c(TRUE, FALSE)], "day"),
+    list(mondays, "day"), list(mondays[c(TRUE, FALSE)], "day"),
+    list(first_of(1:12), "month"), list(first_of(c(1, 3, 5, 7, 9, 11)), "month"),
+    list(first_of(c(1, 4, 7, 10)), "month"), list(first_of(c(1, 7)), "month"),
+    list(first_of(1), "year"))
+  pick <- NULL
+  for (s in steps) if (length(s[[1]]) >= 1 && length(s[[1]]) <= max_labels) { pick <- s; break }
+  if (is.null(pick)) {                                    # decades: every n years
+    years <- first_of(1)
+    pick <- list(years[seq(1, length(years), by = ceiling(length(years) / max_labels))], "year")
+  }
+  b <- pick[[1]]
+  labels <- switch(pick[[2]],
+                   day   = format(b, "%d.%m.%y"),
+                   month = paste(month.abb[as.integer(format(b, "%m"))], format(b, "%Y")),
+                   year  = format(b, "%Y"))
+  list(breaks = b, labels = labels)
+}
+
+# Date axis like the dashboard: labels rotated 45 degrees, ticks from nm_date_breaks()
+# (fewer the longer the window). every = n gives the old fixed step instead: a tick
+# every n days from the first date, dd.mm.yy.
+scale_x_nm_date <- function(dates, every = NULL, max_labels = 16, ...) {
   dates <- sort(unique(as.Date(dates)))
-  ggplot2::scale_x_date(breaks = dates[seq(1, length(dates), by = every)],
-                        date_labels = "%d.%m.%y",
-                        guide = ggplot2::guide_axis(angle = 45), ...)
+  if (!is.null(every)) {
+    return(ggplot2::scale_x_date(breaks = dates[seq(1, length(dates), by = every)], date_labels = "%d.%m.%y",
+                                 guide = ggplot2::guide_axis(angle = 45), ...))
+  }
+  b <- nm_date_breaks(min(dates), max(dates), max_labels)
+  ggplot2::scale_x_date(breaks = b$breaks, labels = b$labels, guide = ggplot2::guide_axis(angle = 45), ...)
 }

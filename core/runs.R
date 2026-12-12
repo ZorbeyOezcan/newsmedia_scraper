@@ -9,6 +9,8 @@
 #            dashboard alerts when it stops); run_finish() closes it with the
 #            reconciled counts. run_recover() marks runs whose process died as
 #            crashed (after their buffers were uploaded, see core/buffer.R).
+#            Both then recount the Overview's summary tables for the run
+#            (APP-14, core/summary.R).
 #            run_power_warning() (CORE-7): a run that starts on battery gets a
 #            warning event (with the lid closed the Mac sleeps and the run pauses).
 #            run_disk_check() (CORE-7; CLAUDE.md 5.3 step 1): a run does not
@@ -16,7 +18,8 @@
 #            than raw_files.min_free_disk_gb.
 # Inputs:    a writer (or owner) connection.
 # Outputs:   run ids, run rows.
-# Side effects: none when sourced; the functions write ops.runs.
+# Side effects: none when sourced; the functions write ops.runs (and run_finish(),
+#            run_recover() the dashboard.summary_* tables).
 # ==============================================================================
 
 #' Git commit of the working tree and whether it has uncommitted changes
@@ -93,6 +96,11 @@ run_beat <- function(con, run_id, every_seconds = 60) {
 }
 
 #' Finish a run: done, failed or cancelled, with counts and the reason
+#'
+#' Then recounts the Overview's summary tables for what the run touched (APP-14,
+#' core/summary.R; only kinds that change the counts, a few seconds up to ~25 s for
+#' all outlets). A failed recount is reported and leaves the run finished. Call it
+#' outside any open transaction.
 run_finish <- function(con, run_id, status = c("done", "failed", "cancelled"), counts = NULL, error_message = NULL) {
   status <- match.arg(status)
   DBI::dbExecute(con, "
@@ -102,6 +110,7 @@ run_finish <- function(con, run_id, status = c("done", "failed", "cancelled"), c
     params = list(run_id, status,
                   if (is.null(counts)) NA_character_ else as.character(jsonlite::toJSON(counts, auto_unbox = TRUE, null = "null")),
                   error_message %||% NA_character_))
+  summary_refresh_after_run(con, run_id)
   invisible(TRUE)
 }
 
@@ -127,6 +136,7 @@ run_recover <- function(con, host = Sys.info()[["nodename"]]) {
                              error_message = 'process ended without finishing the run (recovered by a later job)'
                            WHERE run_id = $1 AND status = 'running'", params = list(r))
     })
+    summary_refresh_after_run(con, r)       # what it uploaded before it died counts too (APP-14)
   }
   dead
 }

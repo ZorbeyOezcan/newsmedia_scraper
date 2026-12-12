@@ -60,8 +60,10 @@ app_load_files(
       "run_progress.R",
       "tabs/overview.R",
       "tabs/scrape_links.R",
+      "tabs/scrape_wayback.R",
       "tabs/scrape_articles.R",
       "tabs/scrape.R",
+      "tabs/analytics_completeness.R",
       "tabs/analytics.R"
     ))),
   envir = environment()

@@ -207,10 +207,12 @@ app_links_progress_ui <- function(run) {
       class = "nm-legend nm-legend--states",
       tags$li(tags$strong("Clean article links:"), " unique links dated inside the window (or undated) that no exclusion rule hits."),
       tags$li(tags$strong("Sitemap files:"), " the total grows while sitemap indexes are opened; failed files (red) go to the retry pass."),
-      tags$li(tags$strong("Live sitemaps done:"), " the Wayback steps after all live sitemaps can still add entries, so the check mark comes after them."),
+      if (isTRUE(run$progress$wayback) || isTRUE(run$parameters$wayback))
+        tags$li(tags$strong("Live sitemaps done:"), " the Wayback steps after all live sitemaps can still add entries, so the check mark comes after them."),
       tags$li(tags$strong("Done with errors:"), " some sitemap files failed or were blocked; run the retry pass after a VPN change."),
       tags$li(tags$strong("After the run:"), " every newspaper is checked. Done (check mark) means complete: every sitemap file read, ",
-              "the Wayback lookups made, and about as many links a day as usual. Incomplete, Failed and Not verified ",
+              "about as many links a day as usual, and the Wayback lookups made where they are required (a listed outlet, ",
+              "low volume, or a window crawled long after it ended; WB-1). Incomplete, Failed and Not verified ",
               "newspapers do not count as collected; the last column says why."),
       tags$li(tags$strong("Skipped:"), " every top-level sitemap was outside the window, or another run was crawling it.")
     )
@@ -234,12 +236,28 @@ app_links_completeness_ui <- function(chk) {
   if (is.null(chk) || !nrow(chk)) return(NULL)
   n_ok <- sum(chk$collected)
   chk$badge <- lapply(chk$verdict, app_links_verdict_badge)
+  chk$wayback <- lapply(seq_len(nrow(chk)), function(i)
+    app_links_wayback_badge(chk$reasons[i], chk$warnings[i], chk$wayback_failed[i], chk$wayback_lookups[i]))
   chk$why <- ifelse(is.na(chk$explanation), "", chk$explanation)
   tagList(
     tags$p(class = "nm-hint", sprintf(
       "Completeness: %s of %s newspapers are complete and count as collected for this window. The others are offered again by the links form.",
       app_fmt_int(n_ok), app_fmt_int(nrow(chk)))),
-    app_table(chk, c(domain = "Outlet", badge = "Completeness", links_window = "Links in the window", per_day = "Links a day",
-                     expected_per_day = "Usually a day", why = "Why not complete"),
+    app_table(chk, c(domain = "Outlet", badge = "Completeness", wayback = "Wayback", links_window = "Links in the window",
+                     per_day = "Links a day", expected_per_day = "Usually a day", why = "Why not complete"),
               numeric = c("links_window", "per_day", "expected_per_day"), wrap = "why"))
+}
+
+#' The Wayback state of one completeness check (WB-5): due (the rule requires a Wayback run:
+#' reason wayback_required, or wayback_failed of checks before WB-7), not checked (lookups open,
+#' not required: warning wayback_not_checked), checked (every lookup done), or none to make.
+#' @param reasons,warnings the check's codes as text ("{a,b}")
+app_links_wayback_badge <- function(reasons, warnings, open, lookups) {
+  has <- function(x, code) !is.na(x) && grepl(code, x, fixed = TRUE)
+  if (has(reasons, "wayback_required") || has(reasons, "wayback_failed")) {
+    return(app_status_badge("warning_strong", "due", sprintf("%s open", app_fmt_int(open %||% 0))))
+  }
+  if (has(warnings, "wayback_not_checked") || isTRUE(open > 0)) return(app_status_badge("neutral", "not checked"))
+  if (isTRUE(lookups > 0)) return(app_status_badge("success", "checked"))
+  "–"
 }

@@ -17,6 +17,11 @@
 #            2026-12-11, LINKS-12): links_holidays turns
 #            links.completeness.holiday_weeks into the holiday days around the
 #            window; weeks containing one are not judged (warning only).
+#            Wayback only with a reason (Zorbey 2026-12-12, WB-1/WB-7): open
+#            Wayback lookups are a reason (wayback_required) only for the
+#            outlets in links.completeness.wayback_required_outlets, with low
+#            volume or days without links, or when the run started more than
+#            wayback_required_after_days after the window; otherwise a warning.
 #            - links_completeness_check: run the check, store one row per newspaper;
 #            - links_completeness_report: the newest verdicts with explanations;
 #            - links_completeness_print: the report for the terminal;
@@ -30,8 +35,10 @@
 #' Thresholds of the check (links.completeness in config/settings.yaml, with the defaults of links.completeness())
 links_completeness_settings <- function(settings) {
   d <- list(min_share = 0.5, week_min_share = 0.5, month_min_share = 0.5, zero_day_min_expected = 20,
-            reference_days = 60L, min_reference_days = 14L, dates_after_share = 0.25)
+            reference_days = 60L, min_reference_days = 14L, dates_after_share = 0.25,
+            wayback_required_outlets = character(), wayback_required_after_days = 90L)
   th <- utils::modifyList(d, settings$links$completeness %||% list())
+  th$wayback_required_outlets <- as.character(unlist(th$wayback_required_outlets))
   th[names(d)]                                       # only the thresholds links.completeness() takes
 }
 
@@ -79,13 +86,15 @@ links_completeness_check <- function(con, run_id, settings = config_read_setting
            c.links_edited, c.per_day, c.expected_per_day, c.reference_days, c.reference_from, c.reference_to, c.share,
            c.zero_days, c.low_weeks, c.low_months, c.details, $10::jsonb
     FROM links.completeness($1::bigint, $3::numeric, $4::numeric, $5::numeric, $6::numeric, $7::integer, $8::integer, $9::numeric,
-                            $11::date[]) c
+                            $11::date[], $12::text[], $13::integer) c
     RETURNING check_id, outlet_id, verdict",
     params = list(as.numeric(run_id), if (is.null(checked_by)) NA_real_ else as.numeric(checked_by),
                   th$min_share, th$week_min_share, th$month_min_share, th$zero_day_min_expected,
                   as.integer(th$reference_days), as.integer(th$min_reference_days), th$dates_after_share,
                   as.character(jsonlite::toJSON(c(th, list(holiday_weeks = hcfg)), auto_unbox = TRUE)),
-                  paste0("{", paste(format(hol), collapse = ","), "}")))
+                  paste0("{", paste(format(hol), collapse = ","), "}"),
+                  paste0("{", paste(th$wayback_required_outlets, collapse = ","), "}"),
+                  as.integer(th$wayback_required_after_days)))
 }
 
 #' The newest verdict per newspaper of a run, with the explanation

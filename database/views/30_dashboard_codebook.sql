@@ -26,7 +26,7 @@ JOIN pg_namespace n ON n.oid = c.relnamespace
 JOIN pg_attribute a ON a.attrelid = c.oid AND a.attnum > 0 AND NOT a.attisdropped
 LEFT JOIN pg_attrdef d ON d.adrelid = c.oid AND d.adnum = a.attnum
 WHERE c.relkind IN ('r', 'p')
-  AND n.nspname IN ('config', 'links', 'articles', 'cleaning', 'ops', 'public');
+  AND n.nspname IN ('config', 'links', 'articles', 'cleaning', 'ops', 'dashboard', 'public');
 COMMENT ON VIEW dashboard.codebook IS
   'Every column of every table: type, nullability, default or generation rule, comment (replaces codebook.xlsx, A-02). Sort by schema_name, table_name, position.';
 
@@ -46,7 +46,7 @@ SELECT n.nspname                     AS schema_name,
 FROM pg_constraint con
 JOIN pg_class c     ON c.oid = con.conrelid
 JOIN pg_namespace n ON n.oid = c.relnamespace
-WHERE n.nspname IN ('config', 'links', 'articles', 'cleaning', 'ops', 'public')
+WHERE n.nspname IN ('config', 'links', 'articles', 'cleaning', 'ops', 'dashboard', 'public')
 UNION ALL
 SELECT n.nspname, c.relname, i.relname, 'unique index', pg_get_indexdef(i.oid)
 FROM pg_index x
@@ -55,6 +55,6 @@ JOIN pg_class c     ON c.oid = x.indrelid
 JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE x.indisunique
   AND NOT EXISTS (SELECT 1 FROM pg_constraint con WHERE con.conindid = i.oid)
-  AND n.nspname IN ('config', 'links', 'articles', 'cleaning', 'ops', 'public');
+  AND n.nspname IN ('config', 'links', 'articles', 'cleaning', 'ops', 'dashboard', 'public');
 COMMENT ON VIEW dashboard.codebook_constraints IS
   'Every constraint and unique index with its rule: the allowed values (CHECK), the keys and the references. Together with dashboard.codebook it replaces codebook.xlsx.';

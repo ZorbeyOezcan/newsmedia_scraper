@@ -20,8 +20,10 @@
 #            the Mac plugged in: caffeinate cannot stop clamshell sleep).
 # Inputs:    [--from YYYY-MM-DD]   default 2025-01-01
 #            [--to YYYY-MM-DD]     default yesterday
-#            [--with-wayback]      include the Wayback steps (default: without;
-#                                  on a long window they take far more than a night)
+#            [--with-wayback]      include the Wayback steps (default: without, as every
+#                                  sitemap run since WB-2; on a long window they take far
+#                                  more than a night: start a Wayback run later instead,
+#                                  jobs/run_links.R --wayback --from ... --to ..., WB-3)
 #            [--wait-minutes N]    wait up to N minutes for a running links run (default 0)
 #            [--compare ID,ID]     earlier links runs to compare with (default 166)
 #            [--skip-tests] [--skip-discovery]
@@ -62,7 +64,7 @@ while [ $# -gt 0 ]; do
     *) echo "Unknown option: $1"; exit 1 ;;
   esac
 done
-NOWB=""; [ "$WAYBACK" = "no" ] && NOWB="--no-wayback"
+WBFLAG=""; [ "$WAYBACK" = "yes" ] && WBFLAG="--with-wayback"   # WB-2: without is the default of jobs/run_links.R
 
 STAMP="$(date +%Y%m%d_%H%M%S)"
 OUT_ROOT="${NEWS_OVERNIGHT_OUT_ROOT:-data/logs/links_overnight}"   # tests point this elsewhere
@@ -90,7 +92,7 @@ run_id_since() {
 echo "Overnight links run, $(date '+%Y-%m-%d %H:%M'). Window $FROM to $TO, Wayback: $WAYBACK. Output: $OUT"
 
 say "1/7 Preflight"
-Rscript tools/links_preflight.R --from "$FROM" --to "$TO" $NOWB --wait-minutes "$WAIT" --out "$OUT/01_preflight.md"
+Rscript tools/links_preflight.R --from "$FROM" --to "$TO" $WBFLAG --wait-minutes "$WAIT" --out "$OUT/01_preflight.md"
 rc=$?
 if [ $rc -eq 2 ]; then finish "STOPPED before the run: preflight STOP flags (see 01_preflight.md)" 2; fi
 if [ $rc -ne 0 ]; then finish "STOPPED before the run: the preflight itself failed" 1; fi
@@ -120,7 +122,7 @@ if [ $rc -ne 0 ]; then finish "STOPPED before the run: the dry run failed (see 0
 
 say "5/7 Links run $FROM to $TO (Wayback: $WAYBACK)"
 T0="$(date -u '+%Y-%m-%d %H:%M:%S+00')"
-Rscript jobs/run_links.R --from "$FROM" --to "$TO" $NOWB 2>&1 | tee "$OUT/05_links_run.log"
+Rscript jobs/run_links.R --from "$FROM" --to "$TO" $WBFLAG 2>&1 | tee "$OUT/05_links_run.log"
 LINKS_RC=${PIPESTATUS[0]}
 RUN_ID="$(run_id_since links "$T0")"
 echo "Links run id: ${RUN_ID:-none}, exit status $LINKS_RC"

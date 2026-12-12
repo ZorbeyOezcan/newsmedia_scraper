@@ -19,6 +19,9 @@
 --   links_incomplete           one per links run: the newspapers whose newest run (checked in the last
 --                              30 days) is failed, incomplete or unverified (LINKS-8; the reasons per
 --                              newspaper are in the run report, dashboard.links_completeness)
+--   wayback_due                one per links run: the newspapers for which its completeness check requires
+--                              a Wayback run (reason wayback_required, WB-1/WB-7) and has done so for more
+--                              than 7 days (the newest check of that run and newspaper is older); WB-5
 --   + every recorded alert that is still open (ops.alerts, e.g. scheduled_run_failed)
 -- dashboard.integrity_checks is not part of it (it takes seconds on the full
 -- database); the dashboard checks it on demand.
@@ -159,6 +162,17 @@ WHERE NOT k.collected AND k.checked_at > now() - interval '30 days'
 GROUP BY k.run_id
 
 UNION ALL
+SELECT 'wayback_due', 'warning', NULL, NULL, k.run_id, NULL, NULL, max(k.checked_at),
+       format('Links run %s (%s to %s): a Wayback run has been due for more than 7 days for %s newspaper(s) (%s, %s lookups open). Scrape > Collect Links > Backfill from the Wayback Machine, or: Rscript jobs/run_links.R --wayback-of %s --outlets %s',
+              k.run_id, min(k.window_from), min(k.window_to), count(*), string_agg(k.domain, ', ' ORDER BY k.domain),
+              sum(k.wayback_failed), k.run_id, string_agg(k.domain, ',' ORDER BY k.domain)),
+       jsonb_build_object('outlets', jsonb_agg(k.domain ORDER BY k.domain), 'open_lookups', sum(k.wayback_failed))
+FROM dashboard.links_completeness k                -- the newest check per run and newspaper
+JOIN ops.runs r ON r.run_id = k.run_id AND r.status = 'done'
+WHERE 'wayback_required' = ANY (k.reasons) AND k.checked_at < now() - interval '7 days'
+GROUP BY k.run_id
+
+UNION ALL
 SELECT a.rule, a.severity, a.outlet_id, o.domain, a.run_id, a.identity_id, host(i.ip_address), a.raised_at,
        CASE a.rule
          WHEN 'scheduled_run_failed' THEN format('Scheduled run "%s" failed: %s', a.details->>'schedule',
@@ -171,4 +185,4 @@ LEFT JOIN config.outlets o   ON o.outlet_id = a.outlet_id
 LEFT JOIN ops.identities i   ON i.identity_id = a.identity_id
 WHERE a.resolved_at IS NULL;
 COMMENT ON VIEW dashboard.alerts_current IS
-  'Alerts that hold right now (APP-5): heartbeat_stopped, error_rate_above_baseline, parse_failure_jump, parser_broken_live, no_new_links, blocks_by_identity, links_incomplete, plus every open recorded alert in ops.alerts. Columns: rule, severity (info, warning, error), outlet, run, identity, detected_at, a readable message and the numbers as JSON.';
+  'Alerts that hold right now (APP-5): heartbeat_stopped, error_rate_above_baseline, parse_failure_jump, parser_broken_live, no_new_links, blocks_by_identity, links_incomplete, wayback_due (WB-5), plus every open recorded alert in ops.alerts. Columns: rule, severity (info, warning, error), outlet, run, identity, detected_at, a readable message and the numbers as JSON.';

@@ -1237,6 +1237,22 @@ button.nm-dbbox-run:focus-visible { outline: var(--focus-ring); outline-offset: 
   .nm-dbbox.is-busy .nm-dbbox-logo i { animation: nm-pulse 1.2s ease-in-out infinite; }
 }
 
+/* ------------------------------------------- Wayback marks (WB-4, WB-5) */
+/* Added 2026-12-12 (cc-2026-12-12-wayback). A clock next to a domain whose Wayback check is
+ * open: warning-strong when the completeness check requires a Wayback run, neutral when it
+ * is open but not required; a check mark when every lookup is done (Wayback form). Each
+ * mark has a title and the legend under the list explains it (guide §6: never colour alone). */
+.nm-wbmark { flex: none; font-size: 0.95em; }
+.nm-outlet-name + .nm-wbmark { margin-left: auto; }   /* Wayback form: no coverage mark before it */
+.nm-cov + .nm-wbmark { margin-left: 6px; }
+.nm-wbmark i { display: none; }
+.nm-wbmark[data-state="due"] .nm-wbmark-due { display: inline-block; color: var(--nm-warning-strong); }
+.nm-wbmark[data-state="open"] .nm-wbmark-open { display: inline-block; color: var(--nm-neutral); }
+.nm-wbmark[data-state="done"] .nm-wbmark-done { display: inline-block; color: var(--nm-success); }
+.nm-legend .nm-wb-due-icon { color: var(--nm-warning-strong); }
+.nm-legend .nm-wb-open-icon { color: var(--nm-neutral); }
+.nm-field--wide { max-width: 560px; }
+
 /* ----------------------------------------------------------- responsive */
 /* Breakpoints 1024 px and 768 px, guide §10. */
 
@@ -1262,3 +1278,38 @@ button.nm-dbbox-run:focus-visible { outline: var(--focus-ring); outline-offset: 
   .nm-date-row { grid-template-columns: 1fr; }
   .nm-date-sep { display: none; }
 }
+
+/* ------------------------------------------ domain completeness (APP-15) */
+/* Added 2026-12-12 (cc-2026-12-12-domain-completeness). Analytics -> Domain Completeness:
+ * the page reuses the form sections, the outlet checklist and the start button; the result
+ * opens in Bootstrap's own full-screen dialog (.modal-fullscreen) on the page canvas, with
+ * the pills above the chart and the statistics below it. Tokens only (guide §5, §10, §11). */
+.nm-dc-lead { margin: 0 0 25px; }
+.nm-dc-dialog .modal-content { background-color: var(--bg-page); }   /* the chart's colours are set for the page */
+.nm-dc-dialog .modal-header { padding: 15px 30px; }
+.nm-dc-dialog .modal-body { padding: 20px 30px 40px; }
+.nm-dc-sub {
+  margin-left: 12px;
+  color: var(--text-secondary);
+  font-size: 0.75em;
+  font-weight: normal;
+}
+.nm-dc-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 40px;
+  margin-bottom: 15px;
+}
+.nm-dc-toolbar .nm-pills { margin-bottom: 0; }
+.nm-dc-chart { margin-top: 5px; }
+.nm-dc-heading {
+  margin: 30px 0 15px;
+  color: var(--text-primary);       /* under 24 px: white, not accent (guide §5) */
+  font-size: 1.3em;
+  font-weight: bold;
+}
+/* The dialog's tables: full height (the dialog scrolls itself), and no 40 % second column
+ * (that rule is for the run dialog's progress tables). */
+.nm-dc-dialog .nm-table-wrap { max-height: none; }
+.modal .nm-dc-stats .nm-table td:nth-child(2) { width: auto; }

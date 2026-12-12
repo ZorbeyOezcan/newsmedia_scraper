@@ -26,6 +26,13 @@
 #            has (tagesspiegel.de's agency copy, ndr.de's audio pages and short
 #            news); their links count for the window by the dates the archived
 #            versions give them.
+#            A Wayback run for a window (WB-3, Zorbey 2026-12-12: the Wayback check
+#            is its own run, only with a reason): links_wayback_candidates (per
+#            outlet the newest finished sitemap run covering the window, its open
+#            lookups by kind, an estimate, whether the completeness rule requires
+#            it), links_wayback_window (one pass per such run; jobs/run_links.R
+#            --wayback --from --to --outlets); one archive.org job at a time and
+#            the estimate are core/wayback.R (shared with the dashboard).
 #            Crawls of the main run that ended with an error or never finished
 #            are left out (rerun the window). Block-type failures of the pass's
 #            own crawl go to the next retry pass of the main run (run.R).
@@ -118,4 +125,89 @@ links_wayback_pass_state <- function(con, row, open_urls) {
   data.table::set(st$nodes, mark, "dirty", TRUE)
   st$wb_todo <- todo
   st
+}
+
+# ---- a Wayback run for a window and chosen outlets (WB-3) -------------------------
+# Zorbey 2026-12-12 (WB-1): a sitemap run reads only the live sitemaps; the Wayback
+# check is its own run, started per window and outlets when there is a reason.
+# links_wayback_window() finds, per outlet, the newest finished sitemap run whose
+# window covers the chosen one, and runs one Wayback pass per such run
+# (links_run(wayback_of = ...)) for the outlets that still have open lookups.
+
+#' Per outlet: the newest finished sitemap run whose window covers the chosen one, its open
+#' Wayback lookups by kind, an estimate, and whether its completeness check requires them
+#' (reason wayback_required, WB-7; or wayback_failed of checks made before it).
+#' @param outlets domains (NULL: every active outlet that collects links)
+#' @param all_files TRUE: also the urlsets inside the window (recovery, LINKS-19)
+#' @return data.frame(domain, run_id, window_from, window_to, lookups, open, open_backfill,
+#'   open_recheck, open_recovery, due, verdict, requests, hours), one row per outlet (run_id NA:
+#'   no finished sitemap run covers the window), alphabetical
+links_wayback_candidates <- function(con, window_from, window_to, outlets = NULL, all_files = FALSE,
+                                     settings = config_read_settings()) {
+  if (is.null(outlets)) {
+    outlets <- DBI::dbGetQuery(con, "SELECT domain FROM config.outlets WHERE status = 'active' AND scrape_links")$domain
+  }
+  out <- DBI::dbGetQuery(con, "
+    WITH o AS (SELECT outlet_id, domain FROM config.outlets WHERE domain = ANY ($3::text[])),
+    base AS (                        -- per outlet the newest finished sitemap run covering the window
+      SELECT DISTINCT ON (o.outlet_id) o.outlet_id, r.run_id, r.window_from, r.window_to
+      FROM o
+      JOIN config.sitemaps s       ON s.outlet_id = o.outlet_id
+      JOIN links.sitemap_crawls c  ON c.sitemap_id = s.sitemap_id AND c.pass = 'main'
+                                  AND c.status IN ('fully_processed', 'partially_processed_and_moved_to_retry')
+      JOIN ops.runs r              ON r.run_id = c.run_id
+      WHERE r.kind = 'links' AND r.status = 'done' AND coalesce(r.parameters->>'pass', 'main') = 'main'
+        AND r.window_from <= $1::date AND r.window_to >= $2::date
+      ORDER BY o.outlet_id, r.run_id DESC
+    ),
+    lk AS (                          -- the lookups of each base run, computed once per run
+      SELECT b.run_id, w.outlet_id, w.done, w.kind
+      FROM (SELECT DISTINCT run_id FROM base) b CROSS JOIN LATERAL links.wayback_lookups(b.run_id, $4::boolean) w
+    ),
+    chk AS (
+      SELECT k.run_id, k.outlet_id, k.verdict,
+             ('wayback_required' = ANY (k.reasons) OR 'wayback_failed' = ANY (k.reasons)) AS due
+      FROM dashboard.links_completeness k WHERE k.run_id IN (SELECT run_id FROM base)
+    )
+    SELECT o.domain, b.run_id, b.window_from, b.window_to,
+           count(l.outlet_id) AS lookups,
+           count(l.outlet_id) FILTER (WHERE NOT l.done) AS open,
+           count(l.outlet_id) FILTER (WHERE NOT l.done AND l.kind = 'backfill') AS open_backfill,
+           count(l.outlet_id) FILTER (WHERE NOT l.done AND l.kind = 'recheck') AS open_recheck,
+           count(l.outlet_id) FILTER (WHERE NOT l.done AND l.kind = 'recovery') AS open_recovery,
+           coalesce(bool_or(k.due), false) AS due, max(k.verdict) AS verdict
+    FROM o
+    LEFT JOIN base b ON b.outlet_id = o.outlet_id
+    LEFT JOIN lk l   ON l.run_id = b.run_id AND l.outlet_id = o.outlet_id
+    LEFT JOIN chk k  ON k.run_id = b.run_id AND k.outlet_id = o.outlet_id
+    GROUP BY o.domain, b.run_id, b.window_from, b.window_to",
+    params = list(as.character(window_from), as.character(window_to), paste0("{", paste(outlets, collapse = ","), "}"),
+                  isTRUE(all_files)))
+  for (k in c("lookups", "open", "open_backfill", "open_recheck", "open_recovery")) out[[k]] <- as.numeric(out[[k]])
+  out <- cbind(out, wayback_estimate(out$open, settings))
+  out[order(tolower(out$domain), method = "radix"), , drop = FALSE]
+}
+
+#' A Wayback run for a window: one Wayback pass (links_run(wayback_of = ...)) per base run that
+#' covers the window, for the chosen outlets with open lookups (links_wayback_candidates()).
+#' Refused while another run reads from archive.org (wayback_busy(), core/wayback.R).
+#' @param ... passed to links_run (started_by, lookup, spool_dir, raw_root_dir)
+#' @return list(plan = links_wayback_candidates(), passes = list of links_run results, busy)
+links_wayback_window <- function(con, window_from, window_to, outlets = NULL, all_files = FALSE, dry_run = FALSE,
+                                 settings = config_read_settings(), ...) {
+  plan <- links_wayback_candidates(con, window_from, window_to, outlets, all_files, settings)
+  busy <- wayback_busy(con)
+  todo <- plan[!is.na(plan$run_id) & plan$open > 0, , drop = FALSE]
+  if (dry_run || !nrow(todo)) return(list(plan = plan, passes = list(), busy = busy))
+  if (nrow(busy)) {
+    stop(sprintf("Run %s (%s) reads from the Wayback Machine now: one archive.org job at a time.", busy$run_id[1], busy$label[1]))
+  }
+  ids <- sort(unique(todo$run_id), decreasing = TRUE)
+  passes <- lapply(ids, function(id) {
+    w <- todo[todo$run_id == id, , drop = FALSE]
+    links_run(con, wayback_of = id, outlets = w$domain, all_files = all_files, settings = settings,
+              label = sprintf("Wayback %s %s to %s", if (isTRUE(all_files)) "recovery" else "backfill",
+                              w$window_from[1], w$window_to[1]), ...)
+  })
+  list(plan = plan, passes = passes, busy = busy)
 }
