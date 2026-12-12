@@ -74,7 +74,7 @@ overview_server <- function(id, main_tab = reactive("overview")) {
       q <- if (from() <= to()) app_queue(from(), to()) else NULL
       if (is.null(q)) return(tags$p(class = "nm-empty", "Not available."))
       q <- q[q$links > 0, , drop = FALSE]
-      q <- q[order(-q$links), , drop = FALSE]
+      q <- q[app_domain_order(q$domain), , drop = FALSE]                 # alphabetical (Zorbey 2026-12-12)
       q$progress <- q$progress_rate
       q$domain <- overview_outlet_label(q$domain)
       app_table(q, c(domain = "Outlet", links = "Links", done = "Done", parse_failure = "Parse failure",
@@ -132,7 +132,8 @@ overview_colour_cap <- function(values) {
 }
 
 #' Articles downloaded or links collected per outlet x day as a heatmap (guide §12:
-#' sequential ramp, missing slate with ×, rows sorted by total, weekly date ticks).
+#' sequential ramp, missing slate with ×, outlets in alphabetical order from the top
+#' (Zorbey 2026-12-12), weekly date ticks).
 #' Articles: white = links but no article yet. Links (APP-10): every link of the day,
 #' scraped or not; more links = deeper red, a day without a link is missing (×).
 #' @param d data.frame(domain, day, links, articles) from app_coverage_daily()
@@ -140,8 +141,7 @@ overview_colour_cap <- function(values) {
 overview_heatmap <- function(d, from, to, show = c("articles", "links")) {
   show <- match.arg(show)
   days <- seq(from, to, by = "day")
-  totals <- tapply(if (show == "links") d$links else d$articles, d$domain, sum)
-  outlets <- names(sort(totals))                      # smallest first = bottom row
+  outlets <- rev(app_sort_domains(unique(d$domain)))  # ggplot draws the first level at the bottom: a.de on top
   g <- expand.grid(domain = outlets, day = days, stringsAsFactors = FALSE)
   g <- merge(g, d[, c("domain", "day", "links", "articles")], by = c("domain", "day"), all.x = TRUE)
   g$links[is.na(g$links)] <- 0

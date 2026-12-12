@@ -6,7 +6,9 @@
 #   NEWS_DASHBOARD_DB=test Rscript -e 'shiny::runApp("app", port = 3838)'   # on the test database
 #
 # Layout: one row of tabs at the top, a thin status strip under it (running jobs on
-# the left, database and VPN state on the right); the app opens on Overview.
+# the left, database and VPN state on the right), a small database box in the
+# bottom-left corner (what is being read from the database now, and the running runs;
+# APP-13); the app opens on Overview.
 # Rules (CLAUDE.md §5.1): the dashboard only reads data and starts jobs. Everything
 # it reads or starts goes through app/data_access.R, which uses core/ (database
 # login "reader", core/launch.R for job starts). Visual style:
@@ -76,7 +78,8 @@ app_ui <- function(request) {
     theme = bs_theme(version = 5),
     header = tagList(
       app_dependencies(project_root, app_dir),
-      app_status_bar(note = uiOutput("running_jobs"), status = uiOutput("system_status"))
+      app_status_bar(note = uiOutput("running_jobs"), status = uiOutput("system_status")),
+      app_db_box(runs = uiOutput("db_box_runs"))         # bottom-left corner, fixed (APP-13)
     ),
 
     nav_panel("Overview", value = "overview", icon = icon("house"), overview_ui("overview")),
@@ -104,10 +107,12 @@ app_server <- function(input, output, session) {
     invalidateLater(60000)
     app_system_status_ui(app_system_status())
   })
-  output$running_jobs <- renderUI({
+  running <- reactive({                                # one poll for the strip and the database box
     invalidateLater(10000)
-    app_running_jobs_ui(app_running_runs())
+    app_running_runs()
   })
+  output$running_jobs <- renderUI(app_running_jobs_ui(running()))
+  output$db_box_runs <- renderUI(app_db_box_runs_ui(running()))
   app_run_progress_watcher(input, output, session)   # a run chip opens its live progress (APP-8)
   overview_server("overview", main_tab = reactive(input$main_tab))
   scrape_server("scrape", main_tab = reactive(input$main_tab))

@@ -47,20 +47,112 @@ app_running_jobs_ui <- function(runs) {
   }
   tagList(lapply(seq_len(nrow(runs)), function(i) {
     r <- runs[i, ]
-    p <- tryCatch(jsonlite::fromJSON(r$progress %||% "{}"), error = function(e) list())
-    finished <- if (is.data.frame(p$outlets) && nrow(p$outlets)) sum(p$outlets$state %in% app_links_final_states()) else NA
-    what <- if (!is.null(p$total)) sprintf("%s of %s links", app_fmt_int(p$done %||% 0), app_fmt_int(p$total))
-            else if (!is.na(finished)) sprintf("%s of %s newspapers done", app_fmt_int(finished), app_fmt_int(nrow(p$outlets)))
-            else if (!is.null(p$crawls)) sprintf("%s of %s sitemaps", app_fmt_int(p$crawls_done %||% 0), app_fmt_int(p$crawls))
-            else if (!is.null(p$requests)) sprintf("%s requests", app_fmt_int(p$requests))
-            else "starting"
+    s <- app_run_summary(r$progress)
+    health <- app_run_health(r)
     tags$button(type = "button", class = "nm-run-chip", `data-run-id` = r$run_id,
-                title = "Show the live progress of this run",
-                tags$span(class = "nm-run-pulse", `aria-hidden` = "true"),
+                title = if (is.null(health)) "Show the live progress of this run" else health$detail,
+                if (is.null(health)) tags$span(class = "nm-run-pulse", `aria-hidden` = "true")
+                else tags$span(class = "nm-status nm-status--warning-strong", tags$span(class = "nm-status-icon", icon(app_status_icons[["warning_strong"]]))),
                 tags$strong(sprintf("%s run %s", app_fmt_kind(r$kind), r$run_id)),
-                tags$span(what),
-                tags$span(class = "nm-run-beat", paste("heartbeat", app_fmt_ago(r$heartbeat_at))),
+                tags$span(s$text),
+                tags$span(class = "nm-run-beat", if (is.null(health)) paste("heartbeat", app_fmt_ago(r$heartbeat_at)) else health$label),
                 tags$span(class = "nm-run-open", `aria-hidden` = "true", icon("chevron-right")))
+  }))
+}
+
+#' What a running run has done so far, from its progress JSON (status strip and database box).
+#'
+#' Articles runs count links (done of total), links runs newspapers (finished of all, APP-8),
+#' older links runs sitemaps; other jobs give only their requests.
+#' @param progress ops.runs.progress as JSON text (NA or NULL: nothing yet)
+#' @return list(done, total (both NA when the run gives no total), unit, text, phase)
+app_run_summary <- function(progress) {
+  p <- app_parse_json(progress) %||% list()
+  out <- function(done, total, unit, text) list(done = done, total = total, unit = unit, text = text, phase = p$phase)
+  if (!is.null(p$total)) {
+    done <- p$done %||% 0
+    return(out(done, p$total, "links", sprintf("%s of %s links", app_fmt_int(done), app_fmt_int(p$total))))
+  }
+  if (is.data.frame(p$outlets) && nrow(p$outlets)) {
+    done <- sum(p$outlets$state %in% app_links_final_states())
+    return(out(done, nrow(p$outlets), "newspapers",
+               sprintf("%s of %s newspapers done", app_fmt_int(done), app_fmt_int(nrow(p$outlets)))))
+  }
+  if (!is.null(p$crawls)) {
+    done <- p$crawls_done %||% 0
+    return(out(done, p$crawls, "sitemaps", sprintf("%s of %s sitemaps", app_fmt_int(done), app_fmt_int(p$crawls))))
+  }
+  if (!is.null(p$requests)) return(out(NA, NA, "requests", sprintf("%s requests", app_fmt_int(p$requests))))
+  out(NA, NA, NA_character_, "starting")
+}
+
+#' Whether a running run looks dead: its process is gone (runs of this Mac) or it has sent
+#' no heartbeat for 30 minutes (app_running_runs()).
+#' @param run one row of app_running_runs()
+#' @return NULL when it looks fine, else list(label, detail)
+app_run_health <- function(run) {
+  if (isFALSE(run$alive)) {
+    return(list(label = "process gone",
+                detail = paste("Its process has ended without finishing the run (crashed or stopped).",
+                               "The next job start marks it crashed and releases its links.")))
+  }
+  if (isTRUE(run$stalled)) {
+    return(list(label = paste("no heartbeat since", app_fmt_ago(run$heartbeat_at)),
+                detail = "No heartbeat for 30 minutes or more: it may have crashed, or the Mac slept."))
+  }
+  NULL
+}
+
+#' The database box in the bottom-left corner (APP-13): what the dashboard is reading from the
+#' database right now (app/www/dashboard.js fills the first two lines from the messages
+#' app_query() sends; the orange newspaper spins while a query runs), and the runs that are
+#' running, with a progress bar where the run gives a total (`runs` = a uiOutput filled by
+#' app_db_box_runs_ui()). The logo is a button that folds the box to the logo alone.
+app_db_box <- function(runs) {
+  tags$aside(
+    class = "nm-dbbox", id = "nm-dbbox", `aria-label` = "Database activity",
+    div(class = "nm-dbbox-head",
+        tags$button(type = "button", class = "nm-dbbox-logo", `aria-expanded` = "true", `aria-controls` = "nm-dbbox-body",
+                    title = "Fold or unfold the database box", icon("newspaper")),
+        div(class = "nm-dbbox-now",                      # no aria-live: it changes with every query
+            tags$span(class = "nm-dbbox-now-text", "Database idle"),
+            tags$span(class = "nm-dbbox-elapsed"))),
+    div(class = "nm-dbbox-body", id = "nm-dbbox-body",
+        div(class = "nm-dbbox-last", "No query yet in this window."),
+        div(class = "nm-dbbox-runs", runs))
+  )
+}
+
+#' The runs part of the database box: one row per running run (kind, id, phase, a small
+#' progress bar when the run gives a total, heartbeat), or a quiet "No run active". Each row
+#' opens the run's live progress like the status-strip chip.
+#' @param runs app_running_runs()
+app_db_box_runs_ui <- function(runs) {
+  if (is.null(runs) || !nrow(runs)) {
+    return(div(class = "nm-dbbox-run nm-dbbox-run--none", icon("circle"), "No scrape run active"))
+  }
+  tagList(lapply(seq_len(nrow(runs)), function(i) {
+    r <- runs[i, ]
+    s <- app_run_summary(r$progress)
+    health <- app_run_health(r)
+    pass <- app_parse_json(r$parameters)$pass
+    phase <- if (identical(r$kind, "links")) app_links_phase_label(s$phase) else NULL
+    if (identical(phase, "Running")) phase <- NULL
+    name <- sprintf("%s run %s", app_fmt_kind(r$kind), app_fmt_id(r$run_id))
+    if (isTRUE(pass %in% c("retry", "wayback"))) name <- paste0(name, if (pass == "retry") " (retry pass)" else " (Wayback pass)")
+    tags$button(
+      type = "button", class = "nm-dbbox-run", `data-run-id` = r$run_id,
+      title = paste(c(if (length(r$label) && !is.na(r$label)) r$label, if (!is.null(health)) health$detail,
+                      "Click for the live progress."), collapse = "\n"),
+      div(class = "nm-dbbox-run-head",
+          if (is.null(health)) tags$span(class = "nm-run-pulse", `aria-hidden` = "true")
+          else tags$span(class = "nm-status nm-status--warning-strong", tags$span(class = "nm-status-icon", icon(app_status_icons[["warning_strong"]]))),
+          tags$strong(name),
+          tags$span(class = "nm-dbbox-beat", if (is.null(health)) app_fmt_ago(r$heartbeat_at) else health$label)),
+      if (!is.null(phase)) div(class = "nm-dbbox-phase", phase),
+      if (!is.na(s$total)) app_progress_bar(s$done, s$total, label = sprintf("%s of %s %s", app_fmt_int(s$done), app_fmt_int(s$total), s$unit))
+      else div(class = "nm-dbbox-phase", s$text)
+    )
   }))
 }
 
@@ -257,6 +349,14 @@ app_placeholder_tab <- function(title, lead, icon_name) {
                     "This tab comes after the scraping tabs.")
   )
 }
+
+#' Domains in alphabetical order (Zorbey 2026-12-12: every overview lists the domains
+#' alphabetically). Byte order, like the database's ORDER BY domain (C.UTF-8): the same
+#' order on every page and in every locale ("n-tv.de" before "news.de").
+app_sort_domains <- function(domains) domains[app_domain_order(domains)]
+
+#' The row order that puts a domain column in alphabetical order (see app_sort_domains()).
+app_domain_order <- function(domains) order(tolower(domains), method = "radix")
 
 #' Date in the ISO form used in tables and text (guide §9).
 app_fmt_date <- function(x) format(as.Date(x), "%Y-%m-%d")

@@ -15,9 +15,12 @@
 #            --raw-root <dir> where urlset XML and stored HTML are written
 #            (default: data/raw for main, a temporary folder for test).
 # Outputs:   rows in config/links/articles/cleaning/ops; a report.
-# Run:       Rscript tools/import_thesis_data.R --db test --dry-run
-#            Rscript tools/import_thesis_data.R --db test
-#            Rscript tools/import_thesis_data.R --db main   (only after Zorbey's OK on the report)
+# Run:       Rscript tools/once/import_thesis_data.R --db test --dry-run
+#            Rscript tools/once/import_thesis_data.R --db test
+#            Rscript tools/once/import_thesis_data.R --db main   (only after Zorbey's OK on the report)
+# Status:    ONE-TIME TOOL (ran on main 2026-12-07, DB-4; moved to tools/once/ on 2026-12-12).
+#            It refuses a database that already holds the import. Still useful to fill a
+#            fresh test database with the thesis data.
 # ==============================================================================
 
 suppressPackageStartupMessages(library(data.table))
@@ -746,8 +749,6 @@ import_write <- function(con, B) {
   attr(written_files, "committed") <- TRUE
   invisible(TRUE)
 }
-
-`%||%` <- function(x, y) if (is.null(x)) y else x
 
 run_import <- function() {
   con <- db_connect("owner", target)

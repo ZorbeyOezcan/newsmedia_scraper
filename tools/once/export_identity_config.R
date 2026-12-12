@@ -17,13 +17,20 @@
 # Inputs:    read-only: data/get_articles_data/config/{user_agents,header_params}.rds,
 #            old_codebase/R/get_links/{02_urlset_scraper,03_urlset_scraper_post_processing}.Rmd
 # Outputs:   config/user_agents.yaml, config/http_headers.yaml (overwritten)
-# Run:       Rscript tools/export_identity_config.R
+# Run:       Rscript tools/once/export_identity_config.R [--overwrite]
+# Status:    ONE-TIME TOOL (ran 2026-12-06, ARCH-7; moved to tools/once/ on 2026-12-12).
+#            http_headers.yaml has been edited by hand since (decodable_encodings, ART-9):
+#            it refuses while the files exist unless --overwrite.
 # ==============================================================================
 
 source(here::here("core", "load.R"))
 project_load()
 
 export_identity_config <- function() {
+  targets <- here::here("config", c("user_agents.yaml", "http_headers.yaml"))
+  if (any(file.exists(targets)) && !"--overwrite" %in% commandArgs(trailingOnly = TRUE)) {
+    stop("config/user_agents.yaml and http_headers.yaml exist and are edited by hand since 2026-12-06; use --overwrite if you really mean it.")
+  }
   ua_rds <- readRDS(here::here("data", "get_articles_data", "config", "user_agents.rds"))
   hp     <- readRDS(here::here("data", "get_articles_data", "config", "header_params.rds"))
   rmd_ua <- function(file, var) {

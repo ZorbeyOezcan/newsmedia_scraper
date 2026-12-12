@@ -191,9 +191,8 @@ app_links_progress_ui <- function(run) {
     table$why <- ifelse(is.na(rows$why), "", rows$why)
     cols <- c(cols, why = "Why not complete")
     if (all(is.na(rows$links_clean))) cols <- cols[names(cols) != "links_clean"]   # not counted by older runs: room for the reason
-    ord <- order(match(rows$state, c("failed", "incomplete", "unverified")), rows$domain, na.last = TRUE)   # problems first
-    table <- table[ord, , drop = FALSE]
   }
+  table <- table[app_domain_order(table$domain), , drop = FALSE]                    # alphabetical (Zorbey 2026-12-12)
   tagList(
     tiles,
     if (!from_run) tags$p(class = "nm-hint",
@@ -229,7 +228,7 @@ app_links_verdict_badge <- function(verdict) {
          app_status_badge("neutral", verdict))
 }
 
-#' The completeness verdicts of a links run as a table (analytics run report), problems first.
+#' The completeness verdicts of a links run as a table (analytics run report), by outlet (alphabetical).
 #' @param chk app_links_completeness() rows
 app_links_completeness_ui <- function(chk) {
   if (is.null(chk) || !nrow(chk)) return(NULL)

@@ -14,7 +14,11 @@
 #            Prints a report; writes nothing.
 # Inputs:    data/get_links_data/02_urlset_scraper_data/sitemap_id_*_{progression,output}_dt.rds,
 #            data/get_links_data/03_urlset_scraper_post_processing/all_links.rds (read only)
-# Run:       Rscript tools/verify_links_translation.R
+# Run:       Rscript tools/once/verify_links_translation.R
+# Status:    ONE-TIME TOOL (ran 2026-12-06, LINKS-1; moved to tools/once/ on 2026-12-12).
+#            Since the methodological fixes of 2026-12-11 (Q-05/06, Q-11/12, Q-19) it
+#            reports those differences by design. A general offline "impact of a rule
+#            change" check is planned for the diagnosis tab (TODO DIAG-9).
 # ==============================================================================
 
 source(here::here("core", "load.R"))

@@ -13,7 +13,10 @@
 # Inputs:    read-only: 06_parser_rules_fetched.rds, 06_parser_rules_fetched_local.rds,
 #            data/get_articles_data/input/all_links_filtered_by_date.rds (domains)
 # Outputs:   config/parsers/thesis_2025/ (overwritten on every run)
-# Run:       Rscript tools/export_thesis_parsers.R
+# Run:       Rscript tools/once/export_thesis_parsers.R [--overwrite]
+# Status:    ONE-TIME TOOL (ran 2026-12-05, ART-1; moved to tools/once/ on 2026-12-12).
+#            The thesis parsers are frozen (never edited); a re-run deletes and rewrites them
+#            with new dates in their headers, so it refuses while MANIFEST.yaml exists unless --overwrite.
 # ==============================================================================
 
 data_cfg   <- here::here("data", "get_articles_data", "config")
@@ -24,6 +27,9 @@ target     <- here::here("config", "parsers", "thesis_2025")
 
 export_thesis_parsers <- function() {
   if (!file.exists(fetched_rd)) stop("Missing ", fetched_rd)
+  if (file.exists(file.path(target, "MANIFEST.yaml")) && !"--overwrite" %in% commandArgs(trailingOnly = TRUE)) {
+    stop("config/parsers/thesis_2025/ is the frozen export of 2026-12-05; use --overwrite if you really mean to rewrite it.")
+  }
   rules  <- readRDS(fetched_rd)
   locals <- if (file.exists(local_rd)) readRDS(local_rd) else list()
   domains <- unique(readRDS(links_rd)$domain_url)

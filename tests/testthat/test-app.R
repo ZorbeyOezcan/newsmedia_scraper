@@ -96,7 +96,7 @@ test_that("the coverage chart's links view, short outlet names and the colour ca
                   links = c(5, 0, 30, 2), articles = c(5, 0, 1, 0), paywalled = 0)
   p <- app_env$overview_heatmap(d, as.Date("2025-01-01"), as.Date("2025-01-03"), show = "links")
   g <- p$data
-  expect_equal(levels(g$outlet), c("a", "faz"))                              # sorted by links, no top-level domain
+  expect_equal(levels(g$outlet), c("faz", "a"))                   # alphabetical from the top (first level = bottom row), no top-level domain
   expect_equal(g$value[g$domain == "faz.net" & g$day == as.Date("2025-01-01")], 30)   # every link, scraped or not
   expect_true(is.na(g$value[g$domain == "a.de" & g$day == as.Date("2025-01-02")]))   # no link that day: missing
   expect_match(p$labels$caption, "n = 37 links")
@@ -147,4 +147,79 @@ test_that("live run progress: bars, states, the newspaper table and the status-s
   expect_match(chip, "1 of 2 newspapers done")
   old <- transform(runs, progress = '{"crawls": 136, "requests": 585, "crawls_done": 95}')
   expect_match(as.character(app_env$app_running_jobs_ui(old)), "95 of 136 sitemaps")   # runs from before APP-8
+})
+
+test_that("domains are listed alphabetically everywhere (Zorbey 2026-12-12)", {
+  expect_equal(app_env$app_sort_domains(c("zeit.de", "news.de", "n-tv.de", "Bild.de", "a.de")),
+               c("a.de", "Bild.de", "n-tv.de", "news.de", "zeit.de"))      # byte order like ORDER BY domain, case ignored
+  # the newspaper table of a run, whatever order the run wrote its progress in
+  progress <- '{"phase": "crawl", "outlets": [
+    {"domain": "zeit.de", "state": "crawling", "sitemaps": 1, "sitemaps_done": 0, "files": 4, "files_done": 1, "files_failed": 0, "links_window": 9, "links_clean": 9},
+    {"domain": "bild.de", "state": "done", "sitemaps": 1, "sitemaps_done": 1, "files": 2, "files_done": 2, "files_failed": 0, "links_window": 5, "links_clean": 5}]}'
+  run <- list(run_id = 2, kind = "links", status = "running", window_from = as.Date("2025-03-01"), window_to = as.Date("2025-03-31"),
+              heartbeat_at = Sys.time(), parameters = list(pass = "main"), progress = app_env$app_parse_json(progress))
+  html <- as.character(app_env$app_links_progress_ui(run))
+  expect_lt(regexpr("bild.de", html, fixed = TRUE), regexpr("zeit.de", html, fixed = TRUE))
+})
+
+test_that("the database box: activity messages, run summaries and runs that look dead (APP-13)", {
+  expect_equal(app_env$app_fmt_days(as.Date("2025-01-01"), as.Date("2025-03-03")), "62 days")
+  expect_equal(app_env$app_fmt_days(as.Date("2025-01-01"), as.Date("2025-01-01")), "1 day")
+  expect_equal(app_env$app_fmt_id(176), "176")
+
+  # what app_query() tells the browser: a start and an end with the time it took and whether it worked
+  box <- new.env()
+  box$sent <- list()
+  fake_session <- list(sendCustomMessage = function(type, message) box$sent <- c(box$sent, list(c(type = type, message))))
+  expect_false(app_env$app_activity_send("start", "Loading 3 days"))            # no session (page being built): nothing sent
+  shiny::withReactiveDomain(fake_session, {
+    app_env$app_activity_send("start", "Loading 3 days of links per outlet and day")
+    app_env$app_activity_send("end", "Loading 3 days of links per outlet and day", ok = TRUE, started = Sys.time() - 0.25)
+  })
+  expect_equal(vapply(box$sent, function(m) m$type, ""), c("nm-db-activity", "nm-db-activity"))
+  expect_equal(box$sent[[1]]$state, "start")
+  expect_equal(box$sent[[1]]$text, "Loading 3 days of links per outlet and day")
+  expect_true(box$sent[[2]]$ok)
+  expect_true(box$sent[[2]]$ms >= 250 && box$sent[[2]]$ms < 5000)
+
+  # a query that fails still ends its activity (ok = FALSE); a quiet one sends nothing
+  box$sent <- list()
+  assign("db_connect", function(...) stop("no database here"), envir = app_env)
+  withr::defer(rm("db_connect", envir = app_env))
+  shiny::withReactiveDomain(fake_session, {
+    expect_null(app_env$app_try_query("SELECT 1", what = "Checking the alerts"))
+    expect_null(app_env$app_try_query("SELECT 1", quiet = TRUE))
+  })
+  expect_equal(length(box$sent), 2)
+  expect_equal(box$sent[[2]]$state, "end")
+  expect_false(box$sent[[2]]$ok)
+
+  # what a run has done so far
+  s <- app_env$app_run_summary('{"done": 120, "total": 500, "requests": 130}')
+  expect_equal(c(s$done, s$total), c(120, 500)); expect_equal(s$text, "120 of 500 links")
+  s <- app_env$app_run_summary('{"phase": "wayback_recheck", "outlets": [{"domain": "ndr.de", "state": "wayback"},
+                                                                         {"domain": "tagesspiegel.de", "state": "done"}]}')
+  expect_equal(c(s$done, s$total), c(1, 2)); expect_equal(s$phase, "wayback_recheck")
+  expect_true(is.na(app_env$app_run_summary('{"requests": 7}')$total))
+  expect_equal(app_env$app_run_summary(NA_character_)$text, "starting")
+
+  # the runs part of the box: none, a healthy run with a bar, a run whose process is gone
+  expect_match(as.character(app_env$app_db_box_runs_ui(data.frame())), "No scrape run active")
+  runs <- data.frame(run_id = 176, kind = "links", label = "Links 2025-03-01 to 2025-12-31 (Wayback recovery)",
+                     parameters = '{"pass": "wayback"}', started_at = Sys.time() - 3600, heartbeat_at = Sys.time() - 60,
+                     progress = '{"phase": "wayback_recheck", "outlets": [{"domain": "ndr.de", "state": "wayback"},
+                                                                         {"domain": "tagesspiegel.de", "state": "done"}]}',
+                     stalled = FALSE, alive = TRUE)
+  html <- as.character(app_env$app_db_box_runs_ui(runs))
+  expect_match(html, 'data-run-id="176"')
+  expect_match(html, "Links run 176 \\(Wayback pass\\)")
+  expect_match(html, "re-checking urlsets")                          # the phase
+  expect_match(html, "1 of 2 newspapers")                            # the bar's label
+  expect_match(html, "width: 50.0%")
+  dead <- transform(runs, alive = FALSE, stalled = TRUE)
+  expect_match(as.character(app_env$app_db_box_runs_ui(dead)), "process gone")
+  expect_match(as.character(app_env$app_running_jobs_ui(dead)), "process gone")   # the status strip says it too
+  stalled <- transform(runs, alive = NA, stalled = TRUE, heartbeat_at = Sys.time() - 3 * 3600)
+  expect_match(as.character(app_env$app_db_box_runs_ui(stalled)), "no heartbeat since 3 h ago")
+  expect_match(as.character(app_env$app_db_box(shiny::tags$span("runs"))), 'id="nm-dbbox"')
 })

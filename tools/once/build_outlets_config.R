@@ -23,7 +23,11 @@
 #            data/get_articles_data/config/{header_params.rds,paperboy_git/README.md},
 #            config/parsers/paperboy/UPSTREAM.yaml, config/parsers/thesis_2025/MANIFEST.yaml
 # Outputs:   config/outlets.yaml, config/sitemaps.yaml (overwritten)
-# Run:       Rscript tools/build_outlets_config.R --profiles <csv> [--dry-run]
+# Run:       Rscript tools/once/build_outlets_config.R --profiles <csv> [--dry-run] [--overwrite]
+# Status:    ONE-TIME TOOL (ran 2026-12-06; moved to tools/once/ on 2026-12-12).
+#            Both files have been edited by hand since (sitemap adoptions of LINKS-7/9/12,
+#            outlet decisions): a re-run would erase that, so it refuses to write while
+#            they exist unless --overwrite is given. Kept for the record (how the registry began).
 # ==============================================================================
 
 suppressPackageStartupMessages(library(data.table))
@@ -34,6 +38,7 @@ args <- commandArgs(trailingOnly = TRUE)
 arg_value <- function(name) if (name %in% args) args[which(args == name) + 1] else NA_character_
 profiles_csv <- arg_value("--profiles")
 dry_run      <- "--dry-run" %in% args
+overwrite    <- "--overwrite" %in% args
 
 p1_dir      <- here::here("data", "get_links_data", "01_sitemap_scraper_data")
 phase1_date <- "2025-06-01"
@@ -242,6 +247,11 @@ build <- function() {
   missing_prof <- setdiff(thesis45, profiles$domain)
   if (length(missing_prof)) cat("Thesis outlets without a profile:", paste(missing_prof, collapse = ", "), "\n")
   if (dry_run) return(invisible(NULL))
+  existing <- here::here("config", c("outlets.yaml", "sitemaps.yaml"))
+  if (!overwrite && any(file.exists(existing))) {
+    stop("config/outlets.yaml and config/sitemaps.yaml exist and are edited by hand since 2026-12-06; ",
+         "this would replace them. Use --dry-run to compare, or --overwrite if you really mean it.")
+  }
 
   header <- function(what) c(
     sprintf("# config/%s: %s", what, if (what == "outlets.yaml") "every news outlet the project knows" else "top-level sitemaps of the outlets"),
@@ -262,6 +272,5 @@ build <- function() {
   cat("Wrote config/outlets.yaml and config/sitemaps.yaml\n")
 }
 
-`%||%` <- function(x, y) if (is.null(x)) y else x
 status <- tryCatch({ build(); 0L }, error = function(e) { message("Build failed: ", conditionMessage(e)); 1L })
 quit(save = "no", status = status)

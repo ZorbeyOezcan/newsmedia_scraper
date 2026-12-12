@@ -10,7 +10,10 @@
 #            outlet: thesis exclusions the current rules no longer hit, and
 #            thesis links the current rules would newly exclude.
 # Inputs:    --db test|main (default test)
-# Run:       Rscript tools/verify_cleaning_translation.R --db test
+# Run:       Rscript tools/once/verify_cleaning_translation.R --db test
+# Status:    ONE-TIME TOOL (ran 2026-12-06, CLEAN-2; moved to tools/once/ on 2026-12-12).
+#            Since CLEAN-3 (Q-35, 2026-12-11) it reports the rule fixes by design; the
+#            cleaning job's dry run (jobs/run_cleaning.R --dry-run) is the everyday check.
 # ==============================================================================
 
 source(here::here("core", "load.R"))

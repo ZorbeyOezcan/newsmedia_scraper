@@ -99,7 +99,7 @@ analytics_server <- function(id, main_tab = reactive("analytics")) {
       if (is.null(q)) return(tags$p(class = "nm-empty", "The database is not reachable."))
       q$open <- q$pending + q$retry + q$error + q$parse_failure
       q <- q[q$open > 0, , drop = FALSE]
-      q <- q[order(-q$open), , drop = FALSE]
+      q <- q[app_domain_order(q$domain), , drop = FALSE]                 # alphabetical (Zorbey 2026-12-12)
       app_table(q, c(domain = "Outlet", open = "Not done", pending = "Never attempted", retry = "Retry",
                      parse_failure = "Parse failure", error = "Error", links = "Links in window"),
                 numeric = c("open", "pending", "retry", "parse_failure", "error", "links"),
@@ -111,7 +111,8 @@ analytics_server <- function(id, main_tab = reactive("analytics")) {
       r <- app_failure_reasons(m_from(), m_to())
       if (is.null(r)) return(tags$p(class = "nm-empty", "The database is not reachable."))
       r$reason <- gsub("_", " ", r$reason)
-      app_table(utils::head(r, 40), c(domain = "Outlet", status = "State", reason = "Reason", links = "Links"),
+      r <- r[app_domain_order(r$domain), , drop = FALSE]                 # by outlet; largest reason first within one
+      app_table(r, c(domain = "Outlet", status = "State", reason = "Reason", links = "Links"),
                 numeric = "links", empty = "No failed links in this window.")
     })
     output$export <- downloadHandler(
@@ -167,7 +168,7 @@ analytics_server <- function(id, main_tab = reactive("analytics")) {
       p$upstream <- ifelse(is.na(p$upstream), "–", gsub("_", " ", p$upstream))
       p$parser_choice <- ifelse(p$parser_choice == "thesis_2025", "thesis 2025", p$parser_choice)
       p$checked <- app_fmt_time(p$checked_at)
-      p <- p[order(match(p$live_verdict, c("broken", "partial", "not_fetched", "ok")), p$domain), ]
+      p <- p[app_domain_order(p$domain), ]                               # alphabetical (Zorbey 2026-12-12)
       app_table(p, c(domain = "Outlet", parser_choice = "Parser", live = "Live verdict", live_ok = "Live: article found",
                      offline_ok = "Stored 2025 pages: article found", upstream = "Upstream", checked = "Checked"))
     })

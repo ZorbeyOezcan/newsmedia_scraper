@@ -19,10 +19,17 @@
 #            cleanup in the old file (which runs on source) is never executed.
 # Inputs:    old_codebase/R/get_articles/12_data_cleaner.R (read only)
 # Outputs:   config/rules/exclusions.yaml (overwritten)
-# Run:       Rscript tools/export_exclusions.R
+# Run:       Rscript tools/once/export_exclusions.R [--overwrite]
+# Status:    ONE-TIME TOOL (ran 2026-12-06, CLEAN-1; moved to tools/once/ on 2026-12-12).
+#            exclusions.yaml has been edited by hand since (CLEAN-3, Q-35 fixes): a re-run
+#            would put the thesis bugs back, so it refuses while the file exists unless --overwrite.
 # ==============================================================================
 
 export_exclusions <- function() {
+  target <- here::here("config", "rules", "exclusions.yaml")
+  if (file.exists(target) && !"--overwrite" %in% commandArgs(trailingOnly = TRUE)) {
+    stop("config/rules/exclusions.yaml exists and is edited by hand since 2026-12-06 (CLEAN-3); use --overwrite if you really mean it.")
+  }
   src <- here::here("old_codebase", "R", "get_articles", "12_data_cleaner.R")
   exprs <- parse(src, keep.source = FALSE)
   env <- new.env(parent = baseenv())

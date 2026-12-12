@@ -25,8 +25,6 @@
 source(here::here("core", "load.R"))
 project_load()
 
-`%||%` <- function(x, y) if (is.null(x) || length(x) == 0 || is.na(x[1])) y else x
-
 args    <- commandArgs(trailingOnly = TRUE)
 dry_run <- "--dry-run" %in% args
 src_arg <- if ("--source" %in% args) args[which(args == "--source") + 1] else NA_character_
@@ -84,7 +82,8 @@ vendor_paperboy <- function(source_dir, dry_run) {
       class             = r$class,
       aliases           = as.list(setdiff(classes, r$class)),
       domains           = as.list(rd$domain),
-      readme_status     = if (nrow(rd)) rd$readme_status[match(r$class, rd$class)] %||% rd$readme_status[1] else NA,
+      readme_status     = if (nrow(rd)) { st <- rd$readme_status[match(r$class, rd$class)]
+                                          if (is.na(st)) rd$readme_status[1] else st } else NA,
       readme_author     = if (nrow(rd)) rd$author[1] else NA,
       sha256            = r$sha256,
       uses_json         = r$uses_json,

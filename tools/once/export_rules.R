@@ -15,10 +15,20 @@
 # Inputs:    read-only: data/get_articles_data/config/06_paywall_rules_generated.rds,
 #            06_bot_detection_rules.rds; config/parsers/thesis_2025/MANIFEST.yaml (clean name -> domain)
 # Outputs:   the two YAML files (overwritten)
-# Run:       Rscript tools/export_rules.R
+# Run:       Rscript tools/once/export_rules.R [--overwrite]
+# Status:    ONE-TIME TOOL (ran 2026-12-06, ART-2; moved to tools/once/ on 2026-12-12).
+#            paywall.yaml has been edited since (Q-27 header, later rule decisions): it
+#            refuses while the files exist unless --overwrite.
 # ==============================================================================
 
+source(here::here("core", "load.R"))   # config_read_yaml() (the tool called it without loading core)
+project_load()
+
 export_rules <- function() {
+  targets <- here::here("config", "rules", c("paywall.yaml", "bot_detection.yaml"))
+  if (any(file.exists(targets)) && !"--overwrite" %in% commandArgs(trailingOnly = TRUE)) {
+    stop("config/rules/paywall.yaml and bot_detection.yaml exist and are edited by hand since 2026-12-06; use --overwrite if you really mean it.")
+  }
   cfg <- here::here("data", "get_articles_data", "config")
   pw  <- readRDS(file.path(cfg, "06_paywall_rules_generated.rds"))
   bot <- readRDS(file.path(cfg, "06_bot_detection_rules.rds"))
@@ -57,6 +67,5 @@ export_rules <- function() {
               length(bot$css_selectors), length(bot$text_keywords), length(bot$js_patterns)))
 }
 
-`%||%` <- function(x, y) if (is.null(x)) y else x
 status <- tryCatch({ export_rules(); 0L }, error = function(e) { message("Export failed: ", conditionMessage(e)); 1L })
 quit(save = "no", status = status)

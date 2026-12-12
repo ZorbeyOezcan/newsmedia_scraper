@@ -255,7 +255,7 @@ scrape_articles_server <- function(id) {
       p <- plan()
       if (is.null(p) || !nrow(p)) return(NULL)
       p$open <- scrape_articles_open(p, statuses())
-      p <- p[order(-p$open, p$domain), ]
+      p <- p[app_domain_order(p$domain), ]                               # alphabetical (Zorbey 2026-12-12)
       if (spread() == "custom") {
         custom_gen()                                   # re-render on a fresh start
         p$this_run <- lapply(p$domain, function(d) {

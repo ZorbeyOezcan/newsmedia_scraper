@@ -172,6 +172,7 @@ a:hover { color: var(--nm-accent); }
 }
 .nm-statusbar-note > span { display: inline-flex; align-items: center; gap: 8px; }
 .nm-statusbar-note i { color: var(--nm-info); }
+.nm-statusbar-note .nm-status-icon i { color: inherit; }   /* a run that looks dead keeps its status colour (APP-13) */
 
 .nm-system-status {
   display: flex;
@@ -1085,6 +1086,156 @@ button.nm-run-chip:hover .nm-run-open { color: var(--nm-accent); }
   line-height: 1.6;
 }
 .nm-legend--states strong { color: var(--text-primary); }
+
+/* ------------------------------------------------ database box (APP-13) */
+/* Added 2026-12-12 (cc-2026-12-12-db-activity). A small fixed box in the bottom-left
+ * corner: what the dashboard is reading from the database now (the orange newspaper of
+ * the brand spins while a query runs), the last query, and the running runs. Tokens only;
+ * popover surface, 1 px border, panel radius (guide §5, §10); the smallest type size of
+ * the scale (12 px, guide §8.1). Under the tab bar (1030) and under an open dialog's
+ * backdrop (1050), so it never covers a dialog's text. */
+
+.nm-dbbox {
+  position: fixed;
+  left: 15px;
+  bottom: 15px;
+  z-index: 1020;
+  width: 260px;
+  max-width: calc(100vw - 30px);
+  padding: 8px 12px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background-color: var(--bg-popover);
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.nm-dbbox-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+}
+
+.nm-dbbox-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--nm-accent);
+  font-size: 15px;
+  cursor: pointer;
+  transition: background-color var(--ease);
+}
+.nm-dbbox-logo:hover { background-color: var(--bg-chip-hover); }
+.nm-dbbox-logo:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.nm-dbbox.is-busy .nm-dbbox-logo i { animation: nm-spin 1.2s linear infinite; }
+@keyframes nm-spin { to { transform: rotate(360deg); } }
+
+.nm-dbbox-now {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex: 1;
+}
+.nm-dbbox-now-text { min-width: 0; color: var(--text-secondary); }
+.nm-dbbox.is-busy .nm-dbbox-now-text { color: var(--text-primary); }
+.nm-dbbox-elapsed {
+  flex: none;
+  margin-left: auto;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.nm-dbbox-last {
+  margin: 2px 0 0 32px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+.nm-dbbox.is-failed .nm-dbbox-last { color: var(--text-primary); }
+.nm-dbbox.is-failed .nm-dbbox-last::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background-color: var(--nm-error);
+}
+
+.nm-dbbox-runs {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+.nm-dbbox-runs .recalculating { opacity: 1; }   /* refreshed every 10 s: no fade */
+
+.nm-dbbox-run {
+  display: block;
+  width: calc(100% + 12px);
+  padding: 4px 6px;
+  margin: 0 -6px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-button);
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color var(--ease), border-color var(--ease);
+}
+button.nm-dbbox-run:hover { background-color: var(--bg-chip-hover); border-color: var(--border); }
+button.nm-dbbox-run:focus-visible { outline: var(--focus-ring); outline-offset: 2px; }
+.nm-dbbox-run + .nm-dbbox-run { margin-top: 4px; }
+.nm-dbbox-run--none { cursor: default; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+.nm-dbbox-run--none i { color: var(--nm-neutral); font-size: 0.7em; }
+
+.nm-dbbox-run-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nm-dbbox-run-head .nm-run-pulse { flex: none; width: 8px; height: 8px; }
+.nm-dbbox-run-head .nm-status { gap: 0; }
+.nm-dbbox-beat { margin-left: auto; color: var(--text-secondary); white-space: nowrap; }
+.nm-dbbox-phase {
+  margin-top: 1px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nm-dbbox .nm-progress { min-width: 0; gap: 8px; margin-top: 4px; }
+.nm-dbbox .nm-progress-track { min-width: 0; height: 6px; }
+.nm-dbbox .nm-progress-text { min-width: 0; }
+
+/* Folded: the logo alone (it still spins); a dot on it while a run is running. */
+.nm-dbbox.is-folded { width: auto; padding: 5px; }
+.nm-dbbox.is-folded .nm-dbbox-now,
+.nm-dbbox.is-folded .nm-dbbox-body { display: none; }
+.nm-dbbox-logo { position: relative; }
+.nm-dbbox.is-folded:has(button.nm-dbbox-run) .nm-dbbox-logo::after {
+  content: "";
+  position: absolute;
+  top: 1px;
+  right: 1px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--nm-success);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nm-dbbox.is-busy .nm-dbbox-logo i { animation: nm-pulse 1.2s ease-in-out infinite; }
+}
 
 /* ----------------------------------------------------------- responsive */
 /* Breakpoints 1024 px and 768 px, guide §10. */
